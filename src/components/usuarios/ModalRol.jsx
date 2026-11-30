@@ -60,12 +60,20 @@ export default function ModalRol({ rol, onSave, onClose, logAudit }) {
   const firstInputRef = useRef(null);
   const dialogRef = useRef(null);
   useFocusTrap(dialogRef, true);
+  // Fix: onClose llega como flecha inline desde el padre (cambia en cada
+  // render del padre). Con [onClose] como dependencia, este efecto se
+  // re-ejecutaba y firstInputRef.current?.focus() devolvía el foco al primer
+  // campo cada vez que el padre re-renderizaba, impidiendo seleccionar los
+  // demás campos. Ahora el foco inicial va solo al montar y onClose se lee
+  // desde un ref siempre actualizado.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; });
   useEffect(() => {
     firstInputRef.current?.focus();
-    const handleKeyDown = (e) => { if (e.key === "Escape") onClose?.(); };
+    const handleKeyDown = (e) => { if (e.key === "Escape") onCloseRef.current?.(); };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  }, []);
 
   const validar = () => {
     const errores = {};
