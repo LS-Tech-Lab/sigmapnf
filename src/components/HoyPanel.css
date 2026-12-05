@@ -1,0 +1,59 @@
+/* Panel "Hoy" del Resumen. Estructura = información: el estado de cada clase
+   (en curso / por empezar / terminada) se lee por texto y posición, no solo por color. */
+.hoy { margin-bottom: 20px; }
+.hoy-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  padding: 20px 24px 16px; border-bottom: 1px solid var(--color-border-tertiary);
+}
+.hoy-title { margin: 0; font-size: var(--font-size-20); font-weight: 700; color: var(--color-text-primary); }
+.hoy-sub { margin: 4px 0 0; font-size: var(--font-size-14); color: var(--color-text-secondary); line-height: 1.45; }
+.hoy-link {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  padding: 8px 12px; border-radius: var(--border-radius-md); border: 1px solid var(--color-border-secondary);
+  background: var(--color-background-primary); color: var(--color-accent);
+  font-size: var(--font-size-13); font-weight: 600; cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+.hoy-link:hover { background: var(--brand-50); border-color: var(--color-accent); }
+
+.hoy-group { margin: 0; padding: 16px 24px 6px; font-size: var(--font-size-13); font-weight: 700; color: var(--color-text-secondary); }
+.hoy-list { list-style: none; margin: 0; padding: 0; }
+.hoy-row {
+  display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 8px 16px;
+  padding: 12px 24px; border-top: 1px solid var(--color-border-tertiary);
+}
+.hoy-group + .hoy-list > .hoy-row:first-child { border-top: none; }
+.hoy-row--en-curso { background: var(--brand-50); box-shadow: inset 3px 0 0 var(--color-accent); }
+
+.hoy-time { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+.hoy-time-start { font-size: var(--font-size-15); font-weight: 700; color: var(--color-text-primary); }
+.hoy-time-end { font-size: var(--font-size-12); color: var(--color-text-tertiary); }
+
+.hoy-materia { font-size: var(--font-size-14); font-weight: 600; color: var(--color-text-primary); overflow-wrap: anywhere; }
+.hoy-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 2px; font-size: var(--font-size-13); color: var(--color-text-secondary); }
+.hoy-aula { display: inline-flex; align-items: center; gap: 4px; }
+.hoy-row--terminada .hoy-materia { color: var(--color-text-secondary); font-weight: 500; }
+.hoy-row--terminada .hoy-time-start { color: var(--color-text-secondary); font-weight: 600; }
+
+.hoy-where { display: flex; align-items: center; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.hoy-seccion { font-size: var(--font-size-12); color: var(--color-text-tertiary); white-space: nowrap; }
+.hoy-chip {
+  background: var(--color-accent); color: #fff; border-radius: var(--border-radius-sm);
+  padding: 2px 8px; font-size: var(--font-size-12); font-weight: 700;
+}
+
+.hoy-more { border-top: 1px solid var(--color-border-tertiary); }
+.hoy-more > summary {
+  padding: 12px 24px; cursor: pointer; font-size: var(--font-size-13); font-weight: 600; color: var(--color-accent);
+}
+.hoy-more > summary:hover { background: var(--color-background-secondary); }
+.hoy-more[open] > summary { border-bottom: 1px solid var(--color-border-tertiary); }
+
+@media (max-width: 640px) {
+  .hoy-head { flex-direction: column; padding: 16px; }
+  .hoy-group { padding: 14px 16px 6px; }
+  .hoy-row { grid-template-columns: minmax(0, 1fr); padding: 12px 16px; gap: 6px; }
+  .hoy-time { flex-direction: row; align-items: baseline; gap: 8px; }
+  .hoy-where { justify-content: flex-start; }
+  .hoy-more > summary { padding: 12px 16px; }
+}

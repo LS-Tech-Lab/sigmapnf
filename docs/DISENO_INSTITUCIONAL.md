@@ -1,34 +1,24 @@
-# Lenguaje visual institucional — "Tinta y papel" (v2)
+# Dirección visual de SIGMA PNF (v3)
 
-Rediseño de la capa visual de SIGMA PNF. Solo CSS, tokens y metadatos: no se tocó ningún `.jsx`/`.js`, por lo que la lógica y los tests no cambian.
+Esta versión **reemplaza** las dos anteriores ("Tinta y papel": fondo crema, títulos en serif, acento bronce, etiquetas en mayúsculas, retícula decorativa). Esa combinación es la que produce casi cualquier diseño genérico "institucional", no una decisión de este proyecto. Se retiró entera.
 
-## Principios
-1. **Papel y tinta, no dashboard genérico.** Superficies de papel cálido (`--color-background-tertiary`), tarjetas blancas con filete de 1 px, sin sombras difusas. Texto en tinta (`--color-text-primary`).
-2. **Un solo acento institucional.** Bronce (`--color-accent`) como detalle de membrete/sello: borde superior del login, barra del ítem activo del menú, regla bajo el título del selector. Uso escaso a propósito.
-3. **Azul tinta para acción e información** (`--brand-500` #1f3f93); el botón primario del login va en tinta.
-4. **Forma arquitectónica.** Radios 4/6/10/14 px (antes 6/8/12/16), retícula de cuaderno técnico como textura de fondo en login y selector.
-5. **Jerarquía por tipografía, no por color.** Eyebrows en mayúsculas con tracking amplio (`.eyebrow`, títulos de grupo, `th`), cifras tabulares en tablas y tarjetas de datos, encabezados con tracking -0.02em.
+## Para quién y para qué
+Coordinadores y docentes de los PNF de UNERMB que consultan horarios y pasan lista con QR, muchas veces desde el teléfono y con prisa. El sistema debe responder primero "¿qué pasa hoy?" y nunca hacer dudar en qué módulo se está.
 
-## Qué cambió
-| Capa | Cambio |
-|---|---|
-| Tokens (`src/index.css`) | Mismos nombres, valores nuevos: marca, superficies, texto, bordes, semánticos desaturados, escala `--navy-*` (tinta), radios, sombras. Nuevo `--color-on-dark-muted`. |
-| Shell | Sidebar claro tipo papel con filete; ítem activo = hoja blanca + barra bronce (sin relleno azul); topbar 56 px sobre papel; menús flotantes claros. |
-| Primitivas | `.s-card`, `.s-th`/`.s-td`, `.s-btn` (con `:hover`/`:disabled`; activo = tinta), `.s-input:focus`, `.sc-*` (StatCard). |
-| Login / Selector | Papel + retícula + membrete bronce; splash de módulos sobre tinta con hover en tonos claros. |
-| Literales heredados | 700+ colores slate/azul Tailwind en 31 `.css` remapeados 1:1 a la paleta nueva (tabla en `patch_diseno.py`, no versionado). |
-| PWA | `theme-color` y manifests alineados a `#14181F`. |
-| Movimiento | `prefers-reduced-motion` global para transiciones/entradas; los spinners siguen girando. |
+## Decisiones
+1. **El color indica el lugar.** Cada módulo tiene su propio acento: Horarios ultramar, Asistencias petróleo, Administración ciruela. `useModuloTema` marca `<html data-modulo="…">` y `index.css` redefine la rampa `--brand-*`; botones, foco, enlaces, ítem activo y paneles cambian juntos sin tocar componentes. Verde y rojo quedan reservados a correcto/presente y error/ausente. Los colores de trayecto son identidad fija y no cambian con el módulo.
+2. **Una sola familia tipográfica: Atkinson Hyperlegible Next**, local (8 archivos `.woff2`, licencia OFL incluida). Diseñada para distinguir caracteres parecidos (1/l/I, 0/O), justo lo que aparece en horas, secciones como 4511121 y trayectos como 1-1. Tiene cifras tabulares.
+3. **Sin etiquetas en mayúsculas.** Encabezados de tabla, títulos de grupo y etiquetas van en minúscula con jerarquía por tamaño, peso y color (mínimo 12 px en etiquetas). Se conservan las mayúsculas solo en la planilla impresa.
+4. **Sin decoración que no informe.** Fuera la retícula de fondo, la regla bronce y las sombras difusas; quedan superficies planas con filete y estados visibles con texto, no solo con color.
+5. **El inicio es operativo.** El Resumen abre con el panel "Hoy" (clases en curso, por empezar y terminadas, en hora de Venezuela) y los conflictos pendientes arriba; las estadísticas pasan debajo.
 
-## Contraste verificado (WCAG, relación calculada)
-Texto primario/papel 15.8:1 · secundario 7.6:1 · terciario 5.4:1 · azul tinta/blanco 9.6:1 · bronce/blanco 5.3:1 · success/sidebar 5.1:1 · danger/sidebar 5.8:1 · blanco/tinta 17.8:1 · `--color-on-dark-muted`/navy-800 6.1:1.
+## Paleta base
+Tinta `#0f1a2b` · lienzo `#f1f3f7` · hoja `#ffffff` · filete `#dde2ea` · ultramar `#2a45c0` · petróleo `#0b6e86` · ciruela `#7b3f98`. Rampas completas en `index.css` (`:root` y `[data-modulo]`).
 
-## Fase 2 (completada)
-- **Superficies oscuras:** corregido el texto atenuado ilegible en `QRProyeccion` (barra superior, etiqueta del QR), cabecera de `UploadPreviewModal` y banner de actualización PWA; ahora usan `--color-on-dark-muted` / `--brand-400` (≥ 5.3:1 sobre tinta). Texto sobre ámbar en `AdminQRPanel` pasó de blanco (2.2:1) a tinta (8.3:1). Badges de Conflictos, Materias y contador rojo ajustados a ≥ 4.5:1.
-- **Trayectos:** `TRAYECTO_COLORS`/`TRAYECTO_BG` (JS) y las 13 clases `.trayecto-*` (CSS) quedaron idénticas entre sí, incluidas las variantes con alfa (`#rrggbbaa`) que el remapeo de la Fase 1 no cubría. El ámbar 3-1 se oscureció (4.2:1 → 5.0:1).
-- **JS:** objeto `S` (espejo de `.s-*`), paleta de `recharts` (`CHART_COLORS`), tinta del código QR, colores de iconos de auditoría y de impresión (`public/reporte-print.css`) alineados a la paleta. Los presets de color de rol NO se tocaron: se guardan en la base de datos y sirven de llave.
-- **Tipografía:** títulos (`h1`, `h2`) y marca (SIGMA) en Source Serif 4 600/700 local (4 archivos `.woff2`, ~80 KB, licencia OFL incluida); la interfaz sigue en Inter.
+## Contraste (calculado)
+Texto primario/lienzo 15.7:1, secundario 8.2:1, terciario 5.6:1. Acento 500 sobre blanco: ultramar 7.8:1, petróleo 5.9:1, ciruela 7.0:1. Acento 600 sobre su tinte: ≥ 7.3:1. Texto atenuado sobre tinta: 6.3:1. Trayectos: todos ≥ 4.5:1. Sin pares texto/fondo bajo 4.5:1 en los CSS ni en las superficies oscuras (selector, QR, cabecera de carga, banners).
 
 ## Pendiente (requiere navegador)
-- Los snapshots de `tests/visual/__screenshots__` quedan obsoletos: revisar la interfaz y regenerar con `npm run test:visual:update`.
-- Revisión visual en pantalla de las superficies QR y de los gráficos (el contraste se verificó por cálculo, no por captura).
+- Revisar en pantalla y regenerar snapshots: `npm run test:visual:update`.
+- Atkinson es algo más ancha que Inter: confirmar que no recorta etiquetas en el sidebar colapsado ni en tablas densas.
+- Borrar las fuentes que ya no se usan: `public/fonts/inter-*.woff2` y, si se aplicó la versión anterior, `public/fonts/source-serif-4-*.woff2` y `LICENSE-source-serif-4.txt`.

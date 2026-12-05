@@ -67,7 +67,7 @@ export function QRDisplay({ qrUrl, segundos, ttlMinutes, size = 280 }) {
     if (!qrUrl || !canvasRef.current) return;
     QRCode.toCanvas(canvasRef.current, qrUrl, {
       width: size, margin: 2,
-      color: { dark: "#14181F", light: "#FFFFFF" },
+      color: { dark: "#0f1a2b", light: "#FFFFFF" },
     });
   }, [qrUrl, size]);
 

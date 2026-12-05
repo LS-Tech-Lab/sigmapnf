@@ -15,6 +15,7 @@ import ModalCambiarPassword from "../components/ModalCambiarPassword";
 // AdminModulo.jsx: boundary local envolviendo el <main>, no el layout
 // completo — el sidebar/topbar siguen navegables aunque una vista crashee.
 import ErrorBoundary from "../components/ErrorBoundary";
+import useModuloTema from "../hooks/useModuloTema";
 // Fix ARCH-10/UX-7 (auditoría 9 de julio): ResumenView se mantiene con import
 // estático a propósito — es la vista por defecto (`useState("resumen")` en
 // App.jsx), la que ve todo el mundo justo después de iniciar sesión.
@@ -111,6 +112,7 @@ export default function HorariosLayout({
   // UX-4: badge de registros offline pendientes
   pendientesCount = 0,
 }) {
+  useModuloTema("horarios");
   const appData = useAppDataContext();
 
   const handleGoToConflictos = () => {
@@ -211,6 +213,7 @@ export default function HorariosLayout({
               conflicts={appData.conflicts}
               getDocName={appData.getDocName} getMateriaName={appData.getMateriaName}
               onGoToConflictos={handleGoToConflictos}
+              onGoToHorarios={() => setView("horarios")}
               isSyncing={appData.isSyncing}
               permisos={permisos}
             />

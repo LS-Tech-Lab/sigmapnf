@@ -1,7 +1,7 @@
 // Paleta institucional (mismo criterio que TRAYECTO_COLORS en constants/index.js:
 // hex fijo, no var(--...) -- recharts necesita el valor resuelto para el SVG).
 export const CHART_COLORS = [
-  "#1f3f93", // --brand-500
+  "#2a45c0", // --brand-500
   "#1a7a55", // --color-success
   "#6b46c1", // --color-role-coord
   "#b45f06", // --color-warning

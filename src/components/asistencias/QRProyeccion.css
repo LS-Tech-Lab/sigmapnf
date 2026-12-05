@@ -24,7 +24,7 @@
   .qrp-root {
     min-height: 100dvh;   /* dvh = dynamic viewport height, funciona en iOS Safari */
     min-height: 100vh;    /* fallback */
-    background: #14181f;
+    background: #0f1a2b;
     display: flex;
     flex-direction: column;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -37,7 +37,7 @@
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(20, 24, 31, 0.97);
+    background: rgba(15, 26, 43, 0.97);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border-bottom: 1px solid rgba(255,255,255,0.08);
@@ -68,7 +68,7 @@
   .qrp-topbar-title {
     font-size: var(--font-size-14);
     font-weight: 600;
-    color: #e3e0d8;
+    color: #dde2ea;
     white-space: nowrap;
   }
   .qrp-topbar-badge {
@@ -99,7 +99,7 @@
   .qrp-topbar-meta-text {
     font-size: var(--font-size-12);
     font-weight: 500;
-    color: #9097a6;
+    color: #8a95a8;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -126,12 +126,12 @@
   .qrp-waiting-title {
     font-size: clamp(22px, 5vw, 32px);
     font-weight: 700;
-    color: #e3e0d8;
+    color: #dde2ea;
     margin-bottom: 12px;
   }
   .qrp-waiting-desc {
     font-size: clamp(15px, 3.5vw, 20px);
-    color: #9097a6;
+    color: #8a95a8;
     line-height: 1.6;
   }
 
@@ -180,7 +180,7 @@
   .qrp-instr-titulo {
     font-size: clamp(20px, 3.5vw, 34px);
     font-weight: 800;
-    color: #f3f1ec;
+    color: #f1f3f7;
     margin-bottom: 24px;
     line-height: 1.25;
     letter-spacing: -0.02em;
@@ -215,7 +215,7 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: #1f3f93;
+    background: var(--brand-500);
     color: #fff;
     font-size: var(--font-size-15);
     font-weight: 800;
@@ -233,7 +233,7 @@
   .qrp-paso-texto {
     font-size: clamp(15px, 2.5vw, 22px);
     font-weight: 500;
-    color: #e3e0d8;
+    color: #dde2ea;
     line-height: 1.35;
   }
   .qrp-paso-texto--sm { font-size: var(--font-size-14); }
@@ -266,7 +266,7 @@
   .qrp-contador-num--salida { color: #F87171; }
   .qrp-contador-label {
     font-size: clamp(12px, 2vw, 16px);
-    color: #9097a6;
+    color: #8a95a8;
     font-weight: 500;
     display: flex;
     align-items: center;
@@ -313,15 +313,14 @@
     font-size: var(--font-size-13);
     font-weight: 700;
     color: var(--color-on-dark-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
+    letter-spacing: 0;
     text-align: center;
   }
   .qrp-qr-wrap {
     background: #fff;
     border-radius: 20px;
     padding: 16px;
-    box-shadow: 0 0 60px rgba(31, 63, 147, 0.3), 0 8px 40px rgba(0,0,0,0.5);
+    box-shadow: 0 0 60px rgba(42, 69, 192, 0.3), 0 8px 40px rgba(0,0,0,0.5);
     max-width: 100%;
     display: flex;
     align-items: center;
@@ -360,9 +359,9 @@
     gap: 4px;
     font-size: var(--font-size-11);
     font-weight: 600;
-    color: #a3b6dc;
-    background: rgba(31, 63, 147, 0.15);
-    border: 1px solid rgba(31, 63, 147, 0.4);
+    color: var(--color-border-info);
+    background: rgba(42, 69, 192, 0.15);
+    border: 1px solid rgba(42, 69, 192, 0.4);
     border-radius: 20px;
     padding: 2px 9px;
     white-space: nowrap;
@@ -372,7 +371,7 @@
     font-family: inherit;
   }
   button.qrp-topbar-install-btn:hover {
-    background: rgba(31, 63, 147, 0.28);
+    background: rgba(42, 69, 192, 0.28);
   }
   .qrp-topbar-install-btn--hint { cursor: default; }
   .qrp-topbar-install-btn .ti { font-size: var(--font-size-13); }

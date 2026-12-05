@@ -16,7 +16,7 @@
 
 .sv-list-header {
   padding: 10px 14px; font-size: var(--font-size-12); font-weight: 700; color: var(--color-text-tertiary);
-  letter-spacing: 0.06em; text-transform: uppercase;
+  letter-spacing: 0;
   border-bottom: 1px solid var(--color-border-tertiary); background: var(--color-background-secondary);
 }
 
@@ -37,19 +37,18 @@
 .sv-info-subtitle { font-size: var(--font-size-14); color: var(--color-text-tertiary); margin-top: 2px; font-weight: 500; }
 
 .sv-trayecto-badge {
-  background: var(--badge-bg, #ece9e2); color: var(--badge-color, #555);
+  background: var(--badge-bg, #e7ebf1); color: var(--badge-color, #555);
   border-radius: 6px; padding: 3px 10px; font-size: var(--font-size-12); font-weight: 600;
 }
 
 .sv-stats-row { display: flex; gap: 24px; flex-wrap: wrap; }
-.sv-stat-label { font-size: var(--font-size-11); color: var(--color-text-tertiary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.sv-stat-label { font-size: var(--font-size-12); color: var(--color-text-tertiary); font-weight: 600; letter-spacing: 0; }
 .sv-stat-value { font-size: var(--font-size-15); font-weight: 600; color: var(--color-text-primary); margin-top: 3px; }
 
 .sv-days-header { display: grid; grid-template-columns: repeat(5,1fr); border-bottom: 2px solid var(--color-border-tertiary); }
 .sv-day-header-cell {
   padding: 12px 14px; border-right: 1px solid var(--color-border-tertiary);
-  font-weight: 700; font-size: var(--font-size-12); color: var(--navy-700);
-  text-transform: uppercase; letter-spacing: 0.05em; background: var(--color-background-secondary);
+  font-weight: 700; font-size: var(--font-size-12); color: var(--navy-700); letter-spacing: 0; background: var(--color-background-secondary);
 }
 
 .sv-days-body { display: grid; grid-template-columns: repeat(5,1fr); }

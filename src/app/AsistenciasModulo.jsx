@@ -4,6 +4,7 @@ import ModalCambiarPassword from "../components/ModalCambiarPassword";
 import Toast from "../components/Toast";
 import UserMenu from "./UserMenu";
 import useTrimestreActivo from "../hooks/useTrimestreActivo";
+import useModuloTema from "../hooks/useModuloTema";
 
 // P5: imports lazy para separar el módulo QR del bundle principal
 const AdminQRPanel      = lazy(() => import("../components/asistencias/AdminQRPanel"));
@@ -54,6 +55,7 @@ export default function AsistenciasModulo({
   // UX-4: badge de registros offline pendientes
   pendientesCount = 0,
 }) {
+  useModuloTema("asistencias");
   // subView inicial: "panel" si tiene puedeGestionarQR, si no "reporte"
   const initialView = permisos.puedeGestionarQR ? "panel" : "reporte";
   const [subView,           setSubView]           = useState(initialView); // "panel" | "proyeccion" | "reporte"

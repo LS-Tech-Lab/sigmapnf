@@ -16,11 +16,7 @@
   min-height: 100dvh;
   overflow-y: auto;
   padding: 24px 16px;
-  /* Retícula de cuaderno técnico sobre papel: textura institucional sin imágenes */
-  background:
-    linear-gradient(rgba(20, 24, 31, 0.045) 1px, transparent 1px) 0 0 / 40px 40px,
-    linear-gradient(90deg, rgba(20, 24, 31, 0.045) 1px, transparent 1px) 0 0 / 40px 40px,
-    var(--color-background-tertiary);
+  background: var(--color-background-tertiary);
   font-family: var(--font-sans, system-ui, sans-serif);
 }
 .login-card {
@@ -31,14 +27,14 @@
   max-width: 400px;
   box-shadow: var(--shadow-md);
   border: 1px solid var(--color-border-tertiary);
-  border-top: 3px solid var(--color-accent); /* membrete bronce */
+  border-top: 3px solid var(--color-accent);
 }
 
 /* ── Cabecera ─────────────────────────────────────────────────────────────── */
 .login-header  { text-align: center; margin-bottom: 30px; }
 .login-logo    { width: 112px; height: 112px; object-fit: contain; margin: 0 auto 14px; display: block; }
-.login-title   { margin: 0; font-size: var(--font-size-28); font-weight: 800; color: var(--color-text-primary); letter-spacing: 0.18em; line-height: 1.2; }
-.login-tagline { margin: 8px 0 0; font-size: var(--font-size-11); color: var(--color-text-tertiary); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.login-title   { margin: 0; font-size: var(--font-size-28); font-weight: 800; color: var(--color-text-primary); letter-spacing: 0.04em; line-height: 1.2; }
+.login-tagline { margin: 8px 0 0; font-size: var(--font-size-14); color: var(--color-text-secondary); font-weight: 500; }
 .login-status  { margin: 14px 0 0; font-size: var(--font-size-13); color: var(--color-text-tertiary); font-weight: 500; }
 
 /* ── Banner offline / badge de usuario preseleccionado ───────────────────── */
@@ -75,7 +71,7 @@
 .form-input:disabled { background: var(--color-background-tertiary); }
 .form-input:focus {
   border-color: var(--brand-500);
-  box-shadow: 0 0 0 3px rgba(31,63,147,0.15);
+  box-shadow: 0 0 0 3px rgba(42,69,192,0.15);
 }
 select.form-input { cursor: pointer; }
 
@@ -124,14 +120,14 @@ select.form-input { cursor: pointer; }
 .login-offline-empty {
   text-align: center;
   padding: 16px 0 8px;
-  color: #5b6272;
+  color: #556176;
   font-size: var(--font-size-13);
 }
 .login-offline-empty__icon {
   font-size: var(--font-size-36);
   display: block;
   margin-bottom: 10px;
-  color: #cbc7bc;
+  color: #c3cad6;
 }
 .login-offline-hint {
   text-align: center;
@@ -171,8 +167,8 @@ select.form-input { cursor: pointer; }
 
 .pin-modal-btn-row { display: flex; gap: 10px; }
 .pin-modal-btn-cancel {
-  flex: 1; padding: 10px 0; background: #fbfaf7; border: 1px solid #e3e0d8;
-  border-radius: 9px; font-size: var(--font-size-13); font-weight: 600; cursor: pointer; color: #333c4c;
+  flex: 1; padding: 10px 0; background: #f7f8fa; border: 1px solid #dde2ea;
+  border-radius: 9px; font-size: var(--font-size-13); font-weight: 600; cursor: pointer; color: #2f3b50;
 }
 .pin-modal-btn-confirm {
   flex: 1; padding: 10px 0; border: none; border-radius: 9px;

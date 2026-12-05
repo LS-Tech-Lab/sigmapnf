@@ -14,18 +14,18 @@
 .scan-color-indigo  { color: #4338CA; }
 .scan-color-warning { color: #7a4308; }
 .scan-color-danger  { color: #7a211b; }
-.scan-color-blue    { color: #17327a; }
-.scan-color-brand-dark { color: #183274; }
+.scan-color-blue    { color: var(--brand-600); }
+.scan-color-brand-dark { color: var(--brand-600); }
 
 /* ── Shell.jsx — contenedor centrado de pantalla completa ─────────────────── */
 .scan-page {
   min-height: 100vh;
-  background: linear-gradient(135deg,#14181f 0%,#1E3A5F 100%);
+  background: linear-gradient(135deg,#0f1a2b 0%,#1E3A5F 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: clamp(12px,4vw,24px);
-  font-family: Inter,system-ui,-apple-system,sans-serif;
+  font-family: var(--font-sans);
   box-sizing: border-box;
 }
 .scan-card {
@@ -72,9 +72,9 @@
   margin-bottom: var(--space-4);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--space-2);
-  background: #eef2fb;
-  border: 1px solid #bccbea;
-  color: #183274;
+  background: var(--brand-50);
+  border: 1px solid var(--brand-200);
+  color: var(--brand-600);
   font-size: var(--font-size-13);
   line-height: 1.3;
   text-align: left;
@@ -83,7 +83,7 @@ button.scan-install-banner {
   cursor: pointer;
   font-family: inherit;
 }
-button.scan-install-banner:hover { background: #dde5f5; }
+button.scan-install-banner:hover { background: var(--brand-100); }
 .scan-install-banner .ti { font-size: var(--font-size-16); flex-shrink: 0; }
 
 
@@ -93,16 +93,16 @@ button.scan-install-banner:hover { background: #dde5f5; }
   display: block;
   font-size: clamp(14px,3.5vw,16px);
   font-weight: 700;
-  color: #333c4c;
+  color: #2f3b50;
   margin-bottom: 8px;
 }
 .scan-input {
   width: 100%;
   padding: clamp(14px,3.5vw,16px) clamp(14px,3.5vw,18px);
   border-radius: 10px;
-  border: 2px solid #e3e0d8;
+  border: 2px solid #dde2ea;
   font-size: clamp(17px,4vw,20px);
-  color: #14181f;
+  color: #0f1a2b;
   outline: none;
   box-sizing: border-box;
   font-weight: 600;
@@ -111,14 +111,14 @@ button.scan-install-banner:hover { background: #dde5f5; }
 .scan-input--error   { border-color: #e8a39d; }
 .scan-input--success { border-color: #a9d9c0; }
 .scan-input:focus {
-  border-color: #1f3f93;
-  box-shadow: 0 0 0 3px rgba(31,63,147,0.12);
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 3px rgba(42,69,192,0.12);
 }
 .scan-field__msg { margin: 5px 0 0; font-size: clamp(12px,3vw,14px); }
 .scan-field__msg--icon { display: flex; align-items: center; gap: 4px; }
 .scan-field__msg--error   { color: #b3362d; font-weight: 600; }
 .scan-field__msg--success { color: #17684a; font-weight: 600; }
-.scan-field__msg--hint    { color: #5b6272; }
+.scan-field__msg--hint    { color: #556176; }
 .scan-field__msg-icon { font-size: var(--font-size-13); }
 
 /* ── SelectorTipo.jsx — pantalla "elegir tipo de registro" ─────────────────── */
@@ -127,19 +127,19 @@ button.scan-install-banner:hover { background: #dde5f5; }
   width: clamp(60px,14vw,76px);
   height: clamp(60px,14vw,76px);
   border-radius: 18px;
-  background: linear-gradient(135deg,#12265a,#1f3f93);
+  background: linear-gradient(135deg,var(--brand-700),var(--brand-500));
   display: flex; align-items: center; justify-content: center;
   font-size: clamp(28px,7vw,36px);
   margin: 0 auto clamp(14px,3vw,18px);
 }
 .scan-selector-icon { font-size: clamp(28px,7vw,36px); color: #fff; }
-.scan-selector-title { margin: 0; font-size: clamp(22px,5vw,28px); font-weight: 800; color: #14181f; }
-.scan-selector-subtitle { margin: 8px 0 0; font-size: clamp(15px,3.5vw,18px); color: #5b6272; }
+.scan-selector-title { margin: 0; font-size: clamp(22px,5vw,28px); font-weight: 800; color: #0f1a2b; }
+.scan-selector-subtitle { margin: 8px 0 0; font-size: clamp(15px,3.5vw,18px); color: #556176; }
 
 .scan-btn-primary {
   width: 100%;
   padding: clamp(18px,4.5vw,22px) 0;
-  background: #1f3f93; color: #fff;
+  background: var(--brand-500); color: #fff;
   border: none; border-radius: 14px;
   font-size: clamp(18px,4.5vw,22px); font-weight: 800;
   cursor: pointer;
@@ -150,8 +150,8 @@ button.scan-install-banner:hover { background: #dde5f5; }
 .scan-btn-secondary {
   width: 100%;
   padding: clamp(18px,4.5vw,22px) 0;
-  background: #fff; color: #333c4c;
-  border: 2px solid #e3e0d8; border-radius: 14px;
+  background: #fff; color: #2f3b50;
+  border: 2px solid #dde2ea; border-radius: 14px;
   font-size: clamp(18px,4.5vw,22px); font-weight: 800;
   cursor: pointer;
   display: flex; align-items: center; justify-content: center; gap: 10px;
@@ -168,37 +168,37 @@ button.scan-install-banner:hover { background: #dde5f5; }
 
 /* ── HorarioHoyCard.jsx ──────────────────────────────────────────────────── */
 .scan-horario-empty {
-  margin-top: 16px; background: #fbfaf7; border: 1px solid #e3e0d8; border-radius: 12px;
+  margin-top: 16px; background: #f7f8fa; border: 1px solid #dde2ea; border-radius: 12px;
   padding: 14px 18px; width: 100%; text-align: center;
 }
-.scan-horario-empty__label { font-size: var(--font-size-12); color: #5b6272; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
-.scan-horario-empty__text  { font-size: var(--font-size-13); color: #5b6272; }
+.scan-horario-empty__label { font-size: var(--font-size-12); color: #556176; font-weight: 700; letter-spacing: 0; margin-bottom: 4px; }
+.scan-horario-empty__text  { font-size: var(--font-size-13); color: #556176; }
 
 .scan-horario-card {
-  margin-top: 16px; background: #eef2fb; border: 1px solid #bccbea; border-radius: 12px;
+  margin-top: 16px; background: var(--brand-50); border: 1px solid var(--brand-200); border-radius: 12px;
   padding: 14px 18px; width: 100%;
 }
-.scan-horario-card__label { font-size: var(--font-size-12); color: #183274; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; text-align: center; }
+.scan-horario-card__label { font-size: var(--font-size-12); color: var(--brand-600); font-weight: 700; letter-spacing: 0; margin-bottom: 10px; text-align: center; }
 .scan-horario-list { display: flex; flex-direction: column; gap: 8px; }
-.scan-horario-item { background: #fff; border-radius: 9px; padding: 10px 12px; border: 1px solid #dde5f5; }
-.scan-horario-item__materia { font-size: var(--font-size-14); font-weight: 700; color: #14181f; }
+.scan-horario-item { background: #fff; border-radius: 9px; padding: 10px 12px; border: 1px solid var(--brand-100); }
+.scan-horario-item__materia { font-size: var(--font-size-14); font-weight: 700; color: #0f1a2b; }
 .scan-horario-item__row { display: flex; justify-content: space-between; margin-top: 3px; }
-.scan-horario-item__seccion { font-size: var(--font-size-12); color: #5b6272; }
-.scan-horario-item__hora    { font-size: var(--font-size-12); color: #183274; font-weight: 700; }
+.scan-horario-item__seccion { font-size: var(--font-size-12); color: #556176; }
+.scan-horario-item__hora    { font-size: var(--font-size-12); color: var(--brand-600); font-weight: 700; }
 
 /* ── index.jsx — "Enlace inválido" (sin token) ──────────────────────────── */
 .scan-invalid-title { margin: 16px 0 8px; font-size: clamp(19px,5vw,24px); text-align: center; }
-.scan-error-desc { margin: 0; font-size: var(--font-size-14); color: #5b6272; text-align: center; }
+.scan-error-desc { margin: 0; font-size: var(--font-size-14); color: #556176; text-align: center; }
 
 /* ── index.jsx — "Cargando" ──────────────────────────────────────────────── */
-.scan-spinner-icon { font-size: var(--font-size-40); color: #1f3f93; margin-bottom: 12px; display: block; animation: scan-spin 1s linear infinite; }
+.scan-spinner-icon { font-size: var(--font-size-40); color: var(--brand-500); margin-bottom: 12px; display: block; animation: scan-spin 1s linear infinite; }
 @keyframes scan-spin { to { transform: rotate(360deg); } }
-.scan-loading-text { color: #5b6272; font-size: var(--font-size-14); }
+.scan-loading-text { color: #556176; font-size: var(--font-size-14); }
 
 /* ── index.jsx — cabecera compartida por confirmar_nuevo/confirmar/formulario */
 .scan-icon-badge {
   width: 52px; height: 52px; border-radius: 14px;
-  background: linear-gradient(135deg,#12265a,#1f3f93);
+  background: linear-gradient(135deg,var(--brand-700),var(--brand-500));
   display: flex; align-items: center; justify-content: center;
   margin: 0 auto 12px;
 }
@@ -207,33 +207,33 @@ button.scan-install-banner:hover { background: #dde5f5; }
 .scan-step-header--mb20 { margin-bottom: 20px; }
 .scan-step-header--mb24 { margin-bottom: 24px; }
 .scan-step-header--full { width: 100%; }
-.scan-step-heading  { margin: 0; font-size: clamp(20px,5vw,26px); font-weight: 800; color: #14181f; }
-.scan-step-subtitle { margin: 5px 0 0; font-size: clamp(15px,3.5vw,17px); color: #5b6272; }
+.scan-step-heading  { margin: 0; font-size: clamp(20px,5vw,26px); font-weight: 800; color: #0f1a2b; }
+.scan-step-subtitle { margin: 5px 0 0; font-size: clamp(15px,3.5vw,17px); color: #556176; }
 
 /* ── index.jsx — resultado / requiere-reescaneo ──────────────────────────── */
 .scan-result-title { margin: 16px 0 6px; font-size: clamp(20px,5vw,26px); font-weight: 800; text-align: center; }
-.scan-result-desc  { margin: 0; font-size: clamp(15px,3.5vw,18px); color: #333c4c; text-align: center; line-height: 1.55; }
-.scan-result-hint  { margin: 10px 0 0; font-size: var(--font-size-13); color: #5b6272; text-align: center; }
+.scan-result-desc  { margin: 0; font-size: clamp(15px,3.5vw,18px); color: #2f3b50; text-align: center; line-height: 1.55; }
+.scan-result-hint  { margin: 10px 0 0; font-size: var(--font-size-13); color: #556176; text-align: center; }
 
 .scan-requiere-rescan-card {
-  margin-top: 20px; background: #fbfaf7; border: 1.5px solid #e3e0d8; border-radius: 12px;
+  margin-top: 20px; background: #f7f8fa; border: 1.5px solid #dde2ea; border-radius: 12px;
   padding: 16px 18px; width: 100%; text-align: center;
 }
-.scan-requiere-rescan-card__label { font-size: var(--font-size-11); font-weight: 700; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
-.scan-requiere-rescan-card__name  { font-size: clamp(16px,4vw,19px); font-weight: 700; color: #14181f; }
-.scan-requiere-rescan-card__cedula { font-size: var(--font-size-13); color: #5b6272; font-family: monospace; margin-top: 2px; }
+.scan-requiere-rescan-card__label { font-size: var(--font-size-12); font-weight: 700; color: var(--color-text-tertiary); letter-spacing: 0; margin-bottom: 8px; }
+.scan-requiere-rescan-card__name  { font-size: clamp(16px,4vw,19px); font-weight: 700; color: #0f1a2b; }
+.scan-requiere-rescan-card__cedula { font-size: var(--font-size-13); color: #556176; font-family: monospace; margin-top: 2px; }
 
 .scan-success-card {
   margin-top: 20px; background: #ecf6f0; border: 1px solid #a9d9c0; border-radius: 12px;
   padding: 14px 18px; width: 100%; text-align: center;
 }
-.scan-success-card__label  { font-size: var(--font-size-12); color: #166534; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.scan-success-card__label  { font-size: var(--font-size-12); color: #166534; font-weight: 700; letter-spacing: 0; margin-bottom: 6px; }
 .scan-success-card__name   { font-size: var(--font-size-15); font-weight: 700; color: #17684a; }
 .scan-success-card__cedula { font-size: var(--font-size-13); color: #166534; font-family: monospace; margin-top: 2px; }
 
 /* Botón "Cambiar tipo de registro" / "Registrar otra marca" (link azul, con icono) */
 .scan-link-btn {
-  margin-top: 18px; background: none; border: none; color: #1f3f93;
+  margin-top: 18px; background: none; border: none; color: var(--brand-500);
   font-size: var(--font-size-13); font-weight: 600; cursor: pointer;
   display: flex; align-items: center; gap: 4px;
 }
@@ -256,36 +256,36 @@ button.scan-install-banner:hover { background: #dde5f5; }
   text-decoration: underline; display: inline;
 }
 
-.scan-cedula-card { width: 100%; background: #fbfaf7; border: 1.5px solid #e3e0d8; border-radius: 12px; padding: 18px; margin-bottom: 20px; text-align: center; }
-.scan-cedula-card__label--mb8 { font-size: var(--font-size-11); font-weight: 700; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
-.scan-cedula-card__label--mb6 { font-size: var(--font-size-11); font-weight: 700; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
-.scan-cedula-card__value  { font-size: clamp(28px,7vw,36px); font-weight: 800; color: #14181f; font-family: monospace; letter-spacing: 0.04em; }
-.scan-cedula-card__divider { height: 1px; background: #e3e0d8; margin: 14px 0; }
-.scan-cedula-card__name   { font-size: clamp(17px,4vw,20px); font-weight: 700; color: #14181f; }
+.scan-cedula-card { width: 100%; background: #f7f8fa; border: 1.5px solid #dde2ea; border-radius: 12px; padding: 18px; margin-bottom: 20px; text-align: center; }
+.scan-cedula-card__label--mb8 { font-size: var(--font-size-12); font-weight: 700; color: var(--color-text-tertiary); letter-spacing: 0; margin-bottom: 8px; }
+.scan-cedula-card__label--mb6 { font-size: var(--font-size-12); font-weight: 700; color: var(--color-text-tertiary); letter-spacing: 0; margin-bottom: 6px; }
+.scan-cedula-card__value  { font-size: clamp(28px,7vw,36px); font-weight: 800; color: #0f1a2b; font-family: monospace; letter-spacing: 0.04em; }
+.scan-cedula-card__divider { height: 1px; background: #dde2ea; margin: 14px 0; }
+.scan-cedula-card__name   { font-size: clamp(17px,4vw,20px); font-weight: 700; color: #0f1a2b; }
 
-.scan-saved-card { width: 100%; background: #fbfaf7; border: 1.5px solid #e3e0d8; border-radius: 12px; padding: 16px 18px; margin-bottom: 20px; }
-.scan-saved-card__label  { font-size: var(--font-size-11); font-weight: 700; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
-.scan-saved-card__name   { font-size: clamp(17px,4vw,21px); font-weight: 700; color: #14181f; margin-bottom: 4px; }
-.scan-saved-card__cedula { font-size: var(--font-size-13); color: #5b6272; font-family: monospace; font-weight: 600; }
+.scan-saved-card { width: 100%; background: #f7f8fa; border: 1.5px solid #dde2ea; border-radius: 12px; padding: 16px 18px; margin-bottom: 20px; }
+.scan-saved-card__label  { font-size: var(--font-size-12); font-weight: 700; color: var(--color-text-tertiary); letter-spacing: 0; margin-bottom: 10px; }
+.scan-saved-card__name   { font-size: clamp(17px,4vw,21px); font-weight: 700; color: #0f1a2b; margin-bottom: 4px; }
+.scan-saved-card__cedula { font-size: var(--font-size-13); color: #556176; font-family: monospace; font-weight: 600; }
 
 /* Botón principal "Confirmar…" — disabled ligado 1:1 al atributo disabled */
 .scan-btn-confirm {
   width: 100%; padding: clamp(16px,4vw,20px) 0;
-  background: #1f3f93; color: #fff; border: none; border-radius: 12px;
+  background: var(--brand-500); color: #fff; border: none; border-radius: 12px;
   font-size: clamp(17px,4.5vw,20px); font-weight: 800; cursor: pointer;
   margin-bottom: 10px;
   display: flex; align-items: center; justify-content: center; gap: 6px;
 }
-.scan-btn-confirm:disabled { background: #a3b6dc; cursor: not-allowed; }
+.scan-btn-confirm:disabled { background: var(--color-border-info); cursor: not-allowed; }
 .scan-btn-confirm__icon { font-size: var(--font-size-18); }
 
 .scan-corregir-btn {
-  background: none; border: none; color: #5b6272; font-size: var(--font-size-13); cursor: pointer;
+  background: none; border: none; color: #556176; font-size: var(--font-size-13); cursor: pointer;
   text-decoration: underline; margin-bottom: 6px;
   display: flex; align-items: center; gap: 4px;
 }
 .scan-cambiar-datos-btn {
-  background: none; border: none; color: #5b6272; font-size: var(--font-size-13); cursor: pointer;
+  background: none; border: none; color: #556176; font-size: var(--font-size-13); cursor: pointer;
   text-decoration: underline; margin-bottom: 6px;
 }
 .scan-tipo-link-sm {
@@ -300,8 +300,8 @@ button.scan-install-banner:hover { background: #dde5f5; }
 /* Botón submit del formulario — sin icono/gap, disabled ligado 1:1 al atributo */
 .scan-btn-submit {
   width: 100%; padding: clamp(16px,4vw,20px) 0;
-  background: #1f3f93; color: #fff; border: none; border-radius: 12px;
+  background: var(--brand-500); color: #fff; border: none; border-radius: 12px;
   font-size: clamp(17px,4.5vw,20px); font-weight: 800; cursor: pointer;
 }
-.scan-btn-submit:disabled { background: #a3b6dc; cursor: not-allowed; }
-.scan-footer-note { margin-top: 10px; font-size: var(--font-size-11); color: #5b6272; text-align: center; line-height: 1.5; }
+.scan-btn-submit:disabled { background: var(--color-border-info); cursor: not-allowed; }
+.scan-footer-note { margin-top: 10px; font-size: var(--font-size-11); color: #556176; text-align: center; line-height: 1.5; }

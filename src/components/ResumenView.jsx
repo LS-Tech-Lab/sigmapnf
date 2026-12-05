@@ -2,10 +2,11 @@ import React, { useState, useMemo } from 'react';
 import { DAYS, ALL_TRAYECTOS, trayectoClass, pctClass } from '../constants';
 import { getTurnoDeRegistro } from '../utils/turno';
 import StatCard from './StatCard';
+import HoyPanel from './HoyPanel';
 import Avatar from './Avatar';
 import './ResumenView.css';
 
-export default function ResumenView({ stats, data, byDocente, byMateria, conflicts = [], getDocName, getMateriaName, onGoToConflictos, isSyncing }) {
+export default function ResumenView({ stats, data, byDocente, byMateria, conflicts = [], getDocName, getMateriaName, onGoToConflictos, onGoToHorarios, isSyncing }) {
   const [tab, setTab] = useState('general');
 
   const metricas = useMemo(() => {
@@ -71,6 +72,29 @@ export default function ResumenView({ stats, data, byDocente, byMateria, conflic
       {/* ── TAB: VISTA GENERAL ── */}
       {tab === 'general' && (
         <>
+          {conflicts.length > 0 && (
+            <div className="s-card rv-card rv-card--alert">
+              <div className="rv-alert-title">
+                <i className="ti ti-alert-triangle" aria-hidden="true" /> Conflictos detectados
+              </div>
+              <div className="rv-alert-text">
+                {conflicts.length === 1
+                  ? 'Hay 1 conflicto de horario que requiere atención.'
+                  : `Hay ${conflicts.length} conflictos de horario que requieren atención.`}
+              </div>
+              <button onClick={onGoToConflictos} className="rv-alert-btn">
+                Ver detalles <i className="ti ti-arrow-right" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
+          <HoyPanel
+            data={data}
+            getDocName={getDocName}
+            getMateriaName={getMateriaName}
+            onGoToHorarios={onGoToHorarios}
+          />
+
           <div className="stats-grid-4">
             <StatCard label="Conflictos activos" value={conflicts.length} icon="ti-alert-triangle" variant={conflicts.length > 0 ? 'danger' : 'success'} />
             <StatCard label="Trayectos activos" value={metricas?.trayectosActivos || 0} icon="ti-chart-bar" variant="purple" />
@@ -79,21 +103,8 @@ export default function ResumenView({ stats, data, byDocente, byMateria, conflic
           </div>
 
           <div className="rv-grid-2">
-            {conflicts.length > 0 && (
-              <div className="s-card rv-card rv-card--alert">
-                <div className="rv-alert-title">
-                  <i className="ti ti-alert-triangle" aria-hidden="true" /> Conflictos detectados
-                </div>
-                <div className="rv-alert-text">
-                  Hay {conflicts.length} conflicto(s) de horario que requieren atención.
-                </div>
-                <button onClick={onGoToConflictos} className="rv-alert-btn">
-                  Ver detalles <i className="ti ti-arrow-right" aria-hidden="true" />
-                </button>
-              </div>
-            )}
             {metricas && (
-              <div className={`s-card rv-card ${conflicts.length > 0 ? '' : 'rv-card--full'}`}>
+              <div className="s-card rv-card rv-card--full">
                 <div className="rv-section-title rv-section-title--turno">Distribución por turno</div>
                 <div className="rv-turno-boxes">
                   <div className="rv-turno-box rv-turno-box--diurno">

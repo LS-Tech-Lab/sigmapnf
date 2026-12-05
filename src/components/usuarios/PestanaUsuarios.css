@@ -26,7 +26,7 @@
 .pu-stat {
   border-radius: 10px; padding: 10px 16px; display: flex; align-items: center; gap: 10px;
 }
-.pu-stat--total      { background: var(--color-background-info); border: 1px solid rgba(31,63,147,0.2); }
+.pu-stat--total      { background: var(--color-background-info); border: 1px solid rgba(42,69,192,0.2); }
 .pu-stat--activos    { background: var(--color-success-bg);       border: 1px solid rgba(26,122,85,0.2); }
 .pu-stat--inactivos  { background: var(--color-danger-bg);        border: 1px solid rgba(179,54,45,0.2); }
 .pu-stat-value { font-size: var(--font-size-22); font-weight: 800; }

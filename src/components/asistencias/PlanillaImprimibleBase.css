@@ -20,7 +20,7 @@
 .pib-turno-btn-icon { font-size: var(--font-size-14); }
 
 .pib-print-wrap { margin-left: auto; }
-.pib-print-btn { padding: 9px 18px; background: var(--brand-500, #1f3f93); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: var(--font-size-14); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.pib-print-btn { padding: 9px 18px; background: var(--brand-500, var(--brand-500)); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: var(--font-size-14); font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .pib-print-btn-icon { font-size: var(--font-size-16); }
 
 /* ── Cabecera de la tabla ──────────────────────────────────────────────────── */

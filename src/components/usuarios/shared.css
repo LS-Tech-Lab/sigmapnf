@@ -26,7 +26,7 @@
 }
 
 .shared-confirm-backdrop {
-  position: fixed; inset: 0; background: rgba(20,24,31,0.6);
+  position: fixed; inset: 0; background: rgba(15,26,43,0.6);
   display: flex; align-items: center; justify-content: center; z-index: 1100; padding: 16px;
 }
 

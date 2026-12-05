@@ -31,23 +31,23 @@ export const EVENTO_CONFIG = {
 };
 
 export const ACCION_CONFIG = {
-  IMPORTAR_EXCEL:      { icon: "ti-file-import",   color: "#183274" },
+  IMPORTAR_EXCEL:      { icon: "ti-file-import",   color: "#1f3499" },
   BORRAR_HORARIOS:     { icon: "ti-trash",          color: "#b3362d" },
   EDITAR_DOCENTE:      { icon: "ti-pencil",         color: "#0F766E" },
   UNIFICAR_DOCENTE:    { icon: "ti-git-merge",      color: "#0F766E" },
   EDITAR_MATERIA:      { icon: "ti-pencil",         color: "#0F766E" },
   UNIFICAR_MATERIA:    { icon: "ti-git-merge",      color: "#0F766E" },
   CERRAR_TRIMESTRE:    { icon: "ti-lock",           color: "#6b46c1" },
-  CREAR_TRIMESTRE:     { icon: "ti-school",         color: "#1f3f93" },
+  CREAR_TRIMESTRE:     { icon: "ti-school",         color: "#2a45c0" },
   RESTAURAR_BACKUP:    { icon: "ti-restore",        color: "#b45f06" },
-  EXPORTAR_BACKUP:     { icon: "ti-package-export", color: "#5b6272" },
-  CREAR_USUARIO:       { icon: "ti-user-plus",      color: "#1f3f93" },
-  EDITAR_USUARIO:      { icon: "ti-user-edit",      color: "#454c5a" },
+  EXPORTAR_BACKUP:     { icon: "ti-package-export", color: "#556176" },
+  CREAR_USUARIO:       { icon: "ti-user-plus",      color: "#2a45c0" },
+  EDITAR_USUARIO:      { icon: "ti-user-edit",      color: "#3d495c" },
   ACTIVAR_USUARIO:     { icon: "ti-user-check",     color: "#1a7a55" },
   DESACTIVAR_USUARIO:  { icon: "ti-user-off",       color: "#b3362d" },
   GESTIONAR_USUARIO:   { icon: "ti-users",          color: "#6b46c1" },
   // M-1: acciones de roles (añadidas con el fix de auditoría de roles)
-  CREAR_ROL:           { icon: "ti-shield-plus",    color: "#1f3f93" },
+  CREAR_ROL:           { icon: "ti-shield-plus",    color: "#2a45c0" },
   EDITAR_ROL:          { icon: "ti-shield-check",   color: "#0F766E" },
   ELIMINAR_ROL:        { icon: "ti-shield-off",     color: "#b3362d" },
 };

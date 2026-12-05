@@ -1,22 +1,14 @@
-/* Tipografía institucional: Inter servida localmente (sin dependencia de CDN externo) — auditoría §6.3 */
-/* latin-ext: cubre ñ, acentos y demás caracteres del español */
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/inter-latin-ext-400.woff2') format('woff2'); unicode-range: U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/inter-latin-ext-500.woff2') format('woff2'); unicode-range: U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/inter-latin-ext-600.woff2') format('woff2'); unicode-range: U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/inter-latin-ext-700.woff2') format('woff2'); unicode-range: U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 800; font-display: swap; src: url('/fonts/inter-latin-ext-800.woff2') format('woff2'); unicode-range: U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-/* latin: ASCII + símbolos básicos */
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/inter-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/inter-latin-500.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/inter-latin-600.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/inter-latin-700.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 800; font-display: swap; src: url('/fonts/inter-latin-800.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-/* Tipografía de títulos: Source Serif 4 (SIL OFL, ver public/fonts/LICENSE-source-serif-4.txt), servida localmente.
-   Solo se usa en títulos y marca; el cuerpo y la interfaz siguen en Inter. */
-@font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/source-serif-4-latin-ext-600.woff2') format('woff2'); unicode-range: U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-@font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/source-serif-4-latin-ext-700.woff2') format('woff2'); unicode-range: U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-@font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/source-serif-4-latin-600.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/source-serif-4-latin-700.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* Tipografía: Atkinson Hyperlegible Next (SIL OFL, public/fonts/LICENSE-atkinson-hyperlegible-next.txt), servida localmente.
+   Elegida por función: fue diseñada para distinguir caracteres parecidos (1/l/I, 0/O), justo lo que importa en
+   horarios, secciones como 4511121 y trayectos como 1-1. Una sola familia para toda la interfaz. */
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/atkinson-hyperlegible-next-latin-ext-400.woff2') format('woff2'); unicode-range: U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/atkinson-hyperlegible-next-latin-ext-600.woff2') format('woff2'); unicode-range: U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/atkinson-hyperlegible-next-latin-ext-700.woff2') format('woff2'); unicode-range: U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/atkinson-hyperlegible-next-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/atkinson-hyperlegible-next-latin-500.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/atkinson-hyperlegible-next-latin-600.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/atkinson-hyperlegible-next-latin-700.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 800; font-display: swap; src: url('/fonts/atkinson-hyperlegible-next-latin-800.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 /* Iconografía: Tabler Icons (reemplaza el uso de emojis en toda la app) */
 /* Tabler Icons: cargado vía <link> en index.html — Vite ignora @import de archivos en public/ */
 
@@ -27,8 +19,7 @@
    breakpoints y "extras"); se fusionaron aquí sin modificar ningún valor.
    ═══════════════════════════════════════════════════════════════════════════ */
 :root {
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   /* ── Escala tipográfica (DESIGN-3) ──────────────────────────────────────────
      Valores tomados 1:1 de los que ya estaban en uso — no se redondeó ni
@@ -63,32 +54,32 @@
   --font-size-48: 48px;
 
   /* ── Marca institucional ─────────────────────────────────────────────── */
-  --brand-50:  #eef2fb;
-  --brand-100: #dde5f5;
-  --brand-200: #bccbea;
-  --brand-400: #6f8bcb;
-  --brand-500: #1f3f93;
-  --brand-600: #183274;
-  --brand-700: #12265a;
+  --brand-50:  #eef1fd;
+  --brand-100: #dfe5fa;
+  --brand-200: #c3cdf3;
+  --brand-400: #7087e0;
+  --brand-500: #2a45c0;
+  --brand-600: #1f3499;
+  --brand-700: #162575;
 
   /* ── Superficie / fondo ──────────────────────────────────────────────── */
   --color-background-primary: #ffffff;
-  --color-background-secondary: #fbfaf7;
-  --color-background-tertiary: #f3f1ec;
-  --color-background-info: #eef2fb;
-  --color-background-subtle: #ece9e2;
+  --color-background-secondary: #f7f8fa;
+  --color-background-tertiary: #f1f3f7;
+  --color-background-info: #eef1fd;
+  --color-background-subtle: #e7ebf1;
 
   /* ── Texto ───────────────────────────────────────────────────────────── */
-  --color-text-primary: #14181f;
-  --color-text-secondary: #454c5a;
-  --color-text-tertiary: #5b6272;
-  --color-text-info: #17327a;
-  --color-text-mid: #343b48;
+  --color-text-primary: #0f1a2b;
+  --color-text-secondary: #3d495c;
+  --color-text-tertiary: #556176;
+  --color-text-info: #1f3499;
+  --color-text-mid: #263245;
 
   /* ── Bordes ──────────────────────────────────────────────────────────── */
-  --color-border-tertiary: #e3e0d8;
-  --color-border-secondary: #cbc7bc;
-  --color-border-info: #a3b6dc;
+  --color-border-tertiary: #dde2ea;
+  --color-border-secondary: #c3cad6;
+  --color-border-info: #a9b8e8;
 
   /* ── Estados semánticos ──────────────────────────────────────────────── */
   --color-success: #1a7a55;
@@ -104,17 +95,17 @@
   --color-danger-mid:   #cf4a40;
 
   /* ── Acento / rol ─────────────────────────────────────────────────────── */
-  --color-accent:       #8a6428;
-  --color-accent-light: #c4a063;
+  --color-accent:       #2a45c0;
+  --color-accent-light: #7087e0;
   --color-role-coord: #6b46c1;
 
   /* ── Sidebar / superficie oscura institucional ──────────────────────── */
-  --navy-950: #0a0e16;
-  --navy-900: #14181f;
-  --navy-800: #1e2531;
-  --navy-700: #333c4c;
+  --navy-950: #070d18;
+  --navy-900: #0f1a2b;
+  --navy-800: #1a2538;
+  --navy-700: #2f3b50;
   /* Texto atenuado SOBRE superficies tinta (splash, login oscuro, error): 6.1:1 sobre navy-800 */
-  --color-on-dark-muted: #9aa3b5;
+  --color-on-dark-muted: #9ba7bc;
 
   /* ── Escala de espaciado ─────────────────────────────────────────────── */
   --space-1: 4px;
@@ -158,11 +149,11 @@
   --border-radius-lg: 10px;
   --border-radius-xl: 14px;
 
-  --shadow-xs: 0 1px 0 rgba(20, 24, 31, 0.04);
-  --shadow-sm: 0 1px 2px rgba(20, 24, 31, 0.06);
-  --shadow-md: 0 6px 18px rgba(20, 24, 31, 0.07);
-  --shadow-lg: 0 16px 40px rgba(20, 24, 31, 0.14);
-  --shadow-modal: 0 24px 64px rgba(10, 14, 22, 0.34);
+  --shadow-xs: 0 1px 0 rgba(15, 26, 43, 0.04);
+  --shadow-sm: 0 1px 2px rgba(15, 26, 43, 0.06);
+  --shadow-md: 0 6px 18px rgba(15, 26, 43, 0.07);
+  --shadow-lg: 0 16px 40px rgba(15, 26, 43, 0.14);
+  --shadow-modal: 0 24px 64px rgba(7, 13, 24, 0.34);
 
   --transition-fast: 0.13s cubic-bezier(.4,0,.2,1);
   --transition-base: 0.2s cubic-bezier(.4,0,.2,1);
@@ -174,6 +165,26 @@
   --bp-mobile:  640px;   /* móvil pequeño                    */
   --bp-tablet:  1024px;  /* tablet / sidebar colapsado       */
   --bp-qr:      900px;   /* breakpoint de QRProyeccion       */
+}
+
+/* ─── Color por módulo (wayfinding) ───────────────────────────────────────────
+   El color de acento le dice a la persona en qué parte del sistema está: Horarios
+   (ultramar, es el valor base de :root), Asistencias (petróleo) y Administración
+   (ciruela). Se activa con <html data-modulo="…"> (hooks/useModuloTema.js). Todo
+   el módulo usa la rampa --brand-*, así que botones, foco, enlaces y estados
+   activos cambian juntos sin tocar ningún componente. El verde queda reservado
+   a "correcto/presente" y el rojo a "error/ausente". */
+[data-modulo="asistencias"] {
+  --brand-50: #ecf7fa; --brand-100: #d5eef4; --brand-200: #aedde9; --brand-400: #3fb0cb;
+  --brand-500: #0b6e86; --brand-600: #085870; --brand-700: #064459;
+  --color-background-info: #ecf7fa; --color-text-info: #085870; --color-border-info: #aedde9;
+  --color-accent: #0b6e86; --color-accent-light: #3fb0cb;
+}
+[data-modulo="admin"] {
+  --brand-50: #f7f1fa; --brand-100: #eee3f5; --brand-200: #dcc5ea; --brand-400: #b183cc;
+  --brand-500: #7b3f98; --brand-600: #62317a; --brand-700: #4b255d;
+  --color-background-info: #f7f1fa; --color-text-info: #62317a; --color-border-info: #dcc5ea;
+  --color-accent: #7b3f98; --color-accent-light: #b183cc;
 }
 
 * {
@@ -200,17 +211,12 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.02em;
 }
 
-/* Títulos y marca en serif institucional; la interfaz (menús, tablas, formularios) sigue en Inter */
-h1, h2, .login-title, .module-title, .hl-brand-title { font-family: var(--font-display); }
-.login-title, .module-title, .hl-brand-title { font-weight: 700; }
-
 /* Cifras tabulares: columnas numéricas alineadas en tablas y tarjetas de datos */
 td, th, .s-td, .s-th, .sc-value { font-variant-numeric: tabular-nums; }
 
 /* Etiqueta de sección (eyebrow): mayúsculas pequeñas con tracking amplio */
 .eyebrow {
-  font-size: var(--font-size-11); font-weight: 600; letter-spacing: 0.12em;
-  text-transform: uppercase; color: var(--color-text-tertiary);
+  font-size: var(--font-size-12); font-weight: 600; letter-spacing: 0; color: var(--color-text-tertiary);
 }
 
 /* Foco visible consistente y accesible en toda la app (teclado) */
@@ -234,7 +240,7 @@ textarea:focus-visible,
   border: 2px solid transparent;
   background-clip: content-box;
 }
-::-webkit-scrollbar-thumb:hover { background: #9097a6; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #8a95a8; background-clip: content-box; }
 
 
 /* Animación global del spinner de carga — evita que el <style> embebido
@@ -279,8 +285,7 @@ textarea:focus-visible,
   font-weight: 600;
   color: var(--navy-700);
   margin-bottom: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .alert-box {
@@ -327,7 +332,7 @@ textarea:focus-visible,
 .sb-expanded  .sb-label  { opacity: 1; }
 .sb-collapsed .sb-group-title { opacity: 0; }
 .sb-expanded  .sb-group-title { opacity: 1; }
-/* color elevado de #333c4c (2.8:1) a #5b6272 (4.6:1) para cumplir WCAG AA — auditoría §4.3 */
+/* color elevado de #2f3b50 (2.8:1) a #556176 (4.6:1) para cumplir WCAG AA — auditoría §4.3 */
 .sb-group-title { color: var(--color-text-tertiary) !important; }
 
 /* Nav item */
@@ -506,7 +511,7 @@ textarea:focus-visible,
 
 .s-card { background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 1px solid var(--color-border-tertiary); box-shadow: var(--shadow-xs); overflow: hidden; }
 
-.s-th { padding: 11px 14px; font-size: var(--font-size-11); font-weight: 600; color: var(--color-text-tertiary); text-align: left; border-bottom: 1px solid var(--color-border-tertiary); background: var(--color-background-secondary); text-transform: uppercase; letter-spacing: 0.08em; }
+.s-th { padding: 11px 14px; font-size: var(--font-size-12); font-weight: 600; color: var(--color-text-tertiary); text-align: left; border-bottom: 1px solid var(--color-border-tertiary); background: var(--color-background-secondary); letter-spacing: 0; }
 
 .s-td { padding: 11px 14px; font-size: var(--font-size-13); border-top: 1px solid var(--color-border-tertiary); color: var(--color-text-mid); }
 
@@ -514,7 +519,7 @@ textarea:focus-visible,
 .s-select--full { width: 100%; }
 
 .s-input { font-size: var(--font-size-13); padding: var(--field-pad); border-radius: var(--border-radius-md); border: 1px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); outline: none; font-weight: 500; transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }
-.s-input:focus { border-color: var(--brand-500); box-shadow: 0 0 0 3px rgba(31, 63, 147, 0.14); }
+.s-input:focus { border-color: var(--brand-500); box-shadow: 0 0 0 3px rgba(42, 69, 192, 0.14); }
 .s-input--full { width: 100%; box-sizing: border-box; }
 
 /* UX-43 (auditoría UI/UX de élite, 15 ago): borde rojo para cualquier
@@ -559,7 +564,7 @@ textarea:focus-visible,
    no un set fijo enumerable como en HistorialView. Se resuelven con
    custom properties: className="s-badge" style={{ '--badge-bg': bg, '--badge-color': col }}.
    Sigue siendo un style={{...}} inline, pero de 2 propiedades en vez de 6-8. */
-.s-badge { background: var(--badge-bg, #f3f1ec); color: var(--badge-color, #333c4c); border-radius: 999px; padding: 3px 10px; font-size: var(--font-size-12); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+.s-badge { background: var(--badge-bg, #f1f3f7); color: var(--badge-color, #2f3b50); border-radius: 999px; padding: 3px 10px; font-size: var(--font-size-12); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
 
 /* ──────────────────────────────────────────────────────────────────────────
    Modificadores puntuales de archivos con muy poco CSS propio.
@@ -592,15 +597,15 @@ textarea:focus-visible,
 .sc-root--success    .sc-icon-wrap { background: rgba(26,122,85,0.09); }  .sc-root--success    .sc-icon { color: #1a7a55; }
 .sc-root--purple     .sc-icon-wrap { background: rgba(139,92,246,0.09); } .sc-root--purple     .sc-icon { color: #7c5cc4; }
 .sc-root--sky        .sc-icon-wrap { background: rgba(14,165,233,0.09); } .sc-root--sky        .sc-icon { color: #0EA5E9; }
-.sc-root--brand      .sc-icon-wrap { background: rgba(31,63,147,0.09); }  .sc-root--brand      .sc-icon { color: var(--brand-500); }
+.sc-root--brand      .sc-icon-wrap { background: rgba(42,69,192,0.09); }  .sc-root--brand      .sc-icon { color: var(--brand-500); }
 .sc-root--warning    .sc-icon-wrap { background: rgba(180,95,6,0.09); }  .sc-root--warning    .sc-icon { color: var(--color-warning); }
 .sc-root--role-coord .sc-icon-wrap { background: rgba(124,58,237,0.09); } .sc-root--role-coord .sc-icon { color: var(--color-role-coord); }
 
 /* PlanillaQR.jsx */
 .qr-error-card { margin: 20px; padding: 20px; color: #8f2820; font-size: var(--font-size-14); }
 .qr-filters { padding: 16px 20px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.qr-filter-label { font-size: var(--font-size-11); font-weight: 600; color: #5b6272; margin-bottom: 6px; text-transform: uppercase; }
-.qr-filter-select { padding: 8px 12px; border-radius: 8px; border: 1px solid #e3e0d8; font-size: var(--font-size-13); font-weight: 600; color: #14181f; }
+.qr-filter-label { font-size: var(--font-size-12); font-weight: 600; color: #556176; margin-bottom: 6px; }
+.qr-filter-select { padding: 8px 12px; border-radius: 8px; border: 1px solid #dde2ea; font-size: var(--font-size-13); font-weight: 600; color: #0f1a2b; }
 .qr-loading { padding: 40px; text-align: center; color: var(--color-text-tertiary); font-size: var(--font-size-14); }
 .qr-loading-icon { font-size: var(--font-size-20); animation: spin 1s linear infinite; }
 
@@ -634,7 +639,7 @@ textarea:focus-visible,
 .pl-container--icon.pl-container--contaduria          { background: linear-gradient(135deg, #124d38, #34D399); box-shadow: 0 2px 10px #124d3866; }
 .pl-container--icon.pl-container--agroalimentacion     { background: linear-gradient(135deg, #14532D, #a9d9c0); box-shadow: 0 2px 10px #14532D66; }
 .pl-container--icon.pl-container--educacion-especial   { background: linear-gradient(135deg, #581C87, #C084FC); box-shadow: 0 2px 10px #581C8766; }
-.pl-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(31,63,147,0.45)); }
+.pl-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(42,69,192,0.45)); }
 
 /* Avatar.jsx */
 /* Fix UX-5/SEC-3 Fase 5 (5/jul/2026): tamaño fijo (solo 30/44/52 se usan en todo
@@ -779,7 +784,7 @@ textarea:focus-visible,
 /* SinPerfilAsignado.jsx / CuentaDesactivada.jsx — pantallas de bloqueo compartidas (UX-5, auditoría 2026-07-05) */
 .bs-wrap {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  height: 100vh; background: linear-gradient(135deg, #14181f 0%, #1e2531 100%);
+  height: 100vh; background: linear-gradient(135deg, #0f1a2b 0%, #1a2538 100%);
   font-family: system-ui, sans-serif; padding: 32px;
 }
 .bs-card {
@@ -794,18 +799,18 @@ textarea:focus-visible,
 .bs-title { margin: 0 0 8px; font-size: var(--font-size-20); color: #111827; }
 .bs-desc { margin: 0 0 24px; font-size: var(--font-size-14); color: #6B7280; line-height: 1.6; }
 .bs-btn { padding: var(--btn-pad-lg); border-radius: var(--border-radius-md); border: none; color: #fff; cursor: pointer; font-size: var(--font-size-14); font-weight: 600; }
-.bs-btn--dark { background: #343b48; }
-.bs-btn--primary { background: #1f3f93; }
+.bs-btn--dark { background: #263245; }
+.bs-btn--primary { background: var(--brand-500); }
 
 
-.am-section-title { font-size: var(--font-size-10); font-weight: 700; color: #454c5a; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px 6px; }
+.am-section-title { font-size: var(--font-size-11); font-weight: 700; color: #3d495c; letter-spacing: 0; padding: 4px 10px 6px; }
 /* Fix UX-21 (auditoría 14 de julio): estado de conexión promovido de
    AdminMenu (detrás de un clic) a caja siempre visible en el sidebar,
    igual trato que hl-lapso-box. am-status-dot/text/last-sync quedaron sin
    uso tras el traslado — am-status-count se mantiene (conteo de registros,
    sin relación con conexión, útil junto a "Borrar datos del trimestre"). */
 .am-status-row { display: flex; align-items: center; gap: 7px; padding: 6px 10px; }
-.am-status-count { font-size: var(--font-size-11); color: #454c5a; }
+.am-status-count { font-size: var(--font-size-11); color: #3d495c; }
 
 
 .app-spinner-ring {
@@ -879,10 +884,10 @@ textarea:focus-visible,
   position: relative; min-width: 0; display: flex; align-items: center;
   transition: box-shadow 0.15s ease;
 }
-.asm-tabs-wrap--overflow-left  { box-shadow: inset 10px 0 8px -8px rgba(20,24,31,0.18); }
-.asm-tabs-wrap--overflow-right { box-shadow: inset -10px 0 8px -8px rgba(20,24,31,0.18); }
+.asm-tabs-wrap--overflow-left  { box-shadow: inset 10px 0 8px -8px rgba(15,26,43,0.18); }
+.asm-tabs-wrap--overflow-right { box-shadow: inset -10px 0 8px -8px rgba(15,26,43,0.18); }
 .asm-tabs-wrap--overflow-left.asm-tabs-wrap--overflow-right {
-  box-shadow: inset 10px 0 8px -8px rgba(20,24,31,0.18), inset -10px 0 8px -8px rgba(20,24,31,0.18);
+  box-shadow: inset 10px 0 8px -8px rgba(15,26,43,0.18), inset -10px 0 8px -8px rgba(15,26,43,0.18);
 }
 
 /* Flechas de desplazamiento -- solo se montan (en JSX) cuando hay
@@ -892,7 +897,7 @@ textarea:focus-visible,
 .asm-tabs-arrow {
   flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
   border: 1px solid var(--color-border-tertiary); background: #fff;
-  box-shadow: 0 1px 3px rgba(20,24,31,0.15);
+  box-shadow: 0 1px 3px rgba(15,26,43,0.15);
   display: flex; align-items: center; justify-content: center;
   color: var(--navy-700); font-size: var(--font-size-13); cursor: pointer;
   padding: 0; z-index: 2;
@@ -959,7 +964,7 @@ textarea:focus-visible,
 
 .hl-brand-row { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-14px) var(--space-10px) var(--space-3); border-bottom: 1px solid var(--color-border-tertiary); flex-shrink: 0; }
 .hl-brand-text-wrap { flex: 1; overflow: hidden; }
-.hl-brand-title { font-size: var(--font-size-13); font-weight: 800; color: var(--color-text-primary); letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; }
+.hl-brand-title { font-size: var(--font-size-14); font-weight: 800; color: var(--color-text-primary); letter-spacing: 0.04em; white-space: nowrap; }
 .hl-brand-subtitle { font-size: var(--font-size-10); color: var(--color-text-tertiary); margin-top: 2px; white-space: nowrap; }
 
 .hl-lapso-box { padding: var(--space-10px); border-bottom: 1px solid var(--color-border-tertiary); flex-shrink: 0; }
@@ -969,7 +974,7 @@ textarea:focus-visible,
   display: flex; align-items: center; justify-content: center; font-size: var(--font-size-14);
 }
 .hl-lapso-icon--consulta { background: var(--color-warning-bg); color: var(--color-warning-text); cursor: pointer; }
-.hl-lapso-label { font-size: var(--font-size-10); font-weight: 600; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 3px; }
+.hl-lapso-label { font-size: var(--font-size-11); font-weight: 600; color: var(--color-text-tertiary); letter-spacing: 0; margin-bottom: 3px; }
 .hl-lapso-row { display: flex; align-items: center; gap: var(--space-6px); }
 .hl-lapso-value { font-size: var(--font-size-13); font-weight: 700; color: var(--color-text-primary); flex: 1; white-space: nowrap; }
 .hl-lapso-value--consulta { color: var(--color-warning-text); }
@@ -999,7 +1004,7 @@ textarea:focus-visible,
 .hl-nav-group { margin-bottom: var(--space-1); }
 .hl-nav-group--last { margin-bottom: 0; }
 .hl-nav-divider { height: 1px; background: var(--color-border-tertiary); margin: var(--space-6px) var(--space-1) var(--space-2); }
-.hl-nav-title { font-size: var(--font-size-10); font-weight: 600; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.12em; padding: 0 var(--space-2); margin-bottom: var(--space-1); transition: opacity 0.15s; }
+.hl-nav-title { font-size: var(--font-size-11); font-weight: 600; color: var(--color-text-tertiary); letter-spacing: 0; padding: 0 var(--space-2); margin-bottom: var(--space-1); transition: opacity 0.15s; }
 .hl-nav-icon { font-size: var(--font-size-16); flex-shrink: 0; width: 20px; text-align: center; }
 .hl-nav-label { flex: 1; }
 
@@ -1042,7 +1047,7 @@ textarea:focus-visible,
   position: absolute; top: calc(100% + 6px); right: 0; z-index: 40;
   min-width: 240px; max-width: 320px;
   background: var(--color-bg-elevated, #fff);
-  border: 1px solid var(--color-border, #e3e0d8);
+  border: 1px solid var(--color-border, #dde2ea);
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   padding: 6px;
@@ -1053,7 +1058,7 @@ textarea:focus-visible,
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 6px 8px; border-radius: 6px;
 }
-.hl-cargas-excel-item:hover { background: var(--color-bg-hover, #ece9e2); }
+.hl-cargas-excel-item:hover { background: var(--color-bg-hover, #e7ebf1); }
 .hl-cargas-excel-nombre {
   display: flex; align-items: center; gap: 6px;
   font-size: var(--font-size-12); overflow: hidden;
@@ -1065,7 +1070,7 @@ textarea:focus-visible,
   padding: 3px 8px; cursor: pointer; border: 1px solid transparent;
 }
 .hl-cargas-excel-btn--reintentar {
-  background: var(--color-primary, #1f3f93); color: #fff;
+  background: var(--color-primary, var(--brand-500)); color: #fff;
 }
 .hl-cargas-excel-btn--descartar {
   background: transparent; color: var(--color-text-tertiary, #9CA3AF);
@@ -1112,7 +1117,7 @@ textarea:focus-visible,
 /* TurnoGrid.jsx */
 .tg-card { margin-bottom: 16px; }
 .tg-th-hora { padding: 10px 12px; font-size: var(--font-size-12); width: 110px; }
-.tg-th-day { padding: 10px 10px; font-size: var(--font-size-13); border-left: 1px solid #e3e0d8; text-align: center; }
+.tg-th-day { padding: 10px 10px; font-size: var(--font-size-13); border-left: 1px solid #dde2ea; text-align: center; }
 
 /* ──────────────────────────────────────────────────────────────────────────
    Fix UX-5/SEC-3 (auditoría QA 5/jul/2026, Fase 1) — Clases fijas de trayecto.
@@ -1142,9 +1147,9 @@ textarea:focus-visible,
 }
 
 .trayecto-inicial { --trayecto-bg: #F5F3FF; --trayecto-color: #7c5cc4; --clase-shadow: #7c5cc455; --clase-border: #7c5cc430; }
-.trayecto-1-1     { --trayecto-bg: #eef2fb; --trayecto-color: #1f3f93; --clase-shadow: #1f3f9355; --clase-border: #1f3f9330; }
-.trayecto-1-2     { --trayecto-bg: #dde5f5; --trayecto-color: #183274; --clase-shadow: #18327455; --clase-border: #18327430; }
-.trayecto-1-3     { --trayecto-bg: #bccbea; --trayecto-color: #17327a; --clase-shadow: #17327a55; --clase-border: #17327a30; }
+.trayecto-1-1     { --trayecto-bg: #eef1fd; --trayecto-color: #2a45c0; --clase-shadow: #2a45c055; --clase-border: #2a45c030; }
+.trayecto-1-2     { --trayecto-bg: #dfe5fa; --trayecto-color: #1f3499; --clase-shadow: #1f349955; --clase-border: #1f349930; }
+.trayecto-1-3     { --trayecto-bg: #c3cdf3; --trayecto-color: #1f3499; --clase-shadow: #1f349955; --clase-border: #1f349930; }
 .trayecto-2-1     { --trayecto-bg: #fbeeec; --trayecto-color: #b3362d; --clase-shadow: #b3362d55; --clase-border: #b3362d30; }
 .trayecto-2-2     { --trayecto-bg: #f6dcd8; --trayecto-color: #8f2820; --clase-shadow: #8f282055; --clase-border: #8f282030; }
 .trayecto-2-3     { --trayecto-bg: #f0c4c0; --trayecto-color: #7a211b; --clase-shadow: #7a211b55; --clase-border: #7a211b30; }
@@ -1169,26 +1174,26 @@ textarea:focus-visible,
 .lv-c-login          { --lv-bg: #ecf6f0; --lv-color: #1a7a55; }
 .lv-c-logout         { --lv-bg: #fbeeec; --lv-color: #b3362d; }
 .lv-c-login_fallido  { --lv-bg: #fbf5e6; --lv-color: #b45f06; }
-.lv-c-default        { --lv-bg: #fbfaf7; --lv-color: #454c5a; }
-.lv-a-importar_excel     { --lv-color: #183274; }
+.lv-c-default        { --lv-bg: #f7f8fa; --lv-color: #3d495c; }
+.lv-a-importar_excel     { --lv-color: var(--brand-600); }
 .lv-a-borrar_horarios    { --lv-color: #b3362d; }
 .lv-a-editar_docente,
 .lv-a-unificar_docente,
 .lv-a-editar_materia,
 .lv-a-unificar_materia   { --lv-color: #0F766E; }
 .lv-a-cerrar_trimestre   { --lv-color: #6b46c1; }
-.lv-a-crear_trimestre    { --lv-color: #1f3f93; }
+.lv-a-crear_trimestre    { --lv-color: var(--brand-500); }
 .lv-a-restaurar_backup   { --lv-color: #b45f06; }
-.lv-a-exportar_backup    { --lv-color: #5b6272; }
-.lv-a-crear_usuario      { --lv-color: #1f3f93; }
-.lv-a-editar_usuario     { --lv-color: #454c5a; }
+.lv-a-exportar_backup    { --lv-color: #556176; }
+.lv-a-crear_usuario      { --lv-color: var(--brand-500); }
+.lv-a-editar_usuario     { --lv-color: #3d495c; }
 .lv-a-activar_usuario    { --lv-color: #1a7a55; }
 .lv-a-desactivar_usuario { --lv-color: #b3362d; }
 .lv-a-gestionar_usuario  { --lv-color: #6b46c1; }
-.lv-a-crear_rol          { --lv-color: #1f3f93; }
+.lv-a-crear_rol          { --lv-color: var(--brand-500); }
 .lv-a-editar_rol         { --lv-color: #0F766E; }
 .lv-a-eliminar_rol       { --lv-color: #b3362d; }
-.lv-a-default            { --lv-color: #454c5a; }
+.lv-a-default            { --lv-color: #3d495c; }
 
 /* ModalCambiarPassword.jsx — los 4 niveles de fortaleza y sus reglas
    compuestas viven en ModalCambiarPassword.css (fix UX-5/SEC-3 Fase 2). */
@@ -1198,7 +1203,7 @@ textarea:focus-visible,
 .rv-fill--dia      { --fill-color: #1a7a55; }
 .rv-fill--docente  { --fill-color: #6b46c1; }
 .rv-fill--materia  { --fill-color: #b45f06; }
-.rv-fill--diurno    { --fill-color: #1f3f93; }
+.rv-fill--diurno    { --fill-color: var(--brand-500); }
 .rv-fill--vespertino{ --fill-color: #DB2777; }
 
 /* ReporteRango.jsx / AdminQRPanel.jsx — el % de asistencia y el % de la
@@ -1242,13 +1247,13 @@ textarea:focus-visible,
    pasaban, y una versión más oscura de la misma familia en los 7 que
    fallaban (todas verificadas ≥4.5:1 antes de usarlas). */
 .role-color--sb-admin          { --role-color: #A78BFA; --role-bg: rgba(167,139,250,0.12); --role-border: rgba(167,139,250,0.25); --role-tint-5: rgba(167,139,250,0.05); --role-text: #6D28D9; }
-.role-color--sb-coordinador    { --role-color: #6f8bcb; --role-bg: rgba(96,165,250,0.12);   --role-border: rgba(96,165,250,0.25); --role-tint-5: rgba(96,165,250,0.05); --role-text: #183274; }
+.role-color--sb-coordinador    { --role-color: var(--brand-400); --role-bg: rgba(96,165,250,0.12);   --role-border: rgba(96,165,250,0.25); --role-tint-5: rgba(96,165,250,0.05); --role-text: var(--brand-600); }
 .role-color--sb-verde          { --role-color: #34D399; --role-bg: rgba(52,211,153,0.12);   --role-border: rgba(52,211,153,0.25); --role-tint-5: rgba(52,211,153,0.05); --role-text: #16694a; }
-.role-color--sb-administrativo { --role-color: #9097a6; --role-bg: rgba(148,163,184,0.12);  --role-border: rgba(148,163,184,0.25); --role-tint-5: rgba(148,163,184,0.05); --role-text: #333c4c; }
+.role-color--sb-administrativo { --role-color: #8a95a8; --role-bg: rgba(148,163,184,0.12);  --role-border: rgba(148,163,184,0.25); --role-tint-5: rgba(148,163,184,0.05); --role-text: #2f3b50; }
 .role-color--role-coord { --role-color: #6b46c1; --role-bg: rgba(124,58,237,0.12); --role-border: rgba(124,58,237,0.25); --role-tint-5: rgba(124,58,237,0.05); --role-text: #6b46c1; }
-.role-color--brand      { --role-color: #183274; --role-bg: rgba(29,78,216,0.12);  --role-border: rgba(29,78,216,0.25); --role-tint-5: rgba(29,78,216,0.05); --role-text: #183274; }
+.role-color--brand      { --role-color: var(--brand-600); --role-bg: rgba(29,78,216,0.12);  --role-border: rgba(29,78,216,0.25); --role-tint-5: rgba(29,78,216,0.05); --role-text: var(--brand-600); }
 .role-color--teal       { --role-color: #0F766E; --role-bg: rgba(15,118,110,0.12); --role-border: rgba(15,118,110,0.25); --role-tint-5: rgba(15,118,110,0.05); --role-text: #0F766E; }
-.role-color--mid        { --role-color: #343b48; --role-bg: rgba(55,65,81,0.12);   --role-border: rgba(55,65,81,0.25); --role-tint-5: rgba(55,65,81,0.05); --role-text: #343b48; }
+.role-color--mid        { --role-color: #263245; --role-bg: rgba(55,65,81,0.12);   --role-border: rgba(55,65,81,0.25); --role-tint-5: rgba(55,65,81,0.05); --role-text: #263245; }
 .role-color--success    { --role-color: #1a7a55; --role-bg: rgba(26,122,85,0.12);  --role-border: rgba(26,122,85,0.25); --role-tint-5: rgba(26,122,85,0.05); --role-text: #16694a; }
 .role-color--danger     { --role-color: #b3362d; --role-bg: rgba(179,54,45,0.12);  --role-border: rgba(179,54,45,0.25); --role-tint-5: rgba(179,54,45,0.05); --role-text: #b3362d; }
 .role-color--warning    { --role-color: #b45f06; --role-bg: rgba(180,95,6,0.12);  --role-border: rgba(180,95,6,0.25); --role-tint-5: rgba(180,95,6,0.05); --role-text: #7a4308; }
@@ -1260,12 +1265,12 @@ textarea:focus-visible,
    Fix UX-51 (15 ago, CI real vía axe-core; renumerado desde "UX-41" al
    detectar que ese ID ya estaba tomado por el fix de scroll de backdrops
    de modal): var(--color-text-tertiary)
-   #5b6272 sobre --role-bg (--color-background-subtle #ece9e2) da 4.32:1,
+   #556176 sobre --role-bg (--color-background-subtle #e7ebf1) da 4.32:1,
    por debajo del 4.5:1 exigido a texto normal — relevante porque, como ya
    documenta el párrafo de arriba, este fallback SÍ es alcanzable en
    producción con datos legados (rol creado antes de UX-5/SEC-3 con un
    color fuera del picker) mientras la migración 0052 siga pendiente.
-   var(--color-text-mid) #343b48 da 9.41:1 sobre el mismo fondo. */
+   var(--color-text-mid) #263245 da 9.41:1 sobre el mismo fondo. */
 .role-color--default    { --role-color: var(--color-text-mid); --role-bg: var(--color-background-subtle); --role-border: var(--color-border); --role-tint-5: var(--color-background-subtle); --role-text: var(--color-text-mid); }
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -1298,13 +1303,13 @@ textarea:focus-visible,
    inline — se convirtió a clases normales. */
 .sw-update-banner {
   position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
-  z-index: 99999; background: #14181f; color: #f3f1ec;
+  z-index: 99999; background: #0f1a2b; color: #f1f3f7;
   padding: 12px 16px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
   display: flex; align-items: center; gap: 12px; font-size: var(--font-size-14);
   font-family: system-ui, -apple-system, sans-serif; max-width: 90vw;
 }
 .sw-update-banner-btn {
-  background: #1f3f93; color: #fff; border: none; border-radius: 6px;
+  background: var(--brand-500); color: #fff; border: none; border-radius: 6px;
   padding: 6px 14px; font-size: var(--font-size-13); font-weight: 600; cursor: pointer;
   flex-shrink: 0;
 }

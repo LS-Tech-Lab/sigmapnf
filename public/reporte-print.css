@@ -16,10 +16,10 @@
    vez de eso, cada preset es una clase .rp-color--* definida acá, aplicada
    sobre <body> desde reportePlantilla.js (mismo criterio ya usado para
    COLORES_PRESET/roleColorClass en el resto de la app — ver shared.jsx).
-   --rp-primario cae a #12265a si por lo que sea no hay clase de color
+   --rp-primario cae a var(--brand-700) si por lo que sea no hay clase de color
    aplicada (fila de configuración aún no cargada, etc). */
-:root { --rp-primario: #12265a; --rp-primario-claro: #eef2fb; }
-.rp-color--azul   { --rp-primario: #12265a; --rp-primario-claro: #eef2fb; }
+:root { --rp-primario: var(--brand-700); --rp-primario-claro: var(--brand-50); }
+.rp-color--azul   { --rp-primario: var(--brand-700); --rp-primario-claro: var(--brand-50); }
 .rp-color--verde  { --rp-primario: #124d38; --rp-primario-claro: #ecf6f0; }
 .rp-color--teal   { --rp-primario: #0F766E; --rp-primario-claro: #F0FDFA; }
 .rp-color--morado { --rp-primario: #581C87; --rp-primario-claro: #FAF5FF; }
@@ -93,7 +93,7 @@ body { font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; color: #1a1a
    institucional sin depender del tamaño para eso. */
 .membrete-logo-coordinacion-img {
   margin-left: 14px; padding-left: 14px;
-  border-left: 1px solid #e3e0d8;
+  border-left: 1px solid #dde2ea;
 }
 
 /* Logo de UNERMB (migración 0094, 14 ago) -- reemplaza el <h1> de texto
@@ -116,16 +116,16 @@ body { font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; color: #1a1a
 
 /* ── Sección ── */
 .seccion-titulo {
-  font-size: 9pt; font-weight: 700; color: #343b48;
+  font-size: 9pt; font-weight: 700; color: #263245;
   text-transform: uppercase; letter-spacing: 0.06em;
-  margin: 14px 0 6px; border-bottom: 1px solid #e3e0d8; padding-bottom: 4px;
+  margin: 14px 0 6px; border-bottom: 1px solid #dde2ea; padding-bottom: 4px;
 }
 
 /* ── Tablas ── */
 table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin-bottom: 6px; }
 th { background: var(--rp-primario); color: #fff; padding: 5px 8px; text-align: left; font-weight: 700; }
-td { padding: 4px 8px; border-bottom: 1px solid #e3e0d8; vertical-align: middle; }
-tr:nth-child(even) td { background: #fbfaf7; }
+td { padding: 4px 8px; border-bottom: 1px solid #dde2ea; vertical-align: middle; }
+tr:nth-child(even) td { background: #f7f8fa; }
 .badge-completo  { background: #DCFCE7; color: #166534; padding: 1px 6px; border-radius: 4px; font-size: 7.5pt; font-weight: 700; }
 .badge-entrada   { background: #f6ebc8; color: #7a4308; padding: 1px 6px; border-radius: 4px; font-size: 7.5pt; font-weight: 700; }
 .badge-ausente   { background: #f6dcd8; color: #7a211b; padding: 1px 6px; border-radius: 4px; font-size: 7.5pt; font-weight: 700; }
@@ -133,7 +133,7 @@ tr:nth-child(even) td { background: #fbfaf7; }
 /* ── Estadísticas ── */
 .stats { display: flex; gap: 10px; margin-bottom: 12px; }
 .stat-box {
-  flex: 1; border: 1px solid #e3e0d8; border-radius: 6px;
+  flex: 1; border: 1px solid #dde2ea; border-radius: 6px;
   padding: 8px 12px; text-align: center;
 }
 .stat-num  { font-size: 18pt; font-weight: 900; line-height: 1; }
@@ -178,21 +178,21 @@ thead { display: table-header-group; }
    el <style> del <head>: cada color/peso puntual tiene que ser una clase
    de aquí. */
 .pdf-subtitulo-valor  { font-weight: 700; color: var(--rp-primario); }
-.pdf-firma-label      { font-size: 8pt; color: #343b48; }
+.pdf-firma-label      { font-size: 8pt; color: #263245; }
 
 /* Nota: estos 4 colores (azul/verde/ámbar/rojo) son de ESTADO (presente,
    completo, ausente…), no del color de marca institucional — se dejan
    fijos a propósito, independientes de --rp-primario, para no perder el
    significado semántico verde=OK/rojo=alerta sin importar qué color de
    marca elija el admin. */
-.stat-num--azul   { color: #1f3f93; }
+.stat-num--azul   { color: var(--brand-500); }
 .stat-num--verde  { color: #1a7a55; }
 .stat-num--ambar  { color: #b45f06; }
 .stat-num--rojo   { color: #b3362d; }
 
 .seccion-titulo--rojo { color: #7a211b; }
 
-.td-cedula          { font-family: monospace; font-weight: 700; color: #183274; }
+.td-cedula          { font-family: monospace; font-weight: 700; color: var(--brand-600); }
 .td-cedula-ausente   { font-family: monospace; font-weight: 700; color: #b3362d; }
 .td-bold            { font-weight: 600; }
 .td-muted           { color: #555; }

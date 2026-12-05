@@ -10,9 +10,9 @@
    QA 2026-07-05) — ya no se inyecta vía style inline, lo define la clase
    fija .trayecto-<n> (ver src/index.css) vía --tag-color/--tag-bg.
    #ecf6f0/#1a7a55 no tienen token exacto en src/index.css (ver nota de
-   la migración UX-5) — se dejan como hex literal. #9097a6 (fix UX-45,
+   la migración UX-5) — se dejan como hex literal. #8a95a8 (fix UX-45,
    auditoría 15 ago) sí tenía equivalente exacto de contraste en
-   --color-text-tertiary (#5b6272, 4.76:1 sobre blanco vs. 2.56:1 del
+   --color-text-tertiary (#556176, 4.76:1 sobre blanco vs. 2.56:1 del
    literal) — migrado.
    ────────────────────────────────────────────────────────────────────────────── */
 

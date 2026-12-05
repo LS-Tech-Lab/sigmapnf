@@ -275,7 +275,7 @@ export default function EstadisticasAcademicas({ permisos = {} }) {
         ) : (
           <ResponsiveContainer width="100%" height={280}>
             <LineChart data={tendenciaFmt} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-tertiary, #e3e0d8)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-tertiary, #dde2ea)" />
               <XAxis dataKey="fechaLabel" tick={{ fontSize: 12 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
               <Tooltip />
@@ -297,7 +297,7 @@ export default function EstadisticasAcademicas({ permisos = {} }) {
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={topDocentes} layout="vertical" margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-tertiary, #e3e0d8)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-tertiary, #dde2ea)" />
                 <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12 }} />
                 <YAxis type="category" dataKey="etiqueta" width={140} tick={{ fontSize: 11 }} />
                 <Tooltip />
@@ -316,7 +316,7 @@ export default function EstadisticasAcademicas({ permisos = {} }) {
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={porDiaSemana} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-tertiary, #e3e0d8)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-tertiary, #dde2ea)" />
                 <XAxis dataKey="dia_nombre" tick={{ fontSize: 12 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                 <Tooltip />
@@ -343,7 +343,7 @@ export default function EstadisticasAcademicas({ permisos = {} }) {
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={porPuntualidad} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-tertiary, #e3e0d8)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-tertiary, #dde2ea)" />
                 <XAxis dataKey="etiqueta" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                 <Tooltip />
@@ -362,7 +362,7 @@ export default function EstadisticasAcademicas({ permisos = {} }) {
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={porSede} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-tertiary, #e3e0d8)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-tertiary, #dde2ea)" />
                 <XAxis dataKey="etiqueta" tick={{ fontSize: 12 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                 <Tooltip />

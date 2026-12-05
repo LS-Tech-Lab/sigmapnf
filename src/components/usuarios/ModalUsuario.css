@@ -15,7 +15,7 @@
    ────────────────────────────────────────────────────────────────────────────── */
 
 .mu-backdrop {
-  position: fixed; inset: 0; background: rgba(20,24,31,0.6);
+  position: fixed; inset: 0; background: rgba(15,26,43,0.6);
   display: flex; align-items: flex-start; justify-content: center; z-index: 1000; padding: 16px;
   overflow-y: auto;
 }
@@ -33,8 +33,7 @@
 .mu-fields { display: flex; flex-direction: column; gap: 14px; }
 
 .mu-field-label {
-  font-size: var(--font-size-12); font-weight: 600; color: var(--color-text-secondary);
-  text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 5px;
+  font-size: var(--font-size-12); font-weight: 600; color: var(--color-text-secondary); letter-spacing: 0; display: block; margin-bottom: 5px;
 }
 
 .mu-field-hint { margin: 6px 0 0; font-size: var(--font-size-11); color: var(--color-text-tertiary); }
@@ -55,7 +54,7 @@
 .mu-programas-lista {
   display: flex; flex-direction: column; gap: 6px; margin-top: 4px;
   max-height: 160px; overflow-y: auto;
-  border: 1px solid var(--color-border, #e3e0d8); border-radius: 8px; padding: 8px 10px;
+  border: 1px solid var(--color-border, #dde2ea); border-radius: 8px; padding: 8px 10px;
 }
 .mu-programa-item {
   display: flex; align-items: center; gap: 8px;

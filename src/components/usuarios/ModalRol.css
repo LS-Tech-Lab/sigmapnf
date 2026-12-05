@@ -8,7 +8,7 @@
    son datos, no decisiones de estilo — y se mantienen inline por diseño.
    ────────────────────────────────────────────────────────────────────────────── */
 
-.mr-backdrop { position: fixed; inset: 0; background: rgba(20,24,31,0.65); display: flex; align-items: flex-start; justify-content: center; z-index: 1000; padding: 16px; overflow-y: auto; }
+.mr-backdrop { position: fixed; inset: 0; background: rgba(15,26,43,0.65); display: flex; align-items: flex-start; justify-content: center; z-index: 1000; padding: 16px; overflow-y: auto; }
 .mr-dialog { background: #fff; border-radius: 14px; padding: 28px; max-width: 620px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.25); margin: auto; display: flex; flex-direction: column; gap: 20px; }
 
 .mr-header { display: flex; justify-content: space-between; align-items: center; }
@@ -17,7 +17,7 @@
 
 .mr-fields-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
 .mr-field--full { grid-column: 1/-1; }
-.mr-field-label { font-size: var(--font-size-12); font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 5px; }
+.mr-field-label { font-size: var(--font-size-12); font-weight: 600; color: var(--color-text-secondary); letter-spacing: 0; display: block; margin-bottom: 5px; }
 .mr-field-label-note { color: var(--color-text-tertiary); font-weight: 400; }
 
 /* Fix UX-44 (auditoría UI/UX de élite, 15 ago): mismo patrón que
@@ -60,7 +60,7 @@
 .mr-grupo { background: var(--color-background-secondary); border: 1px solid var(--color-border-tertiary); border-radius: 10px; overflow: hidden; }
 .mr-grupo-header { padding: 10px 14px; border-bottom: 1px solid var(--color-border-tertiary); display: flex; align-items: center; gap: 8px; }
 .mr-grupo-icon { color: var(--color-text-tertiary); font-size: var(--font-size-14); }
-.mr-grupo-label { font-size: var(--font-size-12); font-weight: 700; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+.mr-grupo-label { font-size: var(--font-size-12); font-weight: 700; color: var(--color-text-secondary); letter-spacing: 0; }
 .mr-grupo-count { margin-left: auto; font-size: var(--font-size-11); color: var(--color-text-tertiary); }
 
 .mr-items-list { display: flex; flex-direction: column; }

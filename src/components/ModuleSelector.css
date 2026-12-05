@@ -35,17 +35,14 @@
   /* Fix UX-18 (16 de julio): usa --navy-900, no --color-text-primary, a
      propósito. Esta pantalla es un splash de marca que debe verse siempre
      oscura sin importar el tema del sistema operativo — ambos tokens
-     valen hoy #14181f, pero --color-text-primary es semánticamente "color
+     valen hoy #0f1a2b, pero --color-text-primary es semánticamente "color
      de texto" y podría volver a redefinirse por tema si se retoma el
      modo oscuro (UX-13, revertido) o cualquier otro esquema futuro,
      mientras que --navy-900 es un color de marca fijo. (Comentario previo
      citaba el mecanismo concreto de prefers-color-scheme de UX-13, que ya
      no existe en index.css tras el reverso — ver docs/AUDITORIA_INDICE.md
      § UX-13/UX-18.) */
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 48px 48px,
-    var(--navy-950);
+  background: var(--navy-950);
   font-family: var(--font-sans);
 }
 
@@ -56,12 +53,12 @@
 
 .module-logo {
   width: 64px; height: 64px; object-fit: contain; margin-bottom: var(--space-3);
-  filter: drop-shadow(0 4px 16px rgba(31,63,147,0.35));
+  filter: drop-shadow(0 4px 16px rgba(42,69,192,0.35));
 }
 
-.module-title { margin: 0; font-size: var(--font-size-22); font-weight: 800; color: var(--color-background-tertiary); letter-spacing: 0.16em; text-transform: uppercase; }
-.module-title::after { content: ""; display: block; width: 36px; height: 2px; background: var(--color-accent-light); margin: 14px auto 0; }
-.module-subtitle { margin: 12px 0 0; font-size: var(--font-size-11); color: var(--color-on-dark-muted); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
+.module-title { margin: 0; font-size: var(--font-size-26); font-weight: 800; color: var(--color-background-tertiary); letter-spacing: 0.04em; }
+
+.module-subtitle { margin: 8px 0 0; font-size: var(--font-size-15); color: var(--color-on-dark-muted); font-weight: 400; }
 .module-welcome { margin: var(--space-2) 0 0; font-size: var(--font-size-14); color: var(--color-on-dark-muted); }
 .module-welcome-name { color: var(--color-border-info); font-weight: 600; }
 .module-hint { margin: var(--space-2) 0 0; font-size: var(--font-size-13); color: var(--color-on-dark-muted); }
@@ -142,20 +139,20 @@
    fondo (muy sutil) y color de texto/ícono/chevron. */
 @media (hover: hover) and (pointer: fine) {
   .module-card--horarios:hover { border-color: var(--brand-400); box-shadow: 0 0 0 1px var(--brand-400); }
-  .module-card--asistencias:hover { border-color: #5cbf96; box-shadow: 0 0 0 1px #5cbf96; }
-  .module-card--admin:hover { border-color: #a78bfa; box-shadow: 0 0 0 1px #a78bfa; }
+  .module-card--asistencias:hover { border-color: #3fb0cb; box-shadow: 0 0 0 1px #3fb0cb; }
+  .module-card--admin:hover { border-color: #b183cc; box-shadow: 0 0 0 1px #b183cc; }
 
-  .module-card--horarios:hover .module-icon { background: rgba(31,63,147,0.094); border-color: var(--brand-200); }
-  .module-card--asistencias:hover .module-icon { background: rgba(26,122,85,0.094); border-color: #b5dec9; }
-  .module-card--admin:hover .module-icon { background: rgba(124,58,237,0.094); border-color: #DDD6FE; }
+  .module-card--horarios:hover .module-icon { background: rgba(42,69,192,0.16); border-color: var(--brand-200); }
+  .module-card--asistencias:hover .module-icon { background: rgba(11,110,134,0.16); border-color: #aedde9; }
+  .module-card--admin:hover .module-icon { background: rgba(123,63,152,0.16); border-color: #dcc5ea; }
 
   .module-card--horarios:hover .module-title-card { color: var(--brand-400); }
-  .module-card--asistencias:hover .module-title-card { color: #5cbf96; }
-  .module-card--admin:hover .module-title-card { color: #a78bfa; }
+  .module-card--asistencias:hover .module-title-card { color: #3fb0cb; }
+  .module-card--admin:hover .module-title-card { color: #b183cc; }
 
   .module-card--horarios:hover .module-chevron { color: var(--brand-400); }
-  .module-card--asistencias:hover .module-chevron { color: #5cbf96; }
-  .module-card--admin:hover .module-chevron { color: #a78bfa; }
+  .module-card--asistencias:hover .module-chevron { color: #3fb0cb; }
+  .module-card--admin:hover .module-chevron { color: #b183cc; }
 
   .module-logout:hover { color: var(--color-background-tertiary); }
 }

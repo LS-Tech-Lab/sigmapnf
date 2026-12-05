@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useState, useRef, useEffect } from "react";
 import ErrorBoundary from "../components/ErrorBoundary";
+import useModuloTema from "../hooks/useModuloTema";
 import ModalCambiarPassword from "../components/ModalCambiarPassword";
 import UserMenu from "./UserMenu";
 import { useAppDataContext } from "../context/AppDataContext";
@@ -69,6 +70,7 @@ export default function AdminModulo({
   onVolverSelector,
   onLogout,
 }) {
+  useModuloTema("admin");
   const appData = useAppDataContext();
 
   const TABS = [

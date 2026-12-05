@@ -22,7 +22,7 @@ export const DEFAULT_PROGRAMAS = [
 
 export const TRAYECTO_COLORS = {
   "INICIAL": "#7c5cc4",
-  "1-1": "#1f3f93", "1-2": "#183274", "1-3": "#17327a",
+  "1-1": "#2a45c0", "1-2": "#1f3499", "1-3": "#1f3499",
   "2-1": "#b3362d", "2-2": "#8f2820", "2-3": "#7a211b",
   "3-1": "#a35505", "3-2": "#8f4a06", "3-3": "#7a4308",
   "4-1": "#1a7a55", "4-2": "#16694a", "4-3": "#124d38",
@@ -30,7 +30,7 @@ export const TRAYECTO_COLORS = {
 
 export const TRAYECTO_BG = {
   "INICIAL": "#F5F3FF",
-  "1-1": "#eef2fb", "1-2": "#dde5f5", "1-3": "#bccbea",
+  "1-1": "#eef1fd", "1-2": "#dfe5fa", "1-3": "#c3cdf3",
   "2-1": "#fbeeec", "2-2": "#f6dcd8", "2-3": "#f0c4c0",
   "3-1": "#fbf5e6", "3-2": "#f6ebc8", "3-3": "#ecd9a6",
   "4-1": "#ecf6f0", "4-2": "#d3ebdf", "4-3": "#b5dec9",
@@ -152,18 +152,18 @@ export function pctClass(pct) {
 // cambio allá — algunos .jsx ya migraron a las clases CSS y otros aún
 // usan este objeto directamente (migración en curso, UX-5 fase 4).
 export const S = {
-  card: { background: "#fff", borderRadius: 10, border: "1px solid #e3e0d8", boxShadow: "0 1px 0 rgba(20,24,31,0.04)", overflow: "hidden" },
-  th: { padding: "11px 14px", fontSize: 11, fontWeight: 600, color: "#5b6272", textAlign: "left", borderBottom: "1px solid #e3e0d8", background: "#fbfaf7", textTransform: "uppercase", letterSpacing: "0.08em" },
-  td: { padding: "11px 14px", fontSize: 13, borderTop: "1px solid #e3e0d8", color: "#343b48" },
+  card: { background: "#fff", borderRadius: 10, border: "1px solid #dde2ea", boxShadow: "0 1px 0 rgba(20,24,31,0.04)", overflow: "hidden" },
+  th: { padding: "11px 14px", fontSize: 11, fontWeight: 600, color: "#556176", textAlign: "left", borderBottom: "1px solid #dde2ea", background: "#f7f8fa", textTransform: "uppercase", letterSpacing: "0.08em" },
+  td: { padding: "11px 14px", fontSize: 13, borderTop: "1px solid #dde2ea", color: "#263245" },
   badge: (bg, col) => ({ background: bg, color: col, borderRadius: 999, padding: "3px 10px", fontSize: 12, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }),
   btn: (active) => ({
     padding: "7px 16px", borderRadius: 6, border: "1px solid",
-    borderColor: active ? "#14181f" : "#cbc7bc", background: active ? "#14181f" : "#fff",
-    color: active ? "#fff" : "#343b48", cursor: "pointer", fontSize: 13,
+    borderColor: active ? "#0f1a2b" : "#c3cad6", background: active ? "#0f1a2b" : "#fff",
+    color: active ? "#fff" : "#263245", cursor: "pointer", fontSize: 13,
     fontWeight: active ? 600 : 500, transition: "background 0.13s, border-color 0.13s, color 0.13s",
   }),
-  select: { fontSize: 13, padding: "7px 12px", borderRadius: 6, border: "1px solid #cbc7bc", background: "#fff", color: "#14181f", cursor: "pointer", fontWeight: 500 },
-  input: { fontSize: 13, padding: "7px 12px", borderRadius: 6, border: "1px solid #cbc7bc", background: "#fff", color: "#14181f", outline: "none", fontWeight: 500 },
+  select: { fontSize: 13, padding: "7px 12px", borderRadius: 6, border: "1px solid #c3cad6", background: "#fff", color: "#0f1a2b", cursor: "pointer", fontWeight: 500 },
+  input: { fontSize: 13, padding: "7px 12px", borderRadius: 6, border: "1px solid #c3cad6", background: "#fff", color: "#0f1a2b", outline: "none", fontWeight: 500 },
 };
 
 // ── MEJORA #11: Configuración de turnos ─────────────────────────────────────

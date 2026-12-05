@@ -25,9 +25,9 @@
 .lv-no-access-text { font-size: var(--font-size-14); }
 
 /* ── Badges (dinámicos por config, ver comentario arriba) ─────────────────── */
-.lv-evento-badge { background: var(--lv-bg, #fbfaf7); color: var(--lv-color, #454c5a); border-radius: 6px; padding: 2px 8px; font-size: var(--font-size-11); font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+.lv-evento-badge { background: var(--lv-bg, #f7f8fa); color: var(--lv-color, #3d495c); border-radius: 6px; padding: 2px 8px; font-size: var(--font-size-11); font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
 .lv-evento-badge-icon { font-size: var(--font-size-12); }
-.lv-accion-badge { color: var(--lv-color, #454c5a); font-size: var(--font-size-13); display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.lv-accion-badge { color: var(--lv-color, #3d495c); font-size: var(--font-size-13); display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
 .lv-accion-badge-icon { font-size: var(--font-size-14); }
 
 /* ── Filtros ───────────────────────────────────────────────────────────────── */
@@ -46,7 +46,7 @@
 .lv-fecha-field { display: flex; align-items: center; gap: 6px; }
 .lv-fecha-label { font-size: var(--font-size-12); color: var(--color-text-tertiary); white-space: nowrap; }
 .lv-icon-14 { font-size: var(--font-size-14); }
-.lv-stat-chip { background: var(--lv-bg, #fbfaf7); color: var(--lv-color, #454c5a); border-radius: 8px; padding: 8px 14px; font-size: var(--font-size-12); display: flex; align-items: center; gap: 6px; }
+.lv-stat-chip { background: var(--lv-bg, #f7f8fa); color: var(--lv-color, #3d495c); border-radius: 8px; padding: 8px 14px; font-size: var(--font-size-12); display: flex; align-items: center; gap: 6px; }
 .lv-stat-chip-count { font-weight: 700; font-size: var(--font-size-18); }
 
 /* ── Estados de carga/vacío ───────────────────────────────────────────────── */
@@ -77,7 +77,7 @@
 .lv-audit-main { flex: 1; min-width: 0; }
 .lv-audit-badges-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .lv-audit-badge { border-radius: 5px; padding: 1px 7px; font-size: var(--font-size-11); font-weight: 600; }
-.lv-audit-badge--lapso { background: #eef2fb; color: #183274; }
+.lv-audit-badge--lapso { background: var(--brand-50); color: var(--brand-600); }
 .lv-audit-badge--programa { background: #ecf6f0; color: #166534; }
 .lv-audit-resumen { font-size: var(--font-size-12); color: var(--color-text-tertiary); margin-top: 3px; }
 .lv-audit-meta { text-align: right; flex-shrink: 0; }
@@ -85,9 +85,9 @@
 .lv-audit-meta-date { font-size: var(--font-size-11); color: var(--color-text-tertiary); }
 .lv-audit-chevron { color: var(--color-text-tertiary); font-size: var(--font-size-14); flex-shrink: 0; }
 
-.lv-audit-detail { border-top: 1px solid #f3f1ec; padding: 14px 16px; background: #FAFAFA; }
+.lv-audit-detail { border-top: 1px solid #f1f3f7; padding: 14px 16px; background: #FAFAFA; }
 .lv-audit-detail-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 12px; }
-.lv-audit-detail-label { font-size: var(--font-size-10); font-weight: 700; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; }
+.lv-audit-detail-label { font-size: var(--font-size-11); font-weight: 700; color: var(--color-text-tertiary); letter-spacing: 0; }
 .lv-audit-detail-value { font-size: var(--font-size-13); color: var(--color-text-secondary); margin-top: 2px; }
 
 .lv-audit-datos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
