@@ -164,6 +164,12 @@
   transition: background 0.15s, border-color 0.15s;
 }
 .module-icon i { font-size: var(--font-size-20); }
+/* El ícono no heredaba ningún color (cae en el negro del navegador para <button>) y se perdía
+   sobre el fondo tinta. Cada módulo usa su propio acento en versión clara para fondo oscuro. */
+.module-icon { color: var(--color-on-dark-muted); }
+.module-card--horarios .module-icon    { color: var(--brand-400); }
+.module-card--asistencias .module-icon { color: #3fb0cb; }
+.module-card--admin .module-icon       { color: #b183cc; }
 
 /* Título + descripción, uno al lado del otro con el ícono en vez de
    apilados debajo — el cambio estructural que hace la tarjeta compacta. */
