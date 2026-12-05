@@ -35,15 +35,18 @@
   /* Fix UX-18 (16 de julio): usa --navy-900, no --color-text-primary, a
      propósito. Esta pantalla es un splash de marca que debe verse siempre
      oscura sin importar el tema del sistema operativo — ambos tokens
-     valen hoy #0f172a, pero --color-text-primary es semánticamente "color
+     valen hoy #14181f, pero --color-text-primary es semánticamente "color
      de texto" y podría volver a redefinirse por tema si se retoma el
      modo oscuro (UX-13, revertido) o cualquier otro esquema futuro,
      mientras que --navy-900 es un color de marca fijo. (Comentario previo
      citaba el mecanismo concreto de prefers-color-scheme de UX-13, que ya
      no existe en index.css tras el reverso — ver docs/AUDITORIA_INDICE.md
      § UX-13/UX-18.) */
-  background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
-  font-family: system-ui, -apple-system, sans-serif;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 48px 48px,
+    var(--navy-950);
+  font-family: var(--font-sans);
 }
 
 .module-header {
@@ -53,14 +56,15 @@
 
 .module-logo {
   width: 64px; height: 64px; object-fit: contain; margin-bottom: var(--space-3);
-  filter: drop-shadow(0 4px 16px rgba(37,99,235,0.35));
+  filter: drop-shadow(0 4px 16px rgba(31,63,147,0.35));
 }
 
-.module-title { margin: 0; font-size: var(--font-size-22); font-weight: 700; color: var(--color-background-tertiary); letter-spacing: -0.3px; }
-.module-subtitle { margin: 4px 0 0; font-size: var(--font-size-12); color: var(--color-text-tertiary); letter-spacing: 0.02em; }
-.module-welcome { margin: var(--space-2) 0 0; font-size: var(--font-size-14); color: var(--color-text-tertiary); }
+.module-title { margin: 0; font-size: var(--font-size-22); font-weight: 800; color: var(--color-background-tertiary); letter-spacing: 0.16em; text-transform: uppercase; }
+.module-title::after { content: ""; display: block; width: 36px; height: 2px; background: var(--color-accent-light); margin: 14px auto 0; }
+.module-subtitle { margin: 12px 0 0; font-size: var(--font-size-11); color: var(--color-on-dark-muted); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
+.module-welcome { margin: var(--space-2) 0 0; font-size: var(--font-size-14); color: var(--color-on-dark-muted); }
 .module-welcome-name { color: var(--color-border-info); font-weight: 600; }
-.module-hint { margin: var(--space-2) 0 0; font-size: var(--font-size-13); color: var(--color-text-tertiary); }
+.module-hint { margin: var(--space-2) 0 0; font-size: var(--font-size-13); color: var(--color-on-dark-muted); }
 
 /* SEDE-6: badge de sede activa + acción para cambiarla, en la cabecera
    del selector de módulo. Mismo patrón visual que .module-logout (botón
@@ -72,7 +76,7 @@
   display: inline-flex; align-items: center; gap: var(--space-6px);
   padding: var(--space-6px) var(--space-3); border-radius: var(--border-radius-md);
   border: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.16));
-  color: var(--color-text-secondary); font-size: var(--font-size-13); font-weight: 500;
+  color: var(--color-on-dark-muted); font-size: var(--font-size-13); font-weight: 500;
   transition: color 0.15s, border-color 0.15s;
 }
 .module-sede-badge:hover { color: var(--color-border-info); border-color: var(--color-border-info); }
@@ -137,29 +141,29 @@
    ni sombra de color grande: el flat/minimalista solo cambia borde,
    fondo (muy sutil) y color de texto/ícono/chevron. */
 @media (hover: hover) and (pointer: fine) {
-  .module-card--horarios:hover { border-color: var(--brand-500); box-shadow: 0 0 0 1px var(--brand-500); }
-  .module-card--asistencias:hover { border-color: var(--color-success); box-shadow: 0 0 0 1px var(--color-success); }
-  .module-card--admin:hover { border-color: var(--color-role-coord); box-shadow: 0 0 0 1px var(--color-role-coord); }
+  .module-card--horarios:hover { border-color: var(--brand-400); box-shadow: 0 0 0 1px var(--brand-400); }
+  .module-card--asistencias:hover { border-color: #5cbf96; box-shadow: 0 0 0 1px #5cbf96; }
+  .module-card--admin:hover { border-color: #a78bfa; box-shadow: 0 0 0 1px #a78bfa; }
 
-  .module-card--horarios:hover .module-icon { background: rgba(37,99,235,0.094); border-color: var(--brand-200); }
-  .module-card--asistencias:hover .module-icon { background: rgba(5,150,105,0.094); border-color: #A7F3D0; }
+  .module-card--horarios:hover .module-icon { background: rgba(31,63,147,0.094); border-color: var(--brand-200); }
+  .module-card--asistencias:hover .module-icon { background: rgba(26,122,85,0.094); border-color: #A7F3D0; }
   .module-card--admin:hover .module-icon { background: rgba(124,58,237,0.094); border-color: #DDD6FE; }
 
-  .module-card--horarios:hover .module-title-card { color: var(--brand-500); }
-  .module-card--asistencias:hover .module-title-card { color: var(--color-success); }
-  .module-card--admin:hover .module-title-card { color: var(--color-role-coord); }
+  .module-card--horarios:hover .module-title-card { color: var(--brand-400); }
+  .module-card--asistencias:hover .module-title-card { color: #5cbf96; }
+  .module-card--admin:hover .module-title-card { color: #a78bfa; }
 
-  .module-card--horarios:hover .module-chevron { color: var(--brand-500); }
-  .module-card--asistencias:hover .module-chevron { color: var(--color-success); }
-  .module-card--admin:hover .module-chevron { color: var(--color-role-coord); }
+  .module-card--horarios:hover .module-chevron { color: var(--brand-400); }
+  .module-card--asistencias:hover .module-chevron { color: #5cbf96; }
+  .module-card--admin:hover .module-chevron { color: #a78bfa; }
 
-  .module-logout:hover { color: var(--color-text-tertiary); }
+  .module-logout:hover { color: var(--color-background-tertiary); }
 }
 
 .module-icon {
   flex-shrink: 0;
   width: 40px; height: 40px; border-radius: var(--border-radius-md); background: var(--color-text-primary);
-  border: 1.5px solid #1E3A5F; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--navy-700); display: flex; align-items: center; justify-content: center;
   transition: background 0.15s, border-color 0.15s;
 }
 .module-icon i { font-size: var(--font-size-20); }
@@ -174,17 +178,17 @@
    larga) hacía su tarjeta más alta que las otras 2 — con clamp, las 3
    miden lo mismo sin importar cuánto texto tenga cada una. */
 .module-desc {
-  margin-top: 2px; font-size: var(--font-size-12); color: var(--color-text-tertiary); line-height: 1.4;
+  margin-top: 2px; font-size: var(--font-size-12); color: var(--color-on-dark-muted); line-height: 1.4;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 
 .module-chevron {
-  flex-shrink: 0; font-size: var(--font-size-18); color: var(--color-text-tertiary);
+  flex-shrink: 0; font-size: var(--font-size-18); color: var(--color-on-dark-muted);
   transition: color 0.15s;
 }
 
 .module-logout {
-  margin-top: var(--space-6); background: none; border: none; color: var(--color-text-secondary);
+  margin-top: var(--space-6); background: none; border: none; color: var(--color-on-dark-muted);
   font-size: var(--font-size-13); cursor: pointer; display: flex; align-items: center; gap: var(--space-6px);
   padding: var(--space-6px) var(--space-3); border-radius: var(--border-radius-md); transition: color 0.15s;
 }

@@ -57,7 +57,7 @@ export default defineConfig(({ mode }) => {
           name: 'SIGMA PNF',
           short_name: 'SIGMA',
           description: 'Sistema de Gestión de Horarios y Asistencias PNF',
-          theme_color: '#1E3A8A',
+          theme_color: '#14181F',
           background_color: '#ffffff',
           display: 'standalone',
           start_url: '/',

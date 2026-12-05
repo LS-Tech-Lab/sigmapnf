@@ -35,7 +35,7 @@
 }
 
 .mec-error {
-  background: rgba(220, 38, 38, 0.08);
+  background: rgba(179, 54, 45, 0.08);
   color: var(--color-danger);
   border-radius: 8px;
   padding: 8px 12px;

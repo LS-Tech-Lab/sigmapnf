@@ -50,7 +50,7 @@
    ligado al ancho real disponible. */
 .tp-preview-wrap {
   width: 300px; max-width: 100%; overflow: hidden; border-radius: 4px;
-  box-shadow: 0 1px 4px rgba(15,23,42,0.25); background: #fff;
+  box-shadow: 0 1px 4px rgba(20,24,31,0.25); background: #fff;
 }
 .tp-preview-iframe { border: none; transform-origin: top left; display: block; }
 
@@ -67,7 +67,7 @@
 }
 .tp-layout-chip {
   position: absolute; touch-action: none; cursor: grab; user-select: none;
-  background: var(--color-accent, #2563eb); color: #fff;
+  background: var(--color-accent, #1f3f93); color: #fff;
   font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 5px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.3); white-space: nowrap;
 }

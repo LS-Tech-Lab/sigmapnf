@@ -27,8 +27,8 @@
 .dv-body { padding: 20px; display: flex; gap: 16px; flex: 1; height: 0; overflow: hidden; }
 .dv-left-panel { width: 250px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; }
 
-.dv-cedula-banner { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 7px; font-size: var(--font-size-12); color: #92400E; font-weight: 600; }
-.dv-cedula-banner-icon { font-size: var(--font-size-14); color: #D97706; }
+.dv-cedula-banner { background: #fbf5e6; border: 1px solid #ecd9a6; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 7px; font-size: var(--font-size-12); color: #7a4308; font-weight: 600; }
+.dv-cedula-banner-icon { font-size: var(--font-size-14); color: #b45f06; }
 
 .dv-search-input { width: 100%; box-sizing: border-box; }
 
@@ -54,7 +54,7 @@
 .dv-list-item-name { display: flex; align-items: center; gap: 6px; }
 .dv-list-item-conflict-icon { font-size: var(--font-size-13); color: var(--color-danger); }
 .dv-list-item-right { display: flex; gap: 4px; align-items: center; }
-.dv-list-item-cedula-icon { font-size: var(--font-size-13); color: #D97706; }
+.dv-list-item-cedula-icon { font-size: var(--font-size-13); color: #b45f06; }
 .dv-list-item-count { font-size: var(--font-size-12); background: var(--color-background-tertiary); border-radius: 10px; padding: 2px 8px; color: var(--color-text-tertiary); font-weight: 600; }
 
 .dv-detail-panel { flex: 1; overflow-y: auto; }
@@ -101,9 +101,9 @@
 .dv-cedula-value--unset { color: var(--color-border-secondary); }
 
 .dv-trayecto-badges { display: flex; gap: 8px; flex-wrap: wrap; }
-.dv-trayecto-badge { background: var(--trayecto-bg, #f3f4f6); color: var(--trayecto-color, #555); border-radius: 6px; padding: 3px 10px; font-size: var(--font-size-12); font-weight: 600; }
+.dv-trayecto-badge { background: var(--trayecto-bg, #ece9e2); color: var(--trayecto-color, #555); border-radius: 6px; padding: 3px 10px; font-size: var(--font-size-12); font-weight: 600; }
 
-.dv-conflict-card { background: var(--color-danger-bg); border: 1px solid #FECACA; border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; display: flex; gap: 10px; align-items: flex-start; }
+.dv-conflict-card { background: var(--color-danger-bg); border: 1px solid #f0c4c0; border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; display: flex; gap: 10px; align-items: flex-start; }
 .dv-conflict-icon { font-size: var(--font-size-17); color: var(--color-danger); margin-top: 1px; }
 .dv-conflict-title { font-size: var(--font-size-13); font-weight: 600; color: #991B1B; }
 .dv-conflict-detail { font-size: var(--font-size-12); color: var(--color-danger-dark); margin-top: 4px; font-weight: 500; }

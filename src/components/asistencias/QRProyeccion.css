@@ -24,7 +24,7 @@
   .qrp-root {
     min-height: 100dvh;   /* dvh = dynamic viewport height, funciona en iOS Safari */
     min-height: 100vh;    /* fallback */
-    background: #0F172A;
+    background: #14181f;
     display: flex;
     flex-direction: column;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -37,7 +37,7 @@
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(15, 23, 42, 0.97);
+    background: rgba(20, 24, 31, 0.97);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border-bottom: 1px solid rgba(255,255,255,0.08);
@@ -63,18 +63,18 @@
   }
   .qrp-topbar-icon {
     font-size: var(--font-size-18);
-    color: #2563EB;
+    color: #1f3f93;
   }
   .qrp-topbar-title {
     font-size: var(--font-size-14);
     font-weight: 600;
-    color: #E2E8F0;
+    color: #e3e0d8;
     white-space: nowrap;
   }
   .qrp-topbar-badge {
     font-size: var(--font-size-11);
     font-weight: 600;
-    color: #64748B;
+    color: #5b6272;
     background: rgba(255,255,255,0.06);
     border: 1px solid rgba(255,255,255,0.1);
     border-radius: 20px;
@@ -99,7 +99,7 @@
   .qrp-topbar-meta-text {
     font-size: var(--font-size-12);
     font-weight: 500;
-    color: #94A3B8;
+    color: #9097a6;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -126,12 +126,12 @@
   .qrp-waiting-title {
     font-size: clamp(22px, 5vw, 32px);
     font-weight: 700;
-    color: #E2E8F0;
+    color: #e3e0d8;
     margin-bottom: 12px;
   }
   .qrp-waiting-desc {
     font-size: clamp(15px, 3.5vw, 20px);
-    color: #94A3B8;
+    color: #9097a6;
     line-height: 1.6;
   }
 
@@ -180,7 +180,7 @@
   .qrp-instr-titulo {
     font-size: clamp(20px, 3.5vw, 34px);
     font-weight: 800;
-    color: #F1F5F9;
+    color: #f3f1ec;
     margin-bottom: 24px;
     line-height: 1.25;
     letter-spacing: -0.02em;
@@ -215,7 +215,7 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: #2563EB;
+    background: #1f3f93;
     color: #fff;
     font-size: var(--font-size-15);
     font-weight: 800;
@@ -233,7 +233,7 @@
   .qrp-paso-texto {
     font-size: clamp(15px, 2.5vw, 22px);
     font-weight: 500;
-    color: #E2E8F0;
+    color: #e3e0d8;
     line-height: 1.35;
   }
   .qrp-paso-texto--sm { font-size: var(--font-size-14); }
@@ -266,7 +266,7 @@
   .qrp-contador-num--salida { color: #F87171; }
   .qrp-contador-label {
     font-size: clamp(12px, 2vw, 16px);
-    color: #94A3B8;
+    color: #9097a6;
     font-weight: 500;
     display: flex;
     align-items: center;
@@ -312,7 +312,7 @@
   .qrp-qr-label {
     font-size: var(--font-size-13);
     font-weight: 700;
-    color: #64748B;
+    color: #5b6272;
     text-transform: uppercase;
     letter-spacing: 0.12em;
     text-align: center;
@@ -321,7 +321,7 @@
     background: #fff;
     border-radius: 20px;
     padding: 16px;
-    box-shadow: 0 0 60px rgba(37, 99, 235, 0.3), 0 8px 40px rgba(0,0,0,0.5);
+    box-shadow: 0 0 60px rgba(31, 63, 147, 0.3), 0 8px 40px rgba(0,0,0,0.5);
     max-width: 100%;
     display: flex;
     align-items: center;
@@ -341,9 +341,9 @@
   .qrp-topbar-offline-pill {
     font-size: var(--font-size-11);
     font-weight: 700;
-    color: #FCA5A5;
-    background: rgba(220, 38, 38, 0.15);
-    border: 1px solid rgba(220, 38, 38, 0.4);
+    color: #e8a39d;
+    background: rgba(179, 54, 45, 0.15);
+    border: 1px solid rgba(179, 54, 45, 0.4);
     border-radius: 20px;
     padding: 2px 9px;
     white-space: nowrap;
@@ -360,9 +360,9 @@
     gap: 4px;
     font-size: var(--font-size-11);
     font-weight: 600;
-    color: #93C5FD;
-    background: rgba(37, 99, 235, 0.15);
-    border: 1px solid rgba(37, 99, 235, 0.4);
+    color: #a3b6dc;
+    background: rgba(31, 63, 147, 0.15);
+    border: 1px solid rgba(31, 63, 147, 0.4);
     border-radius: 20px;
     padding: 2px 9px;
     white-space: nowrap;
@@ -372,14 +372,14 @@
     font-family: inherit;
   }
   button.qrp-topbar-install-btn:hover {
-    background: rgba(37, 99, 235, 0.28);
+    background: rgba(31, 63, 147, 0.28);
   }
   .qrp-topbar-install-btn--hint { cursor: default; }
   .qrp-topbar-install-btn .ti { font-size: var(--font-size-13); }
 
   /* Punto rojo cuando está offline */
   .qrp-pulse-dot--offline {
-    background: #EF4444 !important;
+    background: #cf4a40 !important;
     animation: qrpOfflinePulse 2s ease-in-out infinite !important;
   }
 
@@ -388,8 +388,8 @@
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    background: rgba(220, 38, 38, 0.12);
-    border-bottom: 2px solid rgba(220, 38, 38, 0.45);
+    background: rgba(179, 54, 45, 0.12);
+    border-bottom: 2px solid rgba(179, 54, 45, 0.45);
     padding: 14px 24px;
     animation: qrpOfflinePulse 2.5s ease-in-out infinite;
   }
@@ -400,7 +400,7 @@
   }
   .qrp-offline-texto {
     font-size: clamp(13px, 2.2vw, 17px);
-    color: #FCA5A5;
+    color: #e8a39d;
     line-height: 1.5;
   }
 

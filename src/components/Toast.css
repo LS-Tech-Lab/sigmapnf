@@ -10,7 +10,7 @@
    var(--color-*): los 4 fondos (--toast-bg) sí coinciden exacto con tokens
    existentes (--color-success-bg-alt, --color-danger-bg, --color-warning-bg,
    --color-background-info), pero los 4 textos (--toast-text: #14532D/#7F1D1D/
-   #78350F/#1E3A8A) son tonos muy oscuros sin token equivalente — los tokens
+   #78350F/#12265a) son tonos muy oscuros sin token equivalente — los tokens
    de texto que existen (--color-success-text, etc.) están diseñados para
    texto CLARO sobre fondo oscuro, no para este patrón de tarjeta pastel
    (fondo claro + texto oscuro del mismo tono). Migrar solo el fondo dejando
@@ -31,10 +31,10 @@
   background: var(--toast-bg);
 }
 
-.toast--success { --toast-bg: #F0FDF4; --toast-border: #16A34A; --toast-bar: #16A34A; --toast-text: #14532D; }
-.toast--error   { --toast-bg: #FEF2F2; --toast-border: #DC2626; --toast-bar: #DC2626; --toast-text: #7F1D1D; }
-.toast--warning { --toast-bg: #FFFBEB; --toast-border: #D97706; --toast-bar: #D97706; --toast-text: #78350F; }
-.toast--info    { --toast-bg: #EFF6FF; --toast-border: #2563EB; --toast-bar: #2563EB; --toast-text: #1E3A8A; }
+.toast--success { --toast-bg: #ecf6f0; --toast-border: #16A34A; --toast-bar: #16A34A; --toast-text: #14532D; }
+.toast--error   { --toast-bg: #fbeeec; --toast-border: #b3362d; --toast-bar: #b3362d; --toast-text: #7F1D1D; }
+.toast--warning { --toast-bg: #fbf5e6; --toast-border: #b45f06; --toast-bar: #b45f06; --toast-text: #78350F; }
+.toast--info    { --toast-bg: #eef2fb; --toast-border: #1f3f93; --toast-bar: #1f3f93; --toast-text: #12265a; }
 
 .toast-bar { width: 4px; background: var(--toast-bar); flex-shrink: 0; }
 

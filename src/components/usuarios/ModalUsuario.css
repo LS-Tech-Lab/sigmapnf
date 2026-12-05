@@ -15,7 +15,7 @@
    ────────────────────────────────────────────────────────────────────────────── */
 
 .mu-backdrop {
-  position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+  position: fixed; inset: 0; background: rgba(20,24,31,0.6);
   display: flex; align-items: flex-start; justify-content: center; z-index: 1000; padding: 16px;
   overflow-y: auto;
 }
@@ -55,7 +55,7 @@
 .mu-programas-lista {
   display: flex; flex-direction: column; gap: 6px; margin-top: 4px;
   max-height: 160px; overflow-y: auto;
-  border: 1px solid var(--color-border, #e2e8f0); border-radius: 8px; padding: 8px 10px;
+  border: 1px solid var(--color-border, #e3e0d8); border-radius: 8px; padding: 8px 10px;
 }
 .mu-programa-item {
   display: flex; align-items: center; gap: 8px;

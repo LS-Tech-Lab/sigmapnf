@@ -16,10 +16,10 @@
    pendiente de bucketizar en Fase 4. */
 .qrp-cdb-time.qrp-cdb--ok       { color: #22C55E; }
 .qrp-cdb-time.qrp-cdb--warn     { color: #F59E0B; }
-.qrp-cdb-time.qrp-cdb--critical { color: #EF4444; }
+.qrp-cdb-time.qrp-cdb--critical { color: #cf4a40; }
 .qrp-cdb-fill.qrp-cdb--ok       { background: #22C55E; }
 .qrp-cdb-fill.qrp-cdb--warn     { background: #F59E0B; }
-.qrp-cdb-fill.qrp-cdb--critical { background: #EF4444; }
+.qrp-cdb-fill.qrp-cdb--critical { background: #cf4a40; }
 .qrp-cdb-time { font-weight: 700; }
 
 /* ── QRDisplay ────────────────────────────────────────────────────────────── */

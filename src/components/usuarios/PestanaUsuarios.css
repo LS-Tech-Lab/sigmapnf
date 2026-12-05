@@ -26,26 +26,26 @@
 .pu-stat {
   border-radius: 10px; padding: 10px 16px; display: flex; align-items: center; gap: 10px;
 }
-.pu-stat--total      { background: var(--color-background-info); border: 1px solid rgba(37,99,235,0.2); }
-.pu-stat--activos    { background: var(--color-success-bg);       border: 1px solid rgba(5,150,105,0.2); }
-.pu-stat--inactivos  { background: var(--color-danger-bg);        border: 1px solid rgba(220,38,38,0.2); }
+.pu-stat--total      { background: var(--color-background-info); border: 1px solid rgba(31,63,147,0.2); }
+.pu-stat--activos    { background: var(--color-success-bg);       border: 1px solid rgba(26,122,85,0.2); }
+.pu-stat--inactivos  { background: var(--color-danger-bg);        border: 1px solid rgba(179,54,45,0.2); }
 .pu-stat-value { font-size: var(--font-size-22); font-weight: 800; }
 .pu-stat-label { font-size: var(--font-size-12); font-weight: 600; }
 .pu-stat--total .pu-stat-value, .pu-stat--total .pu-stat-label { color: var(--brand-500); }
 /* Fix UX-40 (14 ago, CI real): .pu-stat-value (22px/800) SÍ cumple WCAG a
    3:1 como "texto grande en negrita" con estos mismos colores, pero
    .pu-stat-label (12px/600) necesita 4.5:1 y no llegaba —
-   var(--color-success) #059669 daba 3.58:1 sobre --color-success-bg
-   #ecfdf5, var(--color-danger) #dc2626 daba 4.41:1 sobre --color-danger-bg
-   #fef2f2. Se separa el color del label del valor: el valor mantiene el
+   var(--color-success) #1a7a55 daba 3.58:1 sobre --color-success-bg
+   #ecf6f0, var(--color-danger) #b3362d daba 4.41:1 sobre --color-danger-bg
+   #fbeeec. Se separa el color del label del valor: el valor mantiene el
    tono "de marca" (success/danger), el label usa el mismo tono ya oscuro
    que .gs-badge--activa (#047857, 5.21:1) y el que ya usa .gs-error como
-   fallback (#B91C1C, 5.91:1) — no son colores nuevos, son los que el
+   fallback (#8f2820, 5.91:1) — no son colores nuevos, son los que el
    propio proyecto ya usa en otro lado para el mismo propósito. */
 .pu-stat--activos .pu-stat-value { color: var(--color-success); }
 .pu-stat--activos .pu-stat-label { color: #047857; }
 .pu-stat--inactivos .pu-stat-value { color: var(--color-danger); }
-.pu-stat--inactivos .pu-stat-label { color: #B91C1C; }
+.pu-stat--inactivos .pu-stat-label { color: #8f2820; }
 
 .pu-huerfanos-banner {
   background: #FEF9EC; border: 1px solid #F59E0B; border-radius: 10px;

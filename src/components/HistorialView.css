@@ -21,7 +21,7 @@
 
 .hist-btn { padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: var(--font-size-13); font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .hist-btn--primary { background: var(--brand-500); color: #fff; }
-.hist-btn--danger { background: #FFF5F5; color: var(--color-danger); border: 1px solid #FECACA; }
+.hist-btn--danger { background: #FFF5F5; color: var(--color-danger); border: 1px solid #f0c4c0; }
 .hist-btn__icon { font-size: var(--font-size-14); }
 
 /* ── Tarjeta de trimestre activo ─────────────────────────────────────────── */
@@ -40,7 +40,7 @@
 .hist-badge--activo { background: #DCFCE7; color: #166534; }
 .hist-badge--cerrado { background: var(--color-background-tertiary); color: var(--color-text-secondary); }
 .hist-badge--archivado { background: var(--color-background-info); color: var(--brand-700); }
-.hist-badge--success { background: #F0FDF4; color: #166534; }
+.hist-badge--success { background: #ecf6f0; color: #166534; }
 .hist-badge--info { background: var(--color-background-info); color: var(--brand-600); }
 
 /* ── Tabs ────────────────────────────────────────────────────────────────── */
@@ -51,12 +51,12 @@
 /* ── Búsqueda / estados vacíos ──────────────────────────────────────────── */
 .hist-search { width: 100%; box-sizing: border-box; margin-bottom: 16px; font-size: var(--font-size-13); padding: 7px 12px; border-radius: 8px; border: 1px solid var(--color-border-secondary); background: #fff; color: var(--color-text-primary); outline: none; font-weight: 500; }
 .hist-loading, .hist-empty { text-align: center; padding: 48px; color: var(--color-text-tertiary); font-size: var(--font-size-14); }
-.hist-empty__icon { font-size: var(--font-size-32); color: #CBD5E1; display: block; margin-bottom: 12px; }
+.hist-empty__icon { font-size: var(--font-size-32); color: #cbc7bc; display: block; margin-bottom: 12px; }
 .hist-empty__text { font-size: var(--font-size-14); color: var(--color-text-tertiary); }
 
 /* ── Lista de trimestres ────────────────────────────────────────────────── */
 .hist-list { display: flex; flex-direction: column; gap: 10px; }
-.hist-card { background: #fff; border-radius: 10px; border: 1px solid var(--color-border-tertiary); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); overflow: hidden; }
+.hist-card { background: #fff; border-radius: 10px; border: 1px solid var(--color-border-tertiary); box-shadow: 0 1px 2px rgba(20, 24, 31, 0.04); overflow: hidden; }
 .hist-card--current { border: 1.5px solid var(--color-accent); }
 
 .hist-card__header { display: flex; align-items: center; padding: 14px 18px; cursor: pointer; gap: 12px; user-select: none; }
@@ -76,7 +76,7 @@
 .hist-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
 .hist-stat { background: var(--color-background-secondary); border-radius: 8px; padding: 10px 14px; }
 .hist-stat__value { font-size: var(--font-size-22); font-weight: 700; }
-.hist-stat__value--total { color: #60A5FA; }
+.hist-stat__value--total { color: #6f8bcb; }
 .hist-stat__value--secciones { color: #34D399; }
 .hist-stat__label { font-size: var(--font-size-11); color: var(--color-text-tertiary); }
 
@@ -137,7 +137,7 @@
 .hist-comp-td--flex { display: flex; align-items: center; gap: 6px; justify-content: center; }
 
 .hist-comp-dot { font-weight: 700; }
-.hist-comp-dot--total { color: #60A5FA; }
+.hist-comp-dot--total { color: #6f8bcb; }
 .hist-comp-dot--secciones { color: #34D399; }
 .hist-comp-dot--docentes { color: #A78BFA; }
 .hist-comp-dot--materias { color: #FBBF24; }
@@ -150,7 +150,7 @@
 
 .hist-comp-programs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
 .hist-comp-prog-group { border-radius: 8px; padding: 10px 12px; }
-.hist-comp-prog-group--comun { background: #F0FDF4; }
+.hist-comp-prog-group--comun { background: #ecf6f0; }
 .hist-comp-prog-group--a { background: var(--color-background-info); }
 .hist-comp-prog-group--b { background: #F5F3FF; }
 .hist-comp-prog-title { font-size: var(--font-size-10); font-weight: 700; margin-bottom: 6px; text-transform: uppercase; }

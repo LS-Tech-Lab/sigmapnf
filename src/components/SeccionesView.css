@@ -37,7 +37,7 @@
 .sv-info-subtitle { font-size: var(--font-size-14); color: var(--color-text-tertiary); margin-top: 2px; font-weight: 500; }
 
 .sv-trayecto-badge {
-  background: var(--badge-bg, #f3f4f6); color: var(--badge-color, #555);
+  background: var(--badge-bg, #ece9e2); color: var(--badge-color, #555);
   border-radius: 6px; padding: 3px 10px; font-size: var(--font-size-12); font-weight: 600;
 }
 
