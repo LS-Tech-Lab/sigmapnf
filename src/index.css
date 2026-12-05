@@ -11,6 +11,12 @@
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/inter-latin-600.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/inter-latin-700.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 800; font-display: swap; src: url('/fonts/inter-latin-800.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* Tipografía de títulos: Source Serif 4 (SIL OFL, ver public/fonts/LICENSE-source-serif-4.txt), servida localmente.
+   Solo se usa en títulos y marca; el cuerpo y la interfaz siguen en Inter. */
+@font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/source-serif-4-latin-ext-600.woff2') format('woff2'); unicode-range: U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/source-serif-4-latin-ext-700.woff2') format('woff2'); unicode-range: U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/source-serif-4-latin-600.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/source-serif-4-latin-700.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 /* Iconografía: Tabler Icons (reemplaza el uso de emojis en toda la app) */
 /* Tabler Icons: cargado vía <link> en index.html — Vite ignora @import de archivos en public/ */
 
@@ -22,6 +28,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 :root {
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
 
   /* ── Escala tipográfica (DESIGN-3) ──────────────────────────────────────────
      Valores tomados 1:1 de los que ya estaban en uso — no se redondeó ni
@@ -192,6 +199,10 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-sans);
   letter-spacing: -0.02em;
 }
+
+/* Títulos y marca en serif institucional; la interfaz (menús, tablas, formularios) sigue en Inter */
+h1, h2, .login-title, .module-title, .hl-brand-title { font-family: var(--font-display); }
+.login-title, .module-title, .hl-brand-title { font-weight: 700; }
 
 /* Cifras tabulares: columnas numéricas alineadas en tablas y tarjetas de datos */
 td, th, .s-td, .s-th, .sc-value { font-variant-numeric: tabular-nums; }
@@ -391,7 +402,7 @@ textarea:focus-visible,
 
 /* Badge */
 .badge-red {
-  background: var(--color-danger-mid); color: var(--color-background-primary); border-radius: 10px;
+  background: var(--color-danger); color: var(--color-background-primary); border-radius: 10px;
   font-size: var(--font-size-10); padding: 1px 5px; font-weight: 700; line-height: 1.4;
 }
 
@@ -579,7 +590,7 @@ textarea:focus-visible,
    Clases/Materias/Secciones/Trayectos (DocentesView) nunca se veía. */
 .sc-root--danger     .sc-icon-wrap { background: rgba(179,54,45,0.09); }  .sc-root--danger     .sc-icon { color: #b3362d; }
 .sc-root--success    .sc-icon-wrap { background: rgba(26,122,85,0.09); }  .sc-root--success    .sc-icon { color: #1a7a55; }
-.sc-root--purple     .sc-icon-wrap { background: rgba(139,92,246,0.09); } .sc-root--purple     .sc-icon { color: #8B5CF6; }
+.sc-root--purple     .sc-icon-wrap { background: rgba(139,92,246,0.09); } .sc-root--purple     .sc-icon { color: #7c5cc4; }
 .sc-root--sky        .sc-icon-wrap { background: rgba(14,165,233,0.09); } .sc-root--sky        .sc-icon { color: #0EA5E9; }
 .sc-root--brand      .sc-icon-wrap { background: rgba(31,63,147,0.09); }  .sc-root--brand      .sc-icon { color: var(--brand-500); }
 .sc-root--warning    .sc-icon-wrap { background: rgba(180,95,6,0.09); }  .sc-root--warning    .sc-icon { color: var(--color-warning); }
@@ -620,8 +631,8 @@ textarea:focus-visible,
   transition: background 0.3s; position: relative;
 }
 .pl-container--todos, .pl-container--informatica { background: transparent; }
-.pl-container--icon.pl-container--contaduria          { background: linear-gradient(135deg, #065F46, #34D399); box-shadow: 0 2px 10px #065F4666; }
-.pl-container--icon.pl-container--agroalimentacion     { background: linear-gradient(135deg, #14532D, #86EFAC); box-shadow: 0 2px 10px #14532D66; }
+.pl-container--icon.pl-container--contaduria          { background: linear-gradient(135deg, #124d38, #34D399); box-shadow: 0 2px 10px #124d3866; }
+.pl-container--icon.pl-container--agroalimentacion     { background: linear-gradient(135deg, #14532D, #a9d9c0); box-shadow: 0 2px 10px #14532D66; }
 .pl-container--icon.pl-container--educacion-especial   { background: linear-gradient(135deg, #581C87, #C084FC); box-shadow: 0 2px 10px #581C8766; }
 .pl-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(31,63,147,0.45)); }
 
@@ -667,7 +678,7 @@ textarea:focus-visible,
   white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
   border: 1px solid var(--ec-border); background: var(--ec-bg); color: var(--ec-color);
 }
-.ec-chip--completo      { --ec-bg: #ecf6f0; --ec-color: #15803D; --ec-border: #86EFAC; }
+.ec-chip--completo      { --ec-bg: #ecf6f0; --ec-color: #17684a; --ec-border: #a9d9c0; }
 .ec-chip--solo_entrada  { --ec-bg: #fbf5e6; --ec-color: #7a4308; --ec-border: #ecd9a6; }
 .ec-chip--solo_salida   { --ec-bg: #fbeeec; --ec-color: #b3362d; --ec-border: #f0c4c0; }
 .ec-chip-icon { font-size: var(--font-size-12); }
@@ -905,10 +916,10 @@ textarea:focus-visible,
 .asm-session-badge {
   display: flex; align-items: center; gap: 6px;
   padding: 3px 10px; background: #ecf6f0;
-  border: 1px solid #86EFAC; border-radius: 20px; flex-shrink: 0;
+  border: 1px solid #a9d9c0; border-radius: 20px; flex-shrink: 0;
 }
 .asm-session-dot { width: 7px; height: 7px; border-radius: 50%; background: #22C55E; display: inline-block; animation: pulse 1.4s ease-in-out infinite; }
-.asm-session-text { font-size: var(--font-size-12); font-weight: 600; color: #15803D; }
+.asm-session-text { font-size: var(--font-size-12); font-weight: 600; color: #17684a; }
 
 .asm-pendientes-badge {
   display: flex; align-items: center; gap: 5px;
@@ -1130,19 +1141,19 @@ textarea:focus-visible,
   --fill-color: var(--trayecto-color); --dot-color: var(--trayecto-color);
 }
 
-.trayecto-inicial { --trayecto-bg: #F5F3FF; --trayecto-color: #8B5CF6; --clase-shadow: #8B5CF655; --clase-border: #8B5CF630; }
-.trayecto-1-1     { --trayecto-bg: #eef2fb; --trayecto-color: #1f3f93; --clase-shadow: #2563EB55; --clase-border: #2563EB30; }
-.trayecto-1-2     { --trayecto-bg: #dde5f5; --trayecto-color: #183274; --clase-shadow: #1D4ED855; --clase-border: #1D4ED830; }
-.trayecto-1-3     { --trayecto-bg: #bccbea; --trayecto-color: #17327a; --clase-shadow: #1E40AF55; --clase-border: #1E40AF30; }
-.trayecto-2-1     { --trayecto-bg: #fbeeec; --trayecto-color: #b3362d; --clase-shadow: #DC262655; --clase-border: #DC262630; }
-.trayecto-2-2     { --trayecto-bg: #FEE2E2; --trayecto-color: #8f2820; --clase-shadow: #B91C1C55; --clase-border: #B91C1C30; }
-.trayecto-2-3     { --trayecto-bg: #f0c4c0; --trayecto-color: #991B1B; --clase-shadow: #991B1B55; --clase-border: #991B1B30; }
-.trayecto-3-1     { --trayecto-bg: #fbf5e6; --trayecto-color: #b45f06; --clase-shadow: #D9770655; --clase-border: #D9770630; }
-.trayecto-3-2     { --trayecto-bg: #f6ebc8; --trayecto-color: #B45309; --clase-shadow: #B4530955; --clase-border: #B4530930; }
-.trayecto-3-3     { --trayecto-bg: #ecd9a6; --trayecto-color: #7a4308; --clase-shadow: #92400E55; --clase-border: #92400E30; }
-.trayecto-4-1     { --trayecto-bg: #ecf6f0; --trayecto-color: #1a7a55; --clase-shadow: #05966955; --clase-border: #05966930; }
-.trayecto-4-2     { --trayecto-bg: #D1FAE5; --trayecto-color: #047857; --clase-shadow: #04785755; --clase-border: #04785730; }
-.trayecto-4-3     { --trayecto-bg: #A7F3D0; --trayecto-color: #065F46; --clase-shadow: #065F4655; --clase-border: #065F4630; }
+.trayecto-inicial { --trayecto-bg: #F5F3FF; --trayecto-color: #7c5cc4; --clase-shadow: #7c5cc455; --clase-border: #7c5cc430; }
+.trayecto-1-1     { --trayecto-bg: #eef2fb; --trayecto-color: #1f3f93; --clase-shadow: #1f3f9355; --clase-border: #1f3f9330; }
+.trayecto-1-2     { --trayecto-bg: #dde5f5; --trayecto-color: #183274; --clase-shadow: #18327455; --clase-border: #18327430; }
+.trayecto-1-3     { --trayecto-bg: #bccbea; --trayecto-color: #17327a; --clase-shadow: #17327a55; --clase-border: #17327a30; }
+.trayecto-2-1     { --trayecto-bg: #fbeeec; --trayecto-color: #b3362d; --clase-shadow: #b3362d55; --clase-border: #b3362d30; }
+.trayecto-2-2     { --trayecto-bg: #f6dcd8; --trayecto-color: #8f2820; --clase-shadow: #8f282055; --clase-border: #8f282030; }
+.trayecto-2-3     { --trayecto-bg: #f0c4c0; --trayecto-color: #7a211b; --clase-shadow: #7a211b55; --clase-border: #7a211b30; }
+.trayecto-3-1     { --trayecto-bg: #fbf5e6; --trayecto-color: #a35505; --clase-shadow: #a3550555; --clase-border: #a3550530; }
+.trayecto-3-2     { --trayecto-bg: #f6ebc8; --trayecto-color: #8f4a06; --clase-shadow: #8f4a0655; --clase-border: #8f4a0630; }
+.trayecto-3-3     { --trayecto-bg: #ecd9a6; --trayecto-color: #7a4308; --clase-shadow: #7a430855; --clase-border: #7a430830; }
+.trayecto-4-1     { --trayecto-bg: #ecf6f0; --trayecto-color: #1a7a55; --clase-shadow: #1a7a5555; --clase-border: #1a7a5530; }
+.trayecto-4-2     { --trayecto-bg: #d3ebdf; --trayecto-color: #16694a; --clase-shadow: #16694a55; --clase-border: #16694a30; }
+.trayecto-4-3     { --trayecto-bg: #b5dec9; --trayecto-color: #124d38; --clase-shadow: #124d3855; --clase-border: #124d3830; }
 /* Trayecto no reconocido (dato inesperado) — mismo fallback que cada
    componente ya usaba en su `|| valor` original, ahora centralizado. */
 .trayecto-desconocido { --trayecto-bg: var(--color-background-subtle); --trayecto-color: var(--color-text-tertiary); --clase-shadow: transparent; --clase-border: transparent; }
@@ -1155,7 +1166,7 @@ textarea:focus-visible,
    ────────────────────────────────────────────────────────────────────────── */
 
 /* LogsView.jsx — EVENTO_CONFIG / ACCION_CONFIG (dominio fijo, ~18 claves) */
-.lv-c-login          { --lv-bg: #ecf6f0; --lv-color: #16A34A; }
+.lv-c-login          { --lv-bg: #ecf6f0; --lv-color: #1a7a55; }
 .lv-c-logout         { --lv-bg: #fbeeec; --lv-color: #b3362d; }
 .lv-c-login_fallido  { --lv-bg: #fbf5e6; --lv-color: #b45f06; }
 .lv-c-default        { --lv-bg: #fbfaf7; --lv-color: #454c5a; }
@@ -1165,15 +1176,15 @@ textarea:focus-visible,
 .lv-a-unificar_docente,
 .lv-a-editar_materia,
 .lv-a-unificar_materia   { --lv-color: #0F766E; }
-.lv-a-cerrar_trimestre   { --lv-color: #7C3AED; }
+.lv-a-cerrar_trimestre   { --lv-color: #6b46c1; }
 .lv-a-crear_trimestre    { --lv-color: #1f3f93; }
 .lv-a-restaurar_backup   { --lv-color: #b45f06; }
 .lv-a-exportar_backup    { --lv-color: #5b6272; }
 .lv-a-crear_usuario      { --lv-color: #1f3f93; }
 .lv-a-editar_usuario     { --lv-color: #454c5a; }
-.lv-a-activar_usuario    { --lv-color: #16A34A; }
+.lv-a-activar_usuario    { --lv-color: #1a7a55; }
 .lv-a-desactivar_usuario { --lv-color: #b3362d; }
-.lv-a-gestionar_usuario  { --lv-color: #7C3AED; }
+.lv-a-gestionar_usuario  { --lv-color: #6b46c1; }
 .lv-a-crear_rol          { --lv-color: #1f3f93; }
 .lv-a-editar_rol         { --lv-color: #0F766E; }
 .lv-a-eliminar_rol       { --lv-color: #b3362d; }
@@ -1185,7 +1196,7 @@ textarea:focus-visible,
 /* ResumenView.jsx — colores fijos de distribución (no trayecto, hardcodeados
    en el propio componente: día/docente/materia/turno) */
 .rv-fill--dia      { --fill-color: #1a7a55; }
-.rv-fill--docente  { --fill-color: #7C3AED; }
+.rv-fill--docente  { --fill-color: #6b46c1; }
 .rv-fill--materia  { --fill-color: #b45f06; }
 .rv-fill--diurno    { --fill-color: #1f3f93; }
 .rv-fill--vespertino{ --fill-color: #DB2777; }
@@ -1232,13 +1243,13 @@ textarea:focus-visible,
    fallaban (todas verificadas ≥4.5:1 antes de usarlas). */
 .role-color--sb-admin          { --role-color: #A78BFA; --role-bg: rgba(167,139,250,0.12); --role-border: rgba(167,139,250,0.25); --role-tint-5: rgba(167,139,250,0.05); --role-text: #6D28D9; }
 .role-color--sb-coordinador    { --role-color: #6f8bcb; --role-bg: rgba(96,165,250,0.12);   --role-border: rgba(96,165,250,0.25); --role-tint-5: rgba(96,165,250,0.05); --role-text: #183274; }
-.role-color--sb-verde          { --role-color: #34D399; --role-bg: rgba(52,211,153,0.12);   --role-border: rgba(52,211,153,0.25); --role-tint-5: rgba(52,211,153,0.05); --role-text: #047857; }
+.role-color--sb-verde          { --role-color: #34D399; --role-bg: rgba(52,211,153,0.12);   --role-border: rgba(52,211,153,0.25); --role-tint-5: rgba(52,211,153,0.05); --role-text: #16694a; }
 .role-color--sb-administrativo { --role-color: #9097a6; --role-bg: rgba(148,163,184,0.12);  --role-border: rgba(148,163,184,0.25); --role-tint-5: rgba(148,163,184,0.05); --role-text: #333c4c; }
-.role-color--role-coord { --role-color: #7C3AED; --role-bg: rgba(124,58,237,0.12); --role-border: rgba(124,58,237,0.25); --role-tint-5: rgba(124,58,237,0.05); --role-text: #7C3AED; }
+.role-color--role-coord { --role-color: #6b46c1; --role-bg: rgba(124,58,237,0.12); --role-border: rgba(124,58,237,0.25); --role-tint-5: rgba(124,58,237,0.05); --role-text: #6b46c1; }
 .role-color--brand      { --role-color: #183274; --role-bg: rgba(29,78,216,0.12);  --role-border: rgba(29,78,216,0.25); --role-tint-5: rgba(29,78,216,0.05); --role-text: #183274; }
 .role-color--teal       { --role-color: #0F766E; --role-bg: rgba(15,118,110,0.12); --role-border: rgba(15,118,110,0.25); --role-tint-5: rgba(15,118,110,0.05); --role-text: #0F766E; }
 .role-color--mid        { --role-color: #343b48; --role-bg: rgba(55,65,81,0.12);   --role-border: rgba(55,65,81,0.25); --role-tint-5: rgba(55,65,81,0.05); --role-text: #343b48; }
-.role-color--success    { --role-color: #1a7a55; --role-bg: rgba(26,122,85,0.12);  --role-border: rgba(26,122,85,0.25); --role-tint-5: rgba(26,122,85,0.05); --role-text: #047857; }
+.role-color--success    { --role-color: #1a7a55; --role-bg: rgba(26,122,85,0.12);  --role-border: rgba(26,122,85,0.25); --role-tint-5: rgba(26,122,85,0.05); --role-text: #16694a; }
 .role-color--danger     { --role-color: #b3362d; --role-bg: rgba(179,54,45,0.12);  --role-border: rgba(179,54,45,0.25); --role-tint-5: rgba(179,54,45,0.05); --role-text: #b3362d; }
 .role-color--warning    { --role-color: #b45f06; --role-bg: rgba(180,95,6,0.12);  --role-border: rgba(180,95,6,0.25); --role-tint-5: rgba(180,95,6,0.05); --role-text: #7a4308; }
 .role-color--cyan       { --role-color: #0891B2; --role-bg: rgba(8,145,178,0.12);  --role-border: rgba(8,145,178,0.25); --role-tint-5: rgba(8,145,178,0.05); --role-text: #155E75; }
@@ -1298,7 +1309,7 @@ textarea:focus-visible,
   flex-shrink: 0;
 }
 .sw-update-banner-dismiss {
-  background: none; border: none; color: var(--color-text-tertiary); cursor: pointer;
+  background: none; border: none; color: var(--color-on-dark-muted); cursor: pointer;
   font-size: var(--font-size-16); padding: 0 4px; flex-shrink: 0;
 }
 

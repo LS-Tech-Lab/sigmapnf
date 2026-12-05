@@ -67,7 +67,7 @@
 .gs-id { font-size: var(--font-size-12); background: var(--color-background-secondary); padding: 2px 6px; border-radius: 4px; color: var(--color-text-mid); overflow-wrap: anywhere; }
 .gs-td-empty { text-align: center; padding: 24px; color: var(--color-text-mid); margin: 0; }
 
-.gs-badge--activa   { background: var(--color-success-bg); color: var(--color-success-text, #047857); }
+.gs-badge--activa   { background: var(--color-success-bg); color: var(--color-success-text, #16694a); }
 .gs-badge--inactiva { background: var(--color-background-secondary); color: var(--color-text-mid); }
 
 .gs-actions { display: flex; gap: 6px; justify-content: flex-end; }
@@ -78,7 +78,7 @@
 }
 .gs-action-btn:hover { background: var(--color-background-secondary); }
 .gs-action-btn--desactivar:hover { color: var(--color-error-text, #8f2820); border-color: rgba(185,28,28,0.3); }
-.gs-action-btn--activar:hover    { color: var(--color-success-text, #047857); border-color: rgba(4,120,87,0.3); }
+.gs-action-btn--activar:hover    { color: var(--color-success-text, #16694a); border-color: rgba(4,120,87,0.3); }
 
 /* Modal alta/edición — mismo patrón visual que shared-confirm-* (ModalConfirm)
    UX-41 (auditoría UI/UX de élite, 15 ago): backdrop sin overflow-y, mismo
@@ -150,7 +150,7 @@
 }
 .gs-chip:disabled { opacity: 0.6; cursor: default; }
 .gs-chip--activo {
-  background: var(--color-success-bg, #ecf6f0); color: var(--color-success-text, #047857);
+  background: var(--color-success-bg, #ecf6f0); color: var(--color-success-text, #16694a);
   border-color: rgba(4,120,87,0.3);
 }
 .gs-chip--inactivo { color: var(--color-text-tertiary); }

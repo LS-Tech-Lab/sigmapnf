@@ -21,19 +21,19 @@ export const DEFAULT_PROGRAMAS = [
 ];
 
 export const TRAYECTO_COLORS = {
-  "INICIAL": "#8B5CF6",
-  "1-1": "#2563EB", "1-2": "#1D4ED8", "1-3": "#1E40AF",
-  "2-1": "#DC2626", "2-2": "#B91C1C", "2-3": "#991B1B",
-  "3-1": "#D97706", "3-2": "#B45309", "3-3": "#92400E",
-  "4-1": "#059669", "4-2": "#047857", "4-3": "#065F46",
+  "INICIAL": "#7c5cc4",
+  "1-1": "#1f3f93", "1-2": "#183274", "1-3": "#17327a",
+  "2-1": "#b3362d", "2-2": "#8f2820", "2-3": "#7a211b",
+  "3-1": "#a35505", "3-2": "#8f4a06", "3-3": "#7a4308",
+  "4-1": "#1a7a55", "4-2": "#16694a", "4-3": "#124d38",
 };
 
 export const TRAYECTO_BG = {
   "INICIAL": "#F5F3FF",
-  "1-1": "#EFF6FF", "1-2": "#DBEAFE", "1-3": "#BFDBFE",
-  "2-1": "#FEF2F2", "2-2": "#FEE2E2", "2-3": "#FECACA",
-  "3-1": "#FFFBEB", "3-2": "#FEF3C7", "3-3": "#FDE68A",
-  "4-1": "#ECFDF5", "4-2": "#D1FAE5", "4-3": "#A7F3D0",
+  "1-1": "#eef2fb", "1-2": "#dde5f5", "1-3": "#bccbea",
+  "2-1": "#fbeeec", "2-2": "#f6dcd8", "2-3": "#f0c4c0",
+  "3-1": "#fbf5e6", "3-2": "#f6ebc8", "3-3": "#ecd9a6",
+  "4-1": "#ecf6f0", "4-2": "#d3ebdf", "4-3": "#b5dec9",
 };
 
 // Fix UX-5/SEC-3 (auditoría QA 5/jul/2026, fases 1-2): antes, cada componente que
@@ -152,18 +152,18 @@ export function pctClass(pct) {
 // cambio allá — algunos .jsx ya migraron a las clases CSS y otros aún
 // usan este objeto directamente (migración en curso, UX-5 fase 4).
 export const S = {
-  card: { background: "#fff", borderRadius: 12, border: "1px solid #E2E8F0", boxShadow: "0 1px 2px rgba(15,23,42,0.04)", overflow: "hidden" },
-  th: { padding: "11px 14px", fontSize: 11, fontWeight: 700, color: "#475569", textAlign: "left", borderBottom: "1px solid #E2E8F0", background: "#F8FAFC", textTransform: "uppercase", letterSpacing: "0.06em" },
-  td: { padding: "11px 14px", fontSize: 13, borderTop: "1px solid #F1F5F9", color: "#334155" },
+  card: { background: "#fff", borderRadius: 10, border: "1px solid #e3e0d8", boxShadow: "0 1px 0 rgba(20,24,31,0.04)", overflow: "hidden" },
+  th: { padding: "11px 14px", fontSize: 11, fontWeight: 600, color: "#5b6272", textAlign: "left", borderBottom: "1px solid #e3e0d8", background: "#fbfaf7", textTransform: "uppercase", letterSpacing: "0.08em" },
+  td: { padding: "11px 14px", fontSize: 13, borderTop: "1px solid #e3e0d8", color: "#343b48" },
   badge: (bg, col) => ({ background: bg, color: col, borderRadius: 999, padding: "3px 10px", fontSize: 12, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }),
   btn: (active) => ({
-    padding: "7px 16px", borderRadius: 8, border: "1px solid",
-    borderColor: active ? "#2563EB" : "#E2E8F0", background: active ? "#EFF6FF" : "#fff",
-    color: active ? "#1D4ED8" : "#334155", cursor: "pointer", fontSize: 13,
-    fontWeight: active ? 600 : 500, transition: "all 0.15s",
+    padding: "7px 16px", borderRadius: 6, border: "1px solid",
+    borderColor: active ? "#14181f" : "#cbc7bc", background: active ? "#14181f" : "#fff",
+    color: active ? "#fff" : "#343b48", cursor: "pointer", fontSize: 13,
+    fontWeight: active ? 600 : 500, transition: "background 0.13s, border-color 0.13s, color 0.13s",
   }),
-  select: { fontSize: 13, padding: "7px 12px", borderRadius: 8, border: "1px solid #CBD5E1", background: "#fff", color: "#0F172A", cursor: "pointer", fontWeight: 500 },
-  input: { fontSize: 13, padding: "7px 12px", borderRadius: 8, border: "1px solid #CBD5E1", background: "#fff", color: "#0F172A", outline: "none", fontWeight: 500 },
+  select: { fontSize: 13, padding: "7px 12px", borderRadius: 6, border: "1px solid #cbc7bc", background: "#fff", color: "#14181f", cursor: "pointer", fontWeight: 500 },
+  input: { fontSize: 13, padding: "7px 12px", borderRadius: 6, border: "1px solid #cbc7bc", background: "#fff", color: "#14181f", outline: "none", fontWeight: 500 },
 };
 
 // ── MEJORA #11: Configuración de turnos ─────────────────────────────────────

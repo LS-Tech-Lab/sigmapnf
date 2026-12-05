@@ -44,7 +44,7 @@
 .stats-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .rv-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
 
-.rv-alert-title { font-size: var(--font-size-15); font-weight: 700; color: #991B1B; margin-bottom: 8px; display: flex; align-items: center; gap: 7px; }
+.rv-alert-title { font-size: var(--font-size-15); font-weight: 700; color: #7a211b; margin-bottom: 8px; display: flex; align-items: center; gap: 7px; }
 .rv-alert-text { font-size: var(--font-size-13); color: #8f2820; margin-bottom: 10px; font-weight: 500; }
 .rv-alert-btn { padding: 6px 14px; background: #b3362d; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: var(--font-size-12); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 

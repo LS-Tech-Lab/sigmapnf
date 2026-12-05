@@ -93,7 +93,7 @@
 .lv-audit-datos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .lv-audit-datos-label { font-size: var(--font-size-11); font-weight: 700; margin-bottom: 4px; }
 .lv-audit-datos-label--antes { color: #b3362d; }
-.lv-audit-datos-label--despues { color: #16A34A; }
+.lv-audit-datos-label--despues { color: #1a7a55; }
 .lv-audit-pre { font-size: var(--font-size-11); border-radius: 6px; padding: 8px 10px; overflow: auto; margin: 0; max-height: 120px; }
 .lv-audit-pre--antes { background: #fbeeec; color: #7F1D1D; }
 .lv-audit-pre--despues { background: #ecf6f0; color: #14532D; }

@@ -225,7 +225,7 @@ export default function TabAuditoria({ permisos, showToast }) {
           <div className="lv-audit-list">
             {logs.map(log => {
               const isOpen = expandido === log.id;
-              const cfg = ACCION_CONFIG[log.accion] || { icon: "ti-info-circle", color: "#475569" };
+              const cfg = ACCION_CONFIG[log.accion] || { icon: "ti-info-circle", color: "#454c5a" };
 
               return (
                 <div key={log.id} className={`s-card lv-audit-card ${accionClass(log.accion)}`}>

@@ -25,31 +25,31 @@ export function fmtDate(iso) {
 
 // ── Configuraciones de eventos y acciones ─────────────────────────────
 export const EVENTO_CONFIG = {
-  login:          { label: "Inicio de sesión", icon: "ti-circle-check",    color: "#16A34A", bg: "#F0FDF4" },
-  logout:         { label: "Cierre de sesión", icon: "ti-circle-x",        color: "#DC2626", bg: "#FEF2F2" },
-  login_fallido:  { label: "Intento fallido",  icon: "ti-alert-triangle",  color: "#D97706", bg: "#FFFBEB" },
+  login:          { label: "Inicio de sesión", icon: "ti-circle-check",    color: "#1a7a55", bg: "#ecf6f0" },
+  logout:         { label: "Cierre de sesión", icon: "ti-circle-x",        color: "#b3362d", bg: "#fbeeec" },
+  login_fallido:  { label: "Intento fallido",  icon: "ti-alert-triangle",  color: "#b45f06", bg: "#fbf5e6" },
 };
 
 export const ACCION_CONFIG = {
-  IMPORTAR_EXCEL:      { icon: "ti-file-import",   color: "#1D4ED8" },
-  BORRAR_HORARIOS:     { icon: "ti-trash",          color: "#DC2626" },
+  IMPORTAR_EXCEL:      { icon: "ti-file-import",   color: "#183274" },
+  BORRAR_HORARIOS:     { icon: "ti-trash",          color: "#b3362d" },
   EDITAR_DOCENTE:      { icon: "ti-pencil",         color: "#0F766E" },
   UNIFICAR_DOCENTE:    { icon: "ti-git-merge",      color: "#0F766E" },
   EDITAR_MATERIA:      { icon: "ti-pencil",         color: "#0F766E" },
   UNIFICAR_MATERIA:    { icon: "ti-git-merge",      color: "#0F766E" },
-  CERRAR_TRIMESTRE:    { icon: "ti-lock",           color: "#7C3AED" },
-  CREAR_TRIMESTRE:     { icon: "ti-school",         color: "#2563EB" },
-  RESTAURAR_BACKUP:    { icon: "ti-restore",        color: "#D97706" },
-  EXPORTAR_BACKUP:     { icon: "ti-package-export", color: "#64748B" },
-  CREAR_USUARIO:       { icon: "ti-user-plus",      color: "#2563EB" },
-  EDITAR_USUARIO:      { icon: "ti-user-edit",      color: "#475569" },
-  ACTIVAR_USUARIO:     { icon: "ti-user-check",     color: "#16A34A" },
-  DESACTIVAR_USUARIO:  { icon: "ti-user-off",       color: "#DC2626" },
-  GESTIONAR_USUARIO:   { icon: "ti-users",          color: "#7C3AED" },
+  CERRAR_TRIMESTRE:    { icon: "ti-lock",           color: "#6b46c1" },
+  CREAR_TRIMESTRE:     { icon: "ti-school",         color: "#1f3f93" },
+  RESTAURAR_BACKUP:    { icon: "ti-restore",        color: "#b45f06" },
+  EXPORTAR_BACKUP:     { icon: "ti-package-export", color: "#5b6272" },
+  CREAR_USUARIO:       { icon: "ti-user-plus",      color: "#1f3f93" },
+  EDITAR_USUARIO:      { icon: "ti-user-edit",      color: "#454c5a" },
+  ACTIVAR_USUARIO:     { icon: "ti-user-check",     color: "#1a7a55" },
+  DESACTIVAR_USUARIO:  { icon: "ti-user-off",       color: "#b3362d" },
+  GESTIONAR_USUARIO:   { icon: "ti-users",          color: "#6b46c1" },
   // M-1: acciones de roles (añadidas con el fix de auditoría de roles)
-  CREAR_ROL:           { icon: "ti-shield-plus",    color: "#2563EB" },
+  CREAR_ROL:           { icon: "ti-shield-plus",    color: "#1f3f93" },
   EDITAR_ROL:          { icon: "ti-shield-check",   color: "#0F766E" },
-  ELIMINAR_ROL:        { icon: "ti-shield-off",     color: "#DC2626" },
+  ELIMINAR_ROL:        { icon: "ti-shield-off",     color: "#b3362d" },
 };
 
 // Fix UX-5/SEC-3 (auditoría QA 5/jul/2026, Fase 2): EVENTO_CONFIG/ACCION_CONFIG

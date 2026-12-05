@@ -146,7 +146,7 @@
   .module-card--admin:hover { border-color: #a78bfa; box-shadow: 0 0 0 1px #a78bfa; }
 
   .module-card--horarios:hover .module-icon { background: rgba(31,63,147,0.094); border-color: var(--brand-200); }
-  .module-card--asistencias:hover .module-icon { background: rgba(26,122,85,0.094); border-color: #A7F3D0; }
+  .module-card--asistencias:hover .module-icon { background: rgba(26,122,85,0.094); border-color: #b5dec9; }
   .module-card--admin:hover .module-icon { background: rgba(124,58,237,0.094); border-color: #DDD6FE; }
 
   .module-card--horarios:hover .module-title-card { color: var(--brand-400); }

@@ -23,8 +23,12 @@ Rediseño de la capa visual de SIGMA PNF. Solo CSS, tokens y metadatos: no se to
 ## Contraste verificado (WCAG, relación calculada)
 Texto primario/papel 15.8:1 · secundario 7.6:1 · terciario 5.4:1 · azul tinta/blanco 9.6:1 · bronce/blanco 5.3:1 · success/sidebar 5.1:1 · danger/sidebar 5.8:1 · blanco/tinta 17.8:1 · `--color-on-dark-muted`/navy-800 6.1:1.
 
-## Fuera de alcance (Fase 2)
-- Superficies oscuras con colores literales propios: `QRProyeccion`, `AdminQRPanel`, `DocenteScan`. Quedaron consistentes con la paleta pero su texto atenuado sobre fondo oscuro ya era < 4.5:1 y debe revisarse pantalla por pantalla.
-- Colores literales en `.jsx` (series de `recharts`, PDF de reportes, presets de color de rol).
-- Tipografía: se mantiene Inter local; un par serif para títulos requiere subir archivos `.woff2` a `public/fonts/`.
-- Los snapshots de `tests/visual/__screenshots__` quedan obsoletos: regenerar con `npm run test:visual:update` tras revisar.
+## Fase 2 (completada)
+- **Superficies oscuras:** corregido el texto atenuado ilegible en `QRProyeccion` (barra superior, etiqueta del QR), cabecera de `UploadPreviewModal` y banner de actualización PWA; ahora usan `--color-on-dark-muted` / `--brand-400` (≥ 5.3:1 sobre tinta). Texto sobre ámbar en `AdminQRPanel` pasó de blanco (2.2:1) a tinta (8.3:1). Badges de Conflictos, Materias y contador rojo ajustados a ≥ 4.5:1.
+- **Trayectos:** `TRAYECTO_COLORS`/`TRAYECTO_BG` (JS) y las 13 clases `.trayecto-*` (CSS) quedaron idénticas entre sí, incluidas las variantes con alfa (`#rrggbbaa`) que el remapeo de la Fase 1 no cubría. El ámbar 3-1 se oscureció (4.2:1 → 5.0:1).
+- **JS:** objeto `S` (espejo de `.s-*`), paleta de `recharts` (`CHART_COLORS`), tinta del código QR, colores de iconos de auditoría y de impresión (`public/reporte-print.css`) alineados a la paleta. Los presets de color de rol NO se tocaron: se guardan en la base de datos y sirven de llave.
+- **Tipografía:** títulos (`h1`, `h2`) y marca (SIGMA) en Source Serif 4 600/700 local (4 archivos `.woff2`, ~80 KB, licencia OFL incluida); la interfaz sigue en Inter.
+
+## Pendiente (requiere navegador)
+- Los snapshots de `tests/visual/__screenshots__` quedan obsoletos: revisar la interfaz y regenerar con `npm run test:visual:update`.
+- Revisión visual en pantalla de las superficies QR y de los gráficos (el contraste se verificó por cálculo, no por captura).

@@ -10,10 +10,10 @@
    ────────────────────────────────────────────────────────────────────────────── */
 
 /* ── Colores compartidos (antes hardcodeados en RESULTADO_UI, icons.jsx) ─── */
-.scan-color-success { color: #15803D; }
+.scan-color-success { color: #17684a; }
 .scan-color-indigo  { color: #4338CA; }
 .scan-color-warning { color: #7a4308; }
-.scan-color-danger  { color: #991B1B; }
+.scan-color-danger  { color: #7a211b; }
 .scan-color-blue    { color: #17327a; }
 .scan-color-brand-dark { color: #183274; }
 
@@ -109,7 +109,7 @@ button.scan-install-banner:hover { background: #dde5f5; }
   transition: border-color .15s, box-shadow .15s;
 }
 .scan-input--error   { border-color: #e8a39d; }
-.scan-input--success { border-color: #86EFAC; }
+.scan-input--success { border-color: #a9d9c0; }
 .scan-input:focus {
   border-color: #1f3f93;
   box-shadow: 0 0 0 3px rgba(31,63,147,0.12);
@@ -117,7 +117,7 @@ button.scan-install-banner:hover { background: #dde5f5; }
 .scan-field__msg { margin: 5px 0 0; font-size: clamp(12px,3vw,14px); }
 .scan-field__msg--icon { display: flex; align-items: center; gap: 4px; }
 .scan-field__msg--error   { color: #b3362d; font-weight: 600; }
-.scan-field__msg--success { color: #15803D; font-weight: 600; }
+.scan-field__msg--success { color: #17684a; font-weight: 600; }
 .scan-field__msg--hint    { color: #5b6272; }
 .scan-field__msg-icon { font-size: var(--font-size-13); }
 
@@ -224,11 +224,11 @@ button.scan-install-banner:hover { background: #dde5f5; }
 .scan-requiere-rescan-card__cedula { font-size: var(--font-size-13); color: #5b6272; font-family: monospace; margin-top: 2px; }
 
 .scan-success-card {
-  margin-top: 20px; background: #ecf6f0; border: 1px solid #86EFAC; border-radius: 12px;
+  margin-top: 20px; background: #ecf6f0; border: 1px solid #a9d9c0; border-radius: 12px;
   padding: 14px 18px; width: 100%; text-align: center;
 }
 .scan-success-card__label  { font-size: var(--font-size-12); color: #166534; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
-.scan-success-card__name   { font-size: var(--font-size-15); font-weight: 700; color: #15803D; }
+.scan-success-card__name   { font-size: var(--font-size-15); font-weight: 700; color: #17684a; }
 .scan-success-card__cedula { font-size: var(--font-size-13); color: #166534; font-family: monospace; margin-top: 2px; }
 
 /* Botón "Cambiar tipo de registro" / "Registrar otra marca" (link azul, con icono) */

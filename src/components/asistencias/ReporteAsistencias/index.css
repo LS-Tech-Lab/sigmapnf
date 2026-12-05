@@ -72,35 +72,35 @@
 .ra-stat-label { font-size: var(--font-size-12); color: #5b6272; margin-top: 2px; font-weight: 500; }
 /* Fix UX-5 Fase 2: valores fijos hardcodeados en el propio array, sin
    depender de ningún dato — antes se leían via style inline. */
-.ra-stat-card--docentes { background: #eef2fb; border: 1px solid #2563EB22; }
-.ra-stat-card--dias      { background: #ecf6f0; border: 1px solid #05966922; }
-.ra-stat-card--alta      { background: #ecf6f0; border: 1px solid #15803D22; }
-.ra-stat-card--baja      { background: #fbeeec; border: 1px solid #DC262622; }
+.ra-stat-card--docentes { background: #eef2fb; border: 1px solid #1f3f9322; }
+.ra-stat-card--dias      { background: #ecf6f0; border: 1px solid #1a7a5522; }
+.ra-stat-card--alta      { background: #ecf6f0; border: 1px solid #17684a22; }
+.ra-stat-card--baja      { background: #fbeeec; border: 1px solid #b3362d22; }
 .ra-stat-value--docentes { color: #1f3f93; }
 .ra-stat-value--dias      { color: #1a7a55; }
-.ra-stat-value--alta      { color: #15803D; }
+.ra-stat-value--alta      { color: #17684a; }
 .ra-stat-value--baja      { color: #b3362d; }
 /* ReporteAsistencias/index.jsx (5 stats, prefijo distinto para no chocar
    con los de ReporteRango.jsx que comparten .ra-stat-card/.ra-stat-value) */
-.ra-stat-card--presentes      { background: #eef2fb; border: 1px solid #2563EB22; }
-.ra-stat-card--entrada-salida { background: #ecf6f0; border: 1px solid #05966922; }
-.ra-stat-card--solo-entrada   { background: #fbf5e6; border: 1px solid #D9770622; }
-.ra-stat-card--primer         { background: #F5F3FF; border: 1px solid #7C3AED22; }
-.ra-stat-card--ultimo         { background: #fbeeec; border: 1px solid #DC262622; }
+.ra-stat-card--presentes      { background: #eef2fb; border: 1px solid #1f3f9322; }
+.ra-stat-card--entrada-salida { background: #ecf6f0; border: 1px solid #1a7a5522; }
+.ra-stat-card--solo-entrada   { background: #fbf5e6; border: 1px solid #b45f0622; }
+.ra-stat-card--primer         { background: #F5F3FF; border: 1px solid #6b46c122; }
+.ra-stat-card--ultimo         { background: #fbeeec; border: 1px solid #b3362d22; }
 .ra-stat-value--presentes      { color: #1f3f93; }
 .ra-stat-value--entrada-salida { color: #1a7a55; }
 .ra-stat-value--solo-entrada   { color: #b45f06; }
-.ra-stat-value--primer         { color: #7C3AED; }
+.ra-stat-value--primer         { color: #6b46c1; }
 .ra-stat-value--ultimo         { color: #b3362d; }
 
 .ra-pct-label { font-weight: 700; font-size: var(--font-size-13); }
 .ra-pct-fill { height: 100%; border-radius: 4px; }
 /* Umbral de 3 estados (>=75%/>=50%/<50%) — fijo, no continuo. El ancho de
    la barra sí es continuo y sigue inline (ver nota de cabecera, Fase 4). */
-.ra-pct-label.ra-pct--alta  { color: #15803D; }
+.ra-pct-label.ra-pct--alta  { color: #17684a; }
 .ra-pct-label.ra-pct--media { color: #b45f06; }
 .ra-pct-label.ra-pct--baja  { color: #b3362d; }
-.ra-pct-fill.ra-pct--alta  { background: #15803D; }
+.ra-pct-fill.ra-pct--alta  { background: #17684a; }
 .ra-pct-fill.ra-pct--media { background: #b45f06; }
 .ra-pct-fill.ra-pct--baja  { background: #b3362d; }
 

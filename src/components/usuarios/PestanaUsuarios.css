@@ -39,11 +39,11 @@
    #ecf6f0, var(--color-danger) #b3362d daba 4.41:1 sobre --color-danger-bg
    #fbeeec. Se separa el color del label del valor: el valor mantiene el
    tono "de marca" (success/danger), el label usa el mismo tono ya oscuro
-   que .gs-badge--activa (#047857, 5.21:1) y el que ya usa .gs-error como
+   que .gs-badge--activa (#16694a, 5.21:1) y el que ya usa .gs-error como
    fallback (#8f2820, 5.91:1) — no son colores nuevos, son los que el
    propio proyecto ya usa en otro lado para el mismo propósito. */
 .pu-stat--activos .pu-stat-value { color: var(--color-success); }
-.pu-stat--activos .pu-stat-label { color: #047857; }
+.pu-stat--activos .pu-stat-label { color: #16694a; }
 .pu-stat--inactivos .pu-stat-value { color: var(--color-danger); }
 .pu-stat--inactivos .pu-stat-label { color: #8f2820; }
 
@@ -65,7 +65,7 @@
 .pu-huerfano-date { font-size: var(--font-size-11); color: var(--color-warning-text); margin-left: 8px; }
 .pu-huerfano-delete {
   background: none; border: 1px solid #F59E0B; border-radius: 6px;
-  padding: 4px 10px; cursor: pointer; font-size: var(--font-size-12); color: #B45309;
+  padding: 4px 10px; cursor: pointer; font-size: var(--font-size-12); color: #8f4a06;
   display: flex; align-items: center; gap: 4px; font-weight: 600;
 }
 

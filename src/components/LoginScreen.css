@@ -116,10 +116,10 @@ select.form-input { cursor: pointer; }
 .login-submit-btn:hover:not(:disabled),
 .pin-login-btn:hover:not(:disabled) { background: var(--navy-800); }
 /* login-submit-btn: cursor y fondo cambian juntos al deshabilitar */
-.login-submit-btn:disabled { background: var(--color-border-secondary); color: var(--color-text-tertiary); cursor: not-allowed; }
+.login-submit-btn:disabled { background: var(--color-border-tertiary); color: var(--color-text-tertiary); cursor: not-allowed; }
 /* pin-login-btn: en el original solo cambiaba el fondo (el cursor quedaba
    "pointer" incluso deshabilitado) — se preserva ese comportamiento exacto */
-.pin-login-btn:disabled { background: var(--color-border-secondary); color: var(--color-text-tertiary); }
+.pin-login-btn:disabled { background: var(--color-border-tertiary); color: var(--color-text-tertiary); }
 
 .login-offline-empty {
   text-align: center;

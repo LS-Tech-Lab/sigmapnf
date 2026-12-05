@@ -1,11 +1,11 @@
 // Paleta institucional (mismo criterio que TRAYECTO_COLORS en constants/index.js:
 // hex fijo, no var(--...) -- recharts necesita el valor resuelto para el SVG).
 export const CHART_COLORS = [
-  "#2563eb", // --brand-500
-  "#059669", // --color-success
-  "#7C3AED", // --color-role-coord
-  "#d97706", // --color-warning
-  "#dc2626", // --color-danger (quinto color, ESTAD-2 -- solo un color de paleta, no implica "error")
+  "#1f3f93", // --brand-500
+  "#1a7a55", // --color-success
+  "#6b46c1", // --color-role-coord
+  "#b45f06", // --color-warning
+  "#b3362d", // --color-danger (quinto color, ESTAD-2 -- solo un color de paleta, no implica "error")
 ];
 
 // Resta `n` días a una fecha "YYYY-MM-DD", anclada en UTC -- mismo patrón

@@ -9,7 +9,7 @@
    e.trayecto) es un dominio fijo de 13 valores (fix UX-5/SEC-3 Fase 1, auditoría
    QA 2026-07-05) — ya no se inyecta vía style inline, lo define la clase
    fija .trayecto-<n> (ver src/index.css) vía --tag-color/--tag-bg.
-   #ecf6f0/#16A34A no tienen token exacto en src/index.css (ver nota de
+   #ecf6f0/#1a7a55 no tienen token exacto en src/index.css (ver nota de
    la migración UX-5) — se dejan como hex literal. #9097a6 (fix UX-45,
    auditoría 15 ago) sí tenía equivalente exacto de contraste en
    --color-text-tertiary (#5b6272, 4.76:1 sobre blanco vs. 2.56:1 del
@@ -32,7 +32,7 @@
   background: var(--color-danger-bg); color: var(--color-danger);
   border-radius: 999px; padding: 3px 10px; font-size: var(--font-size-12); font-weight: 600;
 }
-.cv-badge--ok { background: #ecf6f0; color: #16A34A; }
+.cv-badge--ok { background: #ecf6f0; color: #17684a; }
 
 .cv-empty-icon { font-size: var(--font-size-44); color: var(--color-success); }
 .cv-empty-title { font-size: var(--font-size-18); font-weight: 600; color: var(--color-text-primary); margin-top: 10px; }

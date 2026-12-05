@@ -31,7 +31,7 @@
   background: var(--toast-bg);
 }
 
-.toast--success { --toast-bg: #ecf6f0; --toast-border: #16A34A; --toast-bar: #16A34A; --toast-text: #14532D; }
+.toast--success { --toast-bg: #ecf6f0; --toast-border: #1a7a55; --toast-bar: #1a7a55; --toast-text: #14532D; }
 .toast--error   { --toast-bg: #fbeeec; --toast-border: #b3362d; --toast-bar: #b3362d; --toast-text: #7F1D1D; }
 .toast--warning { --toast-bg: #fbf5e6; --toast-border: #b45f06; --toast-bar: #b45f06; --toast-text: #78350F; }
 .toast--info    { --toast-bg: #eef2fb; --toast-border: #1f3f93; --toast-bar: #1f3f93; --toast-text: #12265a; }

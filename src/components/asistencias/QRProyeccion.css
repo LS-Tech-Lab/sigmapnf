@@ -63,7 +63,7 @@
   }
   .qrp-topbar-icon {
     font-size: var(--font-size-18);
-    color: #1f3f93;
+    color: var(--brand-400);
   }
   .qrp-topbar-title {
     font-size: var(--font-size-14);
@@ -74,7 +74,7 @@
   .qrp-topbar-badge {
     font-size: var(--font-size-11);
     font-weight: 600;
-    color: #5b6272;
+    color: var(--color-on-dark-muted);
     background: rgba(255,255,255,0.06);
     border: 1px solid rgba(255,255,255,0.1);
     border-radius: 20px;
@@ -312,7 +312,7 @@
   .qrp-qr-label {
     font-size: var(--font-size-13);
     font-weight: 700;
-    color: #5b6272;
+    color: var(--color-on-dark-muted);
     text-transform: uppercase;
     letter-spacing: 0.12em;
     text-align: center;
