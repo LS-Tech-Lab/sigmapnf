@@ -24,6 +24,17 @@ import { logger } from "../utils/logger";
 
 const DEBOUNCE_MS = 800;
 
+// removeChannel() devuelve una promesa que puede rechazarse (p. ej. sin red). Descartar un canal ya
+// caído no debe romper nada, así que el resultado se ignora a propósito.
+function descartarCanal(canal) {
+  if (!canal) return;
+  try {
+    Promise.resolve(supabase.removeChannel(canal)).catch(() => {});
+  } catch {
+    /* canal ya descartado */
+  }
+}
+
 /**
  * Suscribe a cambios en horarios/docentes/materias y agrupa eventos
  * cercanos en el tiempo con un debounce antes de invocar los callbacks.
@@ -62,7 +73,12 @@ export function suscribirCambiosRemotos({ lapso, onHorariosChange, onDocentesCha
   let channel;
 
   const conectar = () => {
-    channel = supabase
+    // `caido` corta la reentrada: removeChannel() hace que la librería emita "CLOSED" de vuelta a este
+    // mismo callback. Sin esta marca, UNA caída de red se multiplicaba (cientos de ejecuciones anidadas,
+    // cada una agendando su reintento) hasta "RangeError: Maximum call stack size exceeded".
+    let caido = false;
+    let canal = null;
+    canal = supabase
       .channel(`horarios-sync-${lapso || "todos"}-${Date.now()}`)
       .on(
         "postgres_changes",
@@ -91,14 +107,16 @@ export function suscribirCambiosRemotos({ lapso, onHorariosChange, onDocentesCha
         // Reintentamos con backoff exponencial hasta que el componente
         // se desmonte (cancelled = true).
         if (status === "CHANNEL_ERROR" || status === "CLOSED") {
-          if (cancelled) return;
-          supabase.removeChannel(channel);
+          if (cancelled || caido) return;
+          caido = true;
+          descartarCanal(canal);
           const delay = Math.min(
             RECONNECT_DELAY_MS * Math.pow(2, reconnectAttempt),
             RECONNECT_MAX_DELAY
           );
           reconnectAttempt += 1;
           logger.warn(`[realtime] Canal caído (${status}). Reintento ${reconnectAttempt} en ${delay}ms…`);
+          if (reconnectTimer) clearTimeout(reconnectTimer);
           reconnectTimer = setTimeout(() => {
             if (!cancelled) conectar();
           }, delay);
@@ -107,6 +125,7 @@ export function suscribirCambiosRemotos({ lapso, onHorariosChange, onDocentesCha
           reconnectAttempt = 0;
         }
       });
+    channel = canal;
   };
 
   conectar();
@@ -117,6 +136,6 @@ export function suscribirCambiosRemotos({ lapso, onHorariosChange, onDocentesCha
     if (horariosTimerRef.current) clearTimeout(horariosTimerRef.current);
     if (docentesTimerRef.current) clearTimeout(docentesTimerRef.current);
     if (materiasTimerRef.current) clearTimeout(materiasTimerRef.current);
-    if (channel) supabase.removeChannel(channel);
+    descartarCanal(channel);
   };
 }

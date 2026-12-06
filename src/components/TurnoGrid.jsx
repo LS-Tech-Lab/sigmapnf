@@ -195,16 +195,22 @@ export default function TurnoGrid({
                           return (
                             <div
                               key={e.id}
-                              role="button"
-                              tabIndex={0}
-                              aria-expanded={isExp}
-                              aria-label={`${materia}${docente ? ` — ${docente}` : ""}. Presiona Enter para ${isExp ? "ocultar" : "ver"} detalles.`}
                               onClick={toggleExpand}
-                              onKeyDown={ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggleExpand(); } }}
                               className={`tg-clase ${trayectoClass(e.trayecto)}${isExp ? " tg-clase--expanded" : ""}`}
                             >
-                              <div className="tg-clase-materia">{materia}</div>
-                              {docente && <div className="tg-clase-docente">{docente}</div>}
+                              {/* Solo el encabezado es el "botón" que expande: los botones Editar/Duplicar del detalle
+                                  quedan FUERA de él (un role="button" no puede contener controles enfocables). */}
+                              <div
+                                role="button"
+                                tabIndex={0}
+                                aria-expanded={isExp}
+                                aria-label={`${materia}${docente ? ` — ${docente}` : ""}. Presiona Enter para ${isExp ? "ocultar" : "ver"} detalles.`}
+                                onKeyDown={ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggleExpand(); } }}
+                                className="tg-clase-toggle"
+                              >
+                                <div className="tg-clase-materia">{materia}</div>
+                                {docente && <div className="tg-clase-docente">{docente}</div>}
+                              </div>
                               {isExp && (
                                 <div className="tg-clase-detail">
                                   <div className="tg-clase-detail-row"><i className="ti ti-folder" aria-hidden="true" /> {e.sheet.trim()} · T.{e.trayecto}</div>

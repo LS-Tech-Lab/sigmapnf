@@ -99,6 +99,9 @@
   display: flex; flex-direction: column; justify-content: center; overflow: hidden;
 }
 .tg-clase:not(:last-child) { margin-bottom: 3px; }
+/* Encabezado expandible (el clic con mouse en cualquier parte del bloque también expande; el teclado usa este elemento). */
+.tg-clase-toggle { border-radius: 4px; }
+.tg-clase-toggle:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
 .tg-clase--expanded {
   padding: 6px 8px;
   box-shadow: 0 0 0 2px var(--clase-shadow, transparent), 0 2px 8px rgba(0,0,0,0.08);

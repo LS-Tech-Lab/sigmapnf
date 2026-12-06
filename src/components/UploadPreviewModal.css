@@ -76,7 +76,7 @@
 .upm-stat-chip--muted  { color: #3d495c; background: #f1f3f7; border: 1px solid #dde2ea; }
 .upm-stat-chip-icon { font-size: var(--font-size-16); color: inherit; }
 .upm-stat-chip-value { font-size: var(--font-size-20); font-weight: 800; color: inherit; line-height: 1.1; }
-.upm-stat-chip-label { font-size: var(--font-size-10); font-weight: 600; color: inherit; opacity: 0.75; text-align: center; line-height: 1.2; }
+.upm-stat-chip-label { font-size: var(--font-size-10); font-weight: 600; color: inherit; text-align: center; line-height: 1.2; }
 
 .upm-problemas-banner { flex-shrink: 0; padding: 10px 16px 0; background: #f7f8fa; }
 .upm-nodoc-alert { display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; background: #fbf5e6; border: 1px solid #ecd9a6; border-radius: 8px; margin-bottom: 12px; font-size: var(--font-size-12); color: #8f4a06; }
@@ -106,4 +106,4 @@
 .upm-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 50px 20px; gap: 8px; color: var(--color-text-tertiary); }
 .upm-empty-state-icon { font-size: var(--font-size-32); color: inherit; }
 .upm-empty-state-title { font-weight: 700; font-size: var(--font-size-14); color: inherit; }
-.upm-empty-state-body { font-size: var(--font-size-12); color: inherit; opacity: 0.7; }
+.upm-empty-state-body { font-size: var(--font-size-12); color: inherit; }

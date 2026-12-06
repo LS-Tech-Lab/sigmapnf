@@ -66,4 +66,4 @@
   border-radius: 6px; padding: 6px 12px; font-size: var(--font-size-13); font-weight: 500;
 }
 .cv-tag-title { font-weight: 600; color: var(--tag-color, #555); }
-.cv-tag-sub { color: var(--tag-color, #555); opacity: 0.7; font-size: var(--font-size-11); }
+.cv-tag-sub { color: var(--tag-color, #555); font-size: var(--font-size-12); }
