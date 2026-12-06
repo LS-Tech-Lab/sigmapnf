@@ -73,11 +73,11 @@ export default function HorariosView({
           </div>
           {tab === 'horarios' && (
             <>
-              <select value={selectedTrayecto} onChange={e => { setSelectedTrayecto(e.target.value); setSelectedSeccion("all"); }} className="s-select">
+              <select aria-label="Filtrar por trayecto" value={selectedTrayecto} onChange={e => { setSelectedTrayecto(e.target.value); setSelectedSeccion("all"); }} className="s-select">
                 <option value="all">Todos los trayectos</option>
                 {allTrayectos.map(t => <option key={t} value={t}>Trayecto {t}</option>)}
               </select>
-              <select value={selectedSeccion} onChange={e => setSelectedSeccion(e.target.value)} className="s-select">
+              <select aria-label="Filtrar por sección" value={selectedSeccion} onChange={e => setSelectedSeccion(e.target.value)} className="s-select">
                 <option value="all">Todas las secciones</option>
                 {seccionesByTrayecto.map(s => <option key={s} value={s}>{s}</option>)}
               </select>

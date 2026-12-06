@@ -8,15 +8,15 @@ afterEach(cleanup);
 
 const JUEVES_11AM = new Date("2026-12-03T15:00:00Z"); // 11:00 en Venezuela
 const SABADO = new Date("2026-12-05T15:00:00Z");
-const fila = (o) => ({ dia: "JUEVES", seccion: "A", trayecto: "1-1", materia: "m1", docente: "d1", aula: null, ...o });
+const fila = (o) => ({ dia: "JUEVES", seccion: "A", trayecto: "1-1", aula: null, docentes: { nombre_raw: "ANA PEREZ" }, materias: { nombre_raw: "MATEMATICA" }, ...o });
 const data = [
   fila({ hora: "7:00AM-8:30AM", clase: "Matemática" }),
   fila({ hora: "10:30AM-12:00PM", clase: "Programación", aula: "Lab 2" }),
   fila({ hora: "2:00PM-3:30PM", clase: "Redes" }),
   fila({ dia: "LUNES", hora: "8:00AM-9:30AM", clase: "Otra" }),
 ];
-const getDocName = () => "Ana Pérez";
-const getMateriaName = (m) => `Materia ${m}`;
+const getDocName = (k) => `Doc ${k}`;
+const getMateriaName = (k) => `Materia ${k}`;
 const base = { getDocName, getMateriaName };
 
 describe("HoyPanel", () => {
@@ -42,6 +42,24 @@ describe("HoyPanel", () => {
     rerender(<HoyPanel data={data} ahora={JUEVES_11AM} {...base} onGoToHorarios={() => { clics += 1; }} />);
     fireEvent.click(screen.getByText(/Ver todos los horarios/));
     expect(clics).toBe(1);
+  });
+
+  it("resuelve docente y materia como el resto de la app: join de la BD o, en filas antiguas, el texto de `clase`", () => {
+    const filas = [
+      fila({ hora: "10:30AM-12:00PM", clase: "x" }),
+      fila({ hora: "2:00PM-3:30PM", docentes: null, materias: null, clase: "REDES\nPROF. LUIS DIAZ", seccion: "B" }),
+    ];
+    render(<HoyPanel data={filas} ahora={JUEVES_11AM} {...base} />);
+    expect(screen.getByText("Materia MATEMATICA")).toBeTruthy();
+    expect(screen.getByText("Doc ANA PEREZ")).toBeTruthy();
+    expect(screen.getByText("Materia REDES")).toBeTruthy();
+    expect(screen.getByText("Doc LUIS DIAZ")).toBeTruthy();
+    expect(screen.queryByText("Docente sin asignar")).toBeNull();
+  });
+
+  it("identifica la sección con el nombre de la hoja cuando el encabezado venía vacío", () => {
+    render(<HoyPanel data={[fila({ hora: "2:00PM-3:30PM", seccion: "", sheet: "4511121" })]} ahora={JUEVES_11AM} {...base} />);
+    expect(screen.getByText("Sección 4511121")).toBeTruthy();
   });
 
   it("no renderiza nada sin datos", () => {

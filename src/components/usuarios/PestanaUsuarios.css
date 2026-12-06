@@ -101,16 +101,18 @@
 .pu-clear-search-btn {
   background: none;
   border: none;
-  color: var(--color-primary);
+  color: var(--brand-500);
   text-decoration: underline;
   cursor: pointer;
   font-size: inherit;
   padding: 0;
 }
-.pu-clear-search-btn:hover { color: var(--color-primary-hover, var(--color-primary)); }
+.pu-clear-search-btn:hover { color: var(--color-primary-hover, var(--brand-500)); }
 .pu-td-right { text-align: right; }
 
-.pu-row--inactivo { opacity: 0.5; }
+/* Usuario inactivo: se distingue por fondo y por la etiqueta "Inactivo", sin opacidad (bajaba el texto a 2:1 de contraste). */
+.pu-row--inactivo { background: var(--color-background-secondary); }
+.pu-row--inactivo .pu-user-name { color: var(--color-text-secondary); }
 
 .pu-user-name { font-weight: 600; color: var(--color-text-primary); font-size: var(--font-size-13); }
 .pu-user-email { font-size: var(--font-size-12); color: var(--color-text-tertiary); margin-top: 2px; }

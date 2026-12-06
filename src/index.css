@@ -206,6 +206,10 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Los controles de formulario no heredan la tipografía por defecto (caen en Arial del navegador):
+   se fuerza la herencia para que botones, campos y selectores usen la misma familia que el resto. */
+button, input, select, textarea { font-family: inherit; }
+
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-sans);
   letter-spacing: -0.02em;
@@ -1173,7 +1177,7 @@ textarea:focus-visible,
 /* LogsView.jsx — EVENTO_CONFIG / ACCION_CONFIG (dominio fijo, ~18 claves) */
 .lv-c-login          { --lv-bg: #ecf6f0; --lv-color: #1a7a55; }
 .lv-c-logout         { --lv-bg: #fbeeec; --lv-color: #b3362d; }
-.lv-c-login_fallido  { --lv-bg: #fbf5e6; --lv-color: #b45f06; }
+.lv-c-login_fallido { --lv-bg: #fbf5e6; --lv-color: #7a4308; }
 .lv-c-default        { --lv-bg: #f7f8fa; --lv-color: #3d495c; }
 .lv-a-importar_excel     { --lv-color: var(--brand-600); }
 .lv-a-borrar_horarios    { --lv-color: #b3362d; }
@@ -1271,7 +1275,7 @@ textarea:focus-visible,
    producción con datos legados (rol creado antes de UX-5/SEC-3 con un
    color fuera del picker) mientras la migración 0052 siga pendiente.
    var(--color-text-mid) #263245 da 9.41:1 sobre el mismo fondo. */
-.role-color--default    { --role-color: var(--color-text-mid); --role-bg: var(--color-background-subtle); --role-border: var(--color-border); --role-tint-5: var(--color-background-subtle); --role-text: var(--color-text-mid); }
+.role-color--default    { --role-color: var(--color-text-mid); --role-bg: var(--color-background-subtle); --role-border: var(--color-border-tertiary); --role-tint-5: var(--color-background-subtle); --role-text: var(--color-text-mid); }
 
 /* ──────────────────────────────────────────────────────────────────────────
    Fix UX-5/SEC-3 (auditoría QA 5/jul/2026, Fase 4) — Ancho bucketizado (5%).

@@ -1,12 +1,26 @@
 // Paleta institucional (mismo criterio que TRAYECTO_COLORS en constants/index.js:
 // hex fijo, no var(--...) -- recharts necesita el valor resuelto para el SVG).
 export const CHART_COLORS = [
-  "#2a45c0", // --brand-500
+  "var(--color-accent, #2a45c0)", // acento del módulo (petróleo en Asistencias)
   "#1a7a55", // --color-success
   "#6b46c1", // --color-role-coord
   "#b45f06", // --color-warning
   "#b3362d", // --color-danger (quinto color, ESTAD-2 -- solo un color de paleta, no implica "error")
 ];
+
+// El RPC devuelve el id de la sede (slug de texto, p. ej. "cabimas"); en el gráfico se muestra su nombre.
+export function nombreSede(sedes, id) {
+  const s = (sedes || []).find((x) => String(x.id) === String(id));
+  return s?.nombre || id;
+}
+
+// Puntualidad: el color dice si es bueno o malo (verde a tiempo, ámbar poca demora, rojo mucha).
+// Antes las tres barras iban en rojo y "A tiempo" parecía un problema. `orden` viene del RPC (1, 2, 3…).
+export function colorPuntualidad(orden) {
+  if (Number(orden) === 1) return CHART_COLORS[1];
+  if (Number(orden) === 2) return CHART_COLORS[3];
+  return CHART_COLORS[4];
+}
 
 // Resta `n` días a una fecha "YYYY-MM-DD", anclada en UTC -- mismo patrón
 // que el cálculo de `lunes` en ReporteRango.jsx, para no reintroducir el

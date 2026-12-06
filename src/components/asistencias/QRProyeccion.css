@@ -27,7 +27,7 @@
     background: #0f1a2b;
     display: flex;
     flex-direction: column;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
   }

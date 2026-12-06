@@ -276,7 +276,7 @@ button.scan-install-banner:hover { background: var(--brand-100); }
   margin-bottom: 10px;
   display: flex; align-items: center; justify-content: center; gap: 6px;
 }
-.scan-btn-confirm:disabled { background: var(--color-border-info); cursor: not-allowed; }
+.scan-btn-confirm:disabled { background: var(--color-border-tertiary); color: var(--color-text-tertiary); cursor: not-allowed; }
 .scan-btn-confirm__icon { font-size: var(--font-size-18); }
 
 .scan-corregir-btn {
@@ -303,5 +303,5 @@ button.scan-install-banner:hover { background: var(--brand-100); }
   background: var(--brand-500); color: #fff; border: none; border-radius: 12px;
   font-size: clamp(17px,4.5vw,20px); font-weight: 800; cursor: pointer;
 }
-.scan-btn-submit:disabled { background: var(--color-border-info); cursor: not-allowed; }
+.scan-btn-submit:disabled { background: var(--color-border-tertiary); color: var(--color-text-tertiary); cursor: not-allowed; }
 .scan-footer-note { margin-top: 10px; font-size: var(--font-size-11); color: #556176; text-align: center; line-height: 1.5; }

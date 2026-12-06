@@ -28,7 +28,7 @@
 .pr-avatar {
   width: 38px; height: 38px; border-radius: 10px;
   background: var(--role-bg, var(--color-background-subtle));
-  border: 1px solid var(--role-border, var(--color-border));
+  border: 1px solid var(--role-border, var(--color-border-tertiary));
   display: flex; align-items: center; justify-content: center;
   font-size: var(--font-size-18); flex-shrink: 0;
 }

@@ -209,6 +209,7 @@ export default function PlanillaQR({ permisos = {}, profile }) {
         <div>
           <div className="qr-filter-label">Trimestre</div>
           <select
+            aria-label="Trimestre"
             value={lapso}
             onChange={(e) => setLapso(e.target.value)}
             className="qr-filter-select"
@@ -221,6 +222,7 @@ export default function PlanillaQR({ permisos = {}, profile }) {
           <div>
             <div className="qr-filter-label">Programa</div>
             <select
+              aria-label="Programa"
               value={programa}
               onChange={(e) => setPrograma(e.target.value)}
               className="qr-filter-select"

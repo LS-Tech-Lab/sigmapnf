@@ -48,7 +48,7 @@ export default function SeccionesView({ data, getDocName, getMateriaName }) {
   return (
     <div className="secciones-layout sv-root">
       <div className="secciones-left-panel sv-left-panel">
-        <select value={filterTray} onChange={e => setFilterTray(e.target.value)} className="s-select s-select--full">
+        <select aria-label="Filtrar por trayecto" value={filterTray} onChange={e => setFilterTray(e.target.value)} className="s-select s-select--full">
           <option value="all">Todos los trayectos</option>
           {ALL_TRAYECTOS.map(t => <option key={t} value={t}>Trayecto {t}</option>)}
         </select>

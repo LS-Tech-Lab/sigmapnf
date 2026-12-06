@@ -8,7 +8,7 @@
 
 .uv-sin-permiso { padding: 40px; text-align: center; color: var(--color-text-tertiary); }
 
-.uv-root { padding: 24px; max-width: 900px; margin: 0 auto; font-family: system-ui, -apple-system, sans-serif; }
+.uv-root { padding: 24px; max-width: 900px; margin: 0 auto; font-family: var(--font-sans); }
 
 .uv-header { margin-bottom: 24px; }
 .uv-title { margin: 0; font-size: var(--font-size-20); font-weight: 800; color: var(--color-text-primary); }

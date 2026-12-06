@@ -76,7 +76,7 @@
 .hist-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
 .hist-stat { background: var(--color-background-secondary); border-radius: 8px; padding: 10px 14px; }
 .hist-stat__value { font-size: var(--font-size-22); font-weight: 700; }
-.hist-stat__value--total { color: var(--brand-400); }
+.hist-stat__value--total { color: var(--brand-500); }
 .hist-stat__value--secciones { color: #34D399; }
 .hist-stat__label { font-size: var(--font-size-11); color: var(--color-text-tertiary); }
 

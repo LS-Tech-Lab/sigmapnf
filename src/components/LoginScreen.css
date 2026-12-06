@@ -175,7 +175,4 @@ select.form-input { cursor: pointer; }
   font-size: var(--font-size-13); font-weight: 600; color: #fff; cursor: pointer;
   background: var(--brand-500);
 }
-.pin-modal-btn-confirm:disabled {
-  background: var(--color-border-info);
-  cursor: not-allowed;
-}
+.pin-modal-btn-confirm:disabled { background: var(--color-border-tertiary); color: var(--color-text-tertiary); cursor: not-allowed; }

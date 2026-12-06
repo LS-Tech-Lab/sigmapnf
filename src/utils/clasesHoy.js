@@ -5,6 +5,7 @@
 // time.js. La fecha actual se inyecta como parámetro para poder testearla.
 import { DAYS } from "../constants";
 import { partesHoraNormalizadas, timeToMin, diaSemanaVE } from "./time";
+import { parseClase } from "./parsing";
 
 const ZONA = "America/Caracas";
 
@@ -27,6 +28,12 @@ export function rangoMinutos(horaStr) {
   if (!ini || !fin || b <= a) return null;
   return { inicio: a, fin: b, inicioTxt: ini, finTxt: fin };
 }
+
+// La tabla `horarios` NO guarda texto de docente/materia: trae docente_id/materia_id y, por el join
+// del select, `docentes.nombre_raw` / `materias.nombre_raw`. Para filas antiguas sin vínculo queda
+// solo `clase` ("MATERIA\nPROF. NOMBRE"). Misma prioridad que byDocente/byMateria en useDataSync.
+export const claveDocente = (r) => r.docentes?.nombre_raw || parseClase(r.clase).docente || null;
+export const claveMateria = (r) => r.materias?.nombre_raw || r.materia || parseClase(r.clase).materia || null;
 
 const norm = (s) => String(s || "").trim().toUpperCase();
 

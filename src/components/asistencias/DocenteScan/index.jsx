@@ -24,9 +24,11 @@ import Shell from "./Shell";
 import SelectorTipo from "./SelectorTipo";
 import PasoValidacionCedula from "./PasoValidacionCedula";
 import PasoRegistro from "./PasoRegistro";
+import useModuloTema from "../../../hooks/useModuloTema";
 import "./DocenteScan.css";
 
 export default function DocenteScan() {
+  useModuloTema("asistencias"); // misma identidad de color que el módulo Asistencias
   const token = new URLSearchParams(window.location.search).get("token");
 
   const [tipo, setTipo] = useState(null);

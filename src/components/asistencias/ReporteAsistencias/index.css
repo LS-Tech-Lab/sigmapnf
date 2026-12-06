@@ -86,12 +86,12 @@
 .ra-stat-card--entrada-salida { background: #ecf6f0; border: 1px solid #1a7a5522; }
 .ra-stat-card--solo-entrada   { background: #fbf5e6; border: 1px solid #b45f0622; }
 .ra-stat-card--primer         { background: #F5F3FF; border: 1px solid #6b46c122; }
-.ra-stat-card--ultimo         { background: #fbeeec; border: 1px solid #b3362d22; }
+.ra-stat-card--ultimo         { background: var(--color-background-secondary); border: 1px solid var(--color-border-secondary); }
 .ra-stat-value--presentes      { color: var(--brand-500); }
 .ra-stat-value--entrada-salida { color: #1a7a55; }
 .ra-stat-value--solo-entrada   { color: #b45f06; }
 .ra-stat-value--primer         { color: #6b46c1; }
-.ra-stat-value--ultimo         { color: #b3362d; }
+.ra-stat-value--ultimo         { color: var(--color-text-primary); }
 
 .ra-pct-label { font-weight: 700; font-size: var(--font-size-13); }
 .ra-pct-fill { height: 100%; border-radius: 4px; }

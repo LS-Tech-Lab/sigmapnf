@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ahoraVE, rangoMinutos, clasesDeHoy } from "./clasesHoy";
+import { ahoraVE, rangoMinutos, clasesDeHoy, claveDocente, claveMateria } from "./clasesHoy";
 
 // Jueves 3 dic 2026, 11:00 en Venezuela (UTC-4) = 15:00 UTC
 const JUEVES_11AM = new Date("2026-12-03T15:00:00Z");
@@ -70,5 +70,22 @@ describe("clasesDeHoy", () => {
     expect(clasesDeHoy(data, { dia: "jueves", minutos: 0 }).total).toBe(5);
     expect(clasesDeHoy([], { dia: "JUEVES", minutos: 0 })).toMatchObject({ total: 0, proximoDia: null });
     expect(clasesDeHoy(undefined, { dia: "JUEVES", minutos: 0 }).total).toBe(0);
+  });
+});
+
+describe("claveDocente / claveMateria", () => {
+  it("priorizan el join de la base de datos", () => {
+    const r = { docentes: { nombre_raw: "ANA PEREZ" }, materias: { nombre_raw: "MATEMATICA" }, clase: "OTRA\nPROF. LUIS DIAZ" };
+    expect(claveDocente(r)).toBe("ANA PEREZ");
+    expect(claveMateria(r)).toBe("MATEMATICA");
+  });
+  it("caen al texto de `clase` en filas antiguas sin vínculo", () => {
+    const r = { docentes: null, materias: null, clase: "REDES\nPROF. LUIS DIAZ" };
+    expect(claveDocente(r)).toBe("LUIS DIAZ");
+    expect(claveMateria(r)).toBe("REDES");
+  });
+  it("devuelven null si no hay de dónde sacarlos", () => {
+    expect(claveDocente({})).toBeNull();
+    expect(claveMateria({ clase: "" })).toBeNull();
   });
 });

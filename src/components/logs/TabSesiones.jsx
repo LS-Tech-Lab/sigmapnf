@@ -116,7 +116,7 @@ export default function TabSesiones({ permisos, showToast }) {
           No hay registros de sesión.
         </div>
       ) : (
-        <div className="s-card lv-table-card">
+        <div className="s-card lv-table-card" role="region" aria-label="Registros de sesiones" tabIndex={0}>
           <table className="lv-table">
             <thead>
               <tr>

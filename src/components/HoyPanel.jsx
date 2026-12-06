@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { trayectoClass } from "../constants";
-import { ahoraVE, clasesDeHoy } from "../utils/clasesHoy";
+import { ahoraVE, clasesDeHoy, claveDocente, claveMateria } from "../utils/clasesHoy";
 import "./HoyPanel.css";
 
 // Inicio del Resumen: responde "¿qué está pasando hoy?" antes que cualquier
@@ -18,8 +18,12 @@ function tituloFecha(fecha) {
 }
 
 function Fila({ c, estado, getDocName, getMateriaName }) {
-  const materia = c.materia ? getMateriaName(c.materia) : c.clase;
-  const docente = c.docente ? getDocName(c.docente) : "Docente sin asignar";
+  const kMateria = claveMateria(c);
+  const kDocente = claveDocente(c);
+  const materia = kMateria ? getMateriaName(kMateria) : String(c.clase || "Clase sin nombre").split("\n")[0];
+  const docente = kDocente ? getDocName(kDocente) : "Docente sin asignar";
+  // `seccion` viene del encabezado de la hoja; si esa celda estaba vacía, el nombre de la hoja (`sheet`) la identifica.
+  const seccion = String(c.seccion || c.sheet || "").trim();
   return (
     <li className={`hoy-row hoy-row--${estado}`}>
       <div className="hoy-time">
@@ -41,7 +45,7 @@ function Fila({ c, estado, getDocName, getMateriaName }) {
       <div className="hoy-where">
         {estado === "en-curso" && <span className="hoy-chip">En curso</span>}
         <span className={`rv-trayecto-badge ${trayectoClass(c.trayecto)}`}>{c.trayecto}</span>
-        {c.seccion && <span className="hoy-seccion">Sección {c.seccion}</span>}
+        {seccion && <span className="hoy-seccion">Sección {seccion}</span>}
       </div>
     </li>
   );

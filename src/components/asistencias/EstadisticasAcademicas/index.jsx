@@ -22,7 +22,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   ResponsiveContainer, LineChart, Line, BarChart, Bar,
-  XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend, Cell,
 } from "recharts";
 import { supabase } from "../../../lib/supabase";
 import { DEFAULT_PROGRAMAS, TURNOS_CONFIG } from "../../../constants";
@@ -32,7 +32,7 @@ import { useSedeContext } from "../../../context/SedeContext";
 import { mensajeAmigable } from "../../../utils/errorMessages";
 import useTrimestreActivo from "../../../hooks/useTrimestreActivo";
 import { formatLapso, rangoTrimestre } from "../../../utils/lapso";
-import { CHART_COLORS, restarDias, formatFechaCorta, topN } from "./helpers";
+import { CHART_COLORS, colorPuntualidad, nombreSede, restarDias, formatFechaCorta, topN } from "./helpers";
 // FIX (turno-todos-estadisticas): reutiliza el mismo sentinel "TODOS" +
 // lista de turnos habilitados que ya usan ReporteRango.jsx y
 // ReporteAsistencias/index.jsx, en vez de duplicar la lista acá.
@@ -42,7 +42,7 @@ import "./index.css";
 const MAX_BARRAS = 10;
 
 export default function EstadisticasAcademicas({ permisos = {} }) {
-  const { sedeActiva } = useSedeContext();
+  const { sedeActiva, sedes } = useSedeContext();
   const hoy = fechaHoyVE();
 
   const [inicio, setInicio] = useState(restarDias(hoy, 29));
@@ -158,7 +158,10 @@ export default function EstadisticasAcademicas({ permisos = {} }) {
   );
 
   const topDocentes = useMemo(() => topN(datos.por_docente, MAX_BARRAS, "dias_asistidos", "nombre"), [datos.por_docente]);
-  const porSede       = useMemo(() => topN(datos.por_sede, MAX_BARRAS, "dias_asistidos", "sede_id"), [datos.por_sede]);
+  const porSede       = useMemo(
+    () => topN(datos.por_sede.map((s) => ({ ...s, sede_id: nombreSede(sedes, s.sede_id) })), MAX_BARRAS, "dias_asistidos", "sede_id"),
+    [datos.por_sede, sedes],
+  );
 
   // por_dia_semana/por_puntualidad (ESTAD-2) ya vienen del servidor en un
   // conjunto fijo y chico (<=7 días, 4 franjas) -- a diferencia de docente/
@@ -347,7 +350,9 @@ export default function EstadisticasAcademicas({ permisos = {} }) {
                 <XAxis dataKey="etiqueta" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                 <Tooltip />
-                <Bar dataKey="total_docentes" name="Docentes" fill={CHART_COLORS[4]} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="total_docentes" name="Docentes" fill={CHART_COLORS[4]} radius={[4, 4, 0, 0]}>
+                  {porPuntualidad.map((d, i) => <Cell key={d.orden ?? i} fill={colorPuntualidad(d.orden)} />)}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           )}
