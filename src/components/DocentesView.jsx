@@ -89,7 +89,7 @@ export default function DocentesView({ byDocente, conflicts, initialSel, onConsu
           </div>
         )}
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Filtrar docente…" className="s-input dv-search-input" />
-        <div className="s-card dv-list-card">
+        <div className="s-card dv-list-card" role="region" aria-label="Lista de docentes" tabIndex={0}>
           <div className="dv-list-header">{filteredSorted.length} docentes</div>
           {/* Fix UX-56 (auditoría 16 ago): sin este bloque, un filtro sin
               resultados dejaba la lista completamente en blanco — sin forma

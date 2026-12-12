@@ -21,7 +21,7 @@
    ────────────────────────────────────────────────────────────────────────────── */
 
 .toast {
-  position: fixed; top: 20px; right: 20px; z-index: 9999;
+  position: fixed; bottom: 20px; right: 20px; z-index: 9999;
   border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.1);
   max-width: 380px; min-width: 260px;
   display: flex; align-items: stretch;
@@ -31,10 +31,10 @@
   background: var(--toast-bg);
 }
 
-.toast--success { --toast-bg: #ecf6f0; --toast-border: #1a7a55; --toast-bar: #1a7a55; --toast-text: #14532D; }
-.toast--error   { --toast-bg: #fbeeec; --toast-border: #b3362d; --toast-bar: #b3362d; --toast-text: #7F1D1D; }
-.toast--warning { --toast-bg: #fbf5e6; --toast-border: #b45f06; --toast-bar: #b45f06; --toast-text: #78350F; }
-.toast--info    { --toast-bg: var(--brand-50); --toast-border: var(--brand-500); --toast-bar: var(--brand-500); --toast-text: var(--brand-700); }
+.toast--success { --toast-bg: var(--color-success-bg); --toast-border: var(--color-success); --toast-bar: var(--color-success); --toast-text: var(--t-14532d-t); }
+.toast--error   { --toast-bg: var(--color-danger-bg); --toast-border: var(--color-danger); --toast-bar: var(--color-danger); --toast-text: var(--t-7f1d1d-t); }
+.toast--warning { --toast-bg: var(--color-warning-bg); --toast-border: var(--color-warning); --toast-bar: var(--color-warning); --toast-text: var(--t-78350f-t); }
+.toast--info    { --toast-bg: var(--brand-50); --toast-border: var(--brand-500); --toast-bar: var(--brand-500); --toast-text: var(--brand-text-deep); }
 
 .toast-bar { width: 4px; background: var(--toast-bar); flex-shrink: 0; }
 
@@ -46,4 +46,9 @@
 .toast-close {
   background: none; border: none; color: var(--toast-text); opacity: 0.8;
   cursor: pointer; font-size: var(--font-size-18); padding: 0 12px; flex-shrink: 0; line-height: 1;
+}
+
+/* En pantallas angostas el aviso ocupa el ancho disponible, abajo, para no tapar el encabezado ni el menú. */
+@media (max-width: 640px) {
+  .toast { left: 12px; right: 12px; bottom: 12px; max-width: none; min-width: 0; }
 }

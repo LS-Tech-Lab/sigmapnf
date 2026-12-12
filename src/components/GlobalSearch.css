@@ -37,14 +37,14 @@
 
 .gs-results {
   position: absolute; top: calc(100% + 6px); left: 0; right: 0; min-width: 280px;
-  background: #fff; border-radius: 10px; border: 1px solid var(--color-border-tertiary);
+  background: var(--color-background-primary); border-radius: 10px; border: 1px solid var(--color-border-tertiary);
   box-shadow: 0 8px 24px rgba(0,0,0,0.1); z-index: 200; overflow: hidden;
 }
 
 .gs-result { padding: 10px 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: var(--font-size-14); }
 .gs-result:not(:first-child) { border-top: 1px solid var(--color-background-tertiary); }
 
-.gs-badge { background: var(--tag-bg, var(--color-background-subtle)); color: var(--tag-color, #555); border-radius: 6px; padding: 3px 10px; font-size: var(--font-size-12); font-weight: 600; }
+.gs-badge { background: var(--tag-bg, var(--color-background-subtle)); color: var(--tag-color, var(--t-555555-t)); border-radius: 6px; padding: 3px 10px; font-size: var(--font-size-12); font-weight: 600; }
 
 .gs-result-title { font-weight: 600; color: var(--color-text-primary); }
 .gs-result-sub { font-size: var(--font-size-12); color: var(--color-text-tertiary); font-weight: 500; }

@@ -137,7 +137,7 @@ export default defineConfig({
     // estructura/semántica accesible, no de renderizado pixel a pixel).
     {
       name: 'a11y',
-      testMatch: ['a11y.spec.js'],
+      testMatch: ['a11y.spec.js', 'a11y-oscuro.spec.js'],
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
     },
   ],

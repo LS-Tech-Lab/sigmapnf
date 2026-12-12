@@ -27,7 +27,7 @@
   display: flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0;
 }
 
-.gs-error { background: var(--color-error-bg, #fbeeec); color: var(--color-error-text, #8f2820); border-radius: 8px; padding: 10px 14px; font-size: 0.85rem; margin-bottom: 16px; }
+.gs-error { background: var(--color-error-bg, var(--color-danger-bg)); color: var(--color-error-text, var(--color-danger-text)); border-radius: 8px; padding: 10px 14px; font-size: 0.85rem; margin-bottom: 16px; }
 
 /* UX-39: red de seguridad -- flex-wrap ya evita el desborde en
    prácticamente cualquier caso, pero si algún dato (nombre sin
@@ -67,18 +67,18 @@
 .gs-id { font-size: var(--font-size-12); background: var(--color-background-secondary); padding: 2px 6px; border-radius: 4px; color: var(--color-text-mid); overflow-wrap: anywhere; }
 .gs-td-empty { text-align: center; padding: 24px; color: var(--color-text-mid); margin: 0; }
 
-.gs-badge--activa   { background: var(--color-success-bg); color: var(--color-success-text, #16694a); }
+.gs-badge--activa   { background: var(--color-success-bg); color: var(--color-success-text, var(--t-16694a-t)); }
 .gs-badge--inactiva { background: var(--color-background-secondary); color: var(--color-text-mid); }
 
 .gs-actions { display: flex; gap: 6px; justify-content: flex-end; }
 .gs-action-btn {
   width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--color-border-tertiary);
-  background: #fff; color: var(--color-text-mid); cursor: pointer;
+  background: var(--color-background-primary); color: var(--color-text-mid); cursor: pointer;
   display: flex; align-items: center; justify-content: center; transition: all 0.15s;
 }
 .gs-action-btn:hover { background: var(--color-background-secondary); }
-.gs-action-btn--desactivar:hover { color: var(--color-error-text, #8f2820); border-color: rgba(185,28,28,0.3); }
-.gs-action-btn--activar:hover    { color: var(--color-success-text, #16694a); border-color: rgba(4,120,87,0.3); }
+.gs-action-btn--desactivar:hover { color: var(--color-error-text, var(--color-danger-text)); border-color: rgba(185,28,28,0.3); }
+.gs-action-btn--activar:hover    { color: var(--color-success-text, var(--t-16694a-t)); border-color: rgba(4,120,87,0.3); }
 
 /* Modal alta/edición — mismo patrón visual que shared-confirm-* (ModalConfirm)
    UX-41 (auditoría UI/UX de élite, 15 ago): backdrop sin overflow-y, mismo
@@ -145,17 +145,17 @@
 .gs-chip {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-border-tertiary);
-  background: #fff; cursor: pointer; font-size: var(--font-size-13); font-weight: 500;
+  background: var(--color-background-primary); cursor: pointer; font-size: var(--font-size-13); font-weight: 500;
   color: var(--color-text-mid); transition: all 0.15s;
 }
 .gs-chip:disabled { opacity: 0.6; cursor: default; }
 .gs-chip--activo {
-  background: var(--color-success-bg, #ecf6f0); color: var(--color-success-text, #16694a);
+  background: var(--color-success-bg, var(--color-success-bg)); color: var(--color-success-text, var(--t-16694a-t));
   border-color: rgba(4,120,87,0.3);
 }
 .gs-chip--inactivo { color: var(--color-text-tertiary); }
 .gs-chip--activo:hover   { background: rgba(4,120,87,0.18); }
-.gs-chip--inactivo:hover { color: var(--color-error-text, #8f2820); border-color: rgba(185,28,28,0.3); }
+.gs-chip--inactivo:hover { color: var(--color-error-text, var(--color-danger-text)); border-color: rgba(185,28,28,0.3); }
 
 /* Fix UX-46 (auditoría UI/UX de élite, 15 ago): .gs-chip (toggle programa
    activo/inactivo por sede, ADMIN-8) ronda 27-28px de alto real, por

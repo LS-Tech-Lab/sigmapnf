@@ -295,7 +295,7 @@ export default function UploadPreviewModal({ open, data, onConfirm, onCancel }) 
         )}
 
         {/* ── Cuerpo con scroll ── */}
-        <div className="upm-body">
+        <div className="upm-body" role="region" aria-label="Detalle de las clases a cargar" tabIndex={0}>
 
           {tab === "nuevos" && (
             newRows.length === 0

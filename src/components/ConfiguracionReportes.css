@@ -53,10 +53,10 @@
 /* ── Secciones en acordeón (UX-40) ──
    Reduce el scroll inicial: el usuario colapsa lo que no necesita tocar
    en ese momento en vez de desplazarse por todo el formulario. */
-.cr-section { border: 1px solid var(--color-border, #dde2ea); border-radius: 10px; overflow: hidden; }
+.cr-section { border: 1px solid var(--color-border, var(--color-border-tertiary)); border-radius: 10px; overflow: hidden; }
 .cr-section-header {
   width: 100%; display: flex; align-items: center; justify-content: space-between;
-  gap: 8px; padding: 12px 14px; background: var(--color-bg-subtle, #F9FAFB);
+  gap: 8px; padding: 12px 14px; background: var(--color-bg-subtle, var(--t-f9fafb-f));
   border: none; cursor: pointer; text-align: left;
 }
 .cr-section-title { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.9rem; color: var(--color-text-primary); }
@@ -75,7 +75,7 @@
 .cr-info-btn {
   display: flex; align-items: center; justify-content: center;
   width: 20px; height: 20px; border-radius: 50%; padding: 0;
-  border: 1px solid var(--color-border, #dde2ea); background: #fff;
+  border: 1px solid var(--color-border, var(--color-border-tertiary)); background: var(--color-background-primary);
   color: var(--color-text-mid); cursor: pointer; font-size: 0.7rem;
 }
 .cr-info-tip {
@@ -103,21 +103,21 @@
 .cr-logo-compact {
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   text-align: center; padding: 12px; border-radius: 10px;
-  border: 1px solid var(--color-border, #dde2ea); min-width: 0;
+  border: 1px solid var(--color-border, var(--color-border-tertiary)); min-width: 0;
 }
 .cr-logo-compact-header { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
 .cr-logo-compact-header .cr-field-label { font-size: 0.78rem; }
 .cr-logo-compact-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .cr-link-quitar {
   background: none; border: none; padding: 4px 0; cursor: pointer;
-  color: var(--color-danger, #b3362d); font-size: 0.75rem; font-weight: 600;
+  color: var(--color-danger-fg, var(--color-danger-fg)); font-size: 0.75rem; font-weight: 600;
   text-decoration: underline;
 }
 
 .cr-logo-preview {
   width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
-  border: 1px solid var(--color-border, #dde2ea); background: #fff; overflow: hidden;
+  border: 1px solid var(--color-border, var(--color-border-tertiary)); background: var(--color-background-primary); overflow: hidden;
 }
 .cr-logo-preview--sm { width: 48px; height: 48px; }
 .cr-logo-img { width: 100%; height: 100%; object-fit: contain; }
@@ -133,16 +133,16 @@
 .cr-color-swatch {
   width: 28px; height: 28px; border-radius: 8px; cursor: pointer;
   border: 3px solid transparent; box-sizing: border-box;
-  background: var(--cr-swatch-color, #888);
+  background: var(--cr-swatch-color, var(--t-888888-f));
   display: flex; align-items: center; justify-content: center; color: #fff;
 }
 .cr-color-swatch--active { border-color: var(--color-text-primary); }
-.cr-swatch--azul   { --cr-swatch-color: var(--brand-700); }
-.cr-swatch--verde  { --cr-swatch-color: #124d38; }
-.cr-swatch--teal   { --cr-swatch-color: #0F766E; }
-.cr-swatch--morado { --cr-swatch-color: #581C87; }
-.cr-swatch--rojo   { --cr-swatch-color: #9F1239; }
-.cr-swatch--ambar  { --cr-swatch-color: #7a4308; }
+.cr-swatch--azul   { --cr-swatch-color: var(--brand-text-deep); }
+.cr-swatch--verde  { --cr-swatch-color: var(--t-124d38-t); }
+.cr-swatch--teal   { --cr-swatch-color: var(--t-0f766e-t); }
+.cr-swatch--morado { --cr-swatch-color: var(--t-581c87-t); }
+.cr-swatch--rojo   { --cr-swatch-color: var(--t-9f1239-t); }
+.cr-swatch--ambar  { --cr-swatch-color: var(--color-warning-text); }
 
 .cr-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 4px; }
 .cr-btn-guardar {
@@ -150,7 +150,7 @@
   background: var(--brand-600, var(--brand-700)); color: #fff; font-weight: 600; font-size: var(--font-size-13, 13px);
 }
 .cr-btn-guardar:disabled { opacity: 0.5; cursor: default; }
-.cr-error { color: var(--color-danger, #b3362d); font-size: 0.85rem; }
+.cr-error { color: var(--color-danger-fg, var(--color-danger-fg)); font-size: 0.85rem; }
 
 /* ── Vista previa sticky compacta (móvil, UX-50) ──
    Reemplaza a .cr-preview cuando esCompacta=true (JS, ver matchMedia en
@@ -164,8 +164,8 @@
    este componente. */
 .cr-preview-sticky {
   position: sticky; top: var(--cr-topbar-offset, 0px); z-index: 15;
-  background: var(--color-bg, #fff);
-  border: 1px solid var(--color-border, #dde2ea);
+  background: var(--color-bg, var(--color-background-primary));
+  border: 1px solid var(--color-border, var(--color-border-tertiary));
   border-radius: 10px; margin-bottom: 14px; overflow: hidden;
   box-shadow: 0 2px 8px rgba(0,0,0,0.06);
 }
@@ -182,7 +182,7 @@
 .cr-preview-sticky-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .cr-preview-sticky-nombre { font-weight: 600; font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cr-preview-sticky-label { font-size: 0.68rem; color: var(--color-text-mid); letter-spacing: 0; }
-.cr-preview-sticky .cr-preview-card { border: none; border-top: 1px solid var(--color-border, #dde2ea); border-radius: 0; }
+.cr-preview-sticky .cr-preview-card { border: none; border-top: 1px solid var(--color-border, var(--color-border-tertiary)); border-radius: 0; }
 
 /* ── Vista previa (columna fija, desktop) ── */
 .cr-preview { position: sticky; top: 20px; }
@@ -191,7 +191,7 @@
 .cr-preview-membrete { display: flex; align-items: center; gap: 10px; border-bottom: 3px solid var(--cr-swatch-color, var(--brand-700)); padding-bottom: 10px; margin-bottom: 10px; }
 .cr-preview-logo { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--cr-swatch-color, var(--brand-700)); color: #fff; font-weight: 900; }
 .cr-preview-logo img { width: 100%; height: 100%; object-fit: contain; }
-.cr-preview-nombre { font-weight: 700; font-size: 0.95rem; color: var(--cr-swatch-color, var(--brand-700)); }
+.cr-preview-nombre { font-weight: 700; font-size: 0.95rem; color: var(--cr-swatch-color, var(--brand-text-deep)); }
 /* Migración 0094 (14 ago): logo de UNERMB en vez del nombre en texto,
    dentro de este preview compacto -- max-height acotado a la altura de
    línea aproximada del texto que reemplaza, para no desbalancear la
@@ -201,9 +201,9 @@
    coordinación (migración 0092, 13 ago) aunque el formulario sí permite
    subirlo -- mismo criterio visual que reporte-print.css (separador
    sutil, no tamaño, para distinguirlo del logo institucional). */
-.cr-preview-logo-coordinacion { max-height: 30px; width: auto; max-width: 90px; object-fit: contain; flex-shrink: 0; margin-left: auto; padding-left: 10px; border-left: 1px solid var(--color-border, #dde2ea); }
+.cr-preview-logo-coordinacion { max-height: 30px; width: auto; max-width: 90px; object-fit: contain; flex-shrink: 0; margin-left: auto; padding-left: 10px; border-left: 1px solid var(--color-border, var(--color-border-tertiary)); }
 .cr-preview-sub { font-size: 0.75rem; color: var(--color-text-mid); }
-.cr-preview-pie { font-size: 0.7rem; color: var(--color-text-mid); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--color-border, #dde2ea); }
+.cr-preview-pie { font-size: 0.7rem; color: var(--color-text-mid); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--color-border, var(--color-border-tertiary)); }
 
 @media (max-width: 480px) {
   .cr-root { padding: 12px; }

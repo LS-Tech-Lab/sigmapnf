@@ -28,7 +28,7 @@
   margin: 0;
 }
 
-.est-title-icon { font-size: 1.25rem; color: var(--brand-500); }
+.est-title-icon { font-size: 1.25rem; color: var(--brand-text); }
 
 .est-subtitle {
   margin: 4px 0 0;
@@ -102,7 +102,7 @@
 .est-error-banner {
   background: var(--color-danger-bg);
   border: 1px solid var(--color-danger-light);
-  color: var(--color-danger-dark);
+  color: var(--color-danger-text);
 }
 
 .est-warn-icon, .est-error-icon { font-size: 1.125rem; flex-shrink: 0; }
@@ -125,7 +125,7 @@
 .est-chart-skeleton {
   height: 280px;
   border-radius: 8px;
-  background: linear-gradient(90deg, #f1f3f7 25%, #dde2ea 50%, #f1f3f7 75%);
+  background: linear-gradient(90deg, var(--color-background-tertiary) 25%, var(--color-border-tertiary) 50%, var(--color-background-tertiary) 75%);
   background-size: 200% 100%;
   animation: est-shimmer 1.4s infinite;
 }

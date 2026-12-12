@@ -67,7 +67,7 @@ export default function SeccionesView({ data, getDocName, getMateriaName }) {
           })}
         </div>
       </div>
-      <div className="sv-right-panel">
+      <div className="sv-right-panel" role="region" aria-label="Detalle de la sección" tabIndex={0}>
         {info && (
           <>
             <div className="s-card sv-info-card">

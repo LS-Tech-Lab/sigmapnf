@@ -32,16 +32,11 @@
 .module-page {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   min-height: 100vh; padding: var(--space-6);
-  /* Fix UX-18 (16 de julio): usa --navy-900, no --color-text-primary, a
-     propósito. Esta pantalla es un splash de marca que debe verse siempre
-     oscura sin importar el tema del sistema operativo — ambos tokens
-     valen hoy #0f1a2b, pero --color-text-primary es semánticamente "color
-     de texto" y podría volver a redefinirse por tema si se retoma el
-     modo oscuro (UX-13, revertido) o cualquier otro esquema futuro,
-     mientras que --navy-900 es un color de marca fijo. (Comentario previo
-     citaba el mecanismo concreto de prefers-color-scheme de UX-13, que ya
-     no existe en index.css tras el reverso — ver docs/AUDITORIA_INDICE.md
-     § UX-13/UX-18.) */
+  /* Fix UX-18 (16 jul) + UX-13 (dic): splash de marca que se ve igual en claro y en oscuro.
+     Usa --navy-950 (color de marca fijo, no --color-text-primary) y además `.module-page` es uno de
+     los "contenedores de tema fijo" de index.css: dentro de él los tokens conservan sus valores del
+     tema claro, así que los textos y tarjetas no se invierten cuando la persona elige el modo oscuro.
+     Ver docs/MODO_OSCURO.md. */
   background: var(--navy-950);
   font-family: var(--font-sans);
 }
@@ -60,7 +55,7 @@
 
 .module-subtitle { margin: 8px 0 0; font-size: var(--font-size-15); color: var(--color-on-dark-muted); font-weight: 400; }
 .module-welcome { margin: var(--space-2) 0 0; font-size: var(--font-size-14); color: var(--color-on-dark-muted); }
-.module-welcome-name { color: var(--color-border-info); font-weight: 600; }
+.module-welcome-name { color: var(--brand-on-dark); font-weight: 600; }
 .module-hint { margin: var(--space-2) 0 0; font-size: var(--font-size-13); color: var(--color-on-dark-muted); }
 
 /* SEDE-6: badge de sede activa + acción para cambiarla, en la cabecera
@@ -76,7 +71,7 @@
   color: var(--color-on-dark-muted); font-size: var(--font-size-13); font-weight: 500;
   transition: color 0.15s, border-color 0.15s;
 }
-.module-sede-badge:hover { color: var(--color-border-info); border-color: var(--color-border-info); }
+.module-sede-badge:hover { color: var(--brand-on-dark); border-color: var(--color-border-info); }
 .module-sede-chevron { font-size: var(--font-size-12); opacity: 0.7; transition: transform 0.15s; }
 .module-sede-chevron--open { transform: rotate(180deg); }
 
@@ -87,7 +82,7 @@
 .module-sede-menu {
   position: absolute; top: calc(100% + 6px); left: 0; min-width: 220px; max-height: 280px;
   overflow-y: auto; margin: 0; padding: var(--space-6px); list-style: none;
-  background: var(--color-background-primary, #fff); border-radius: var(--border-radius-md);
+  background: var(--color-background-primary, var(--color-background-primary)); border-radius: var(--border-radius-md);
   border: 1px solid var(--color-border-tertiary); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
   z-index: 200; text-align: left;
 }
@@ -99,8 +94,8 @@
   transition: background-color 0.15s;
 }
 .module-sede-menu-item:hover { background: var(--color-background-subtle); }
-.module-sede-menu-item--active { color: var(--color-border-info); font-weight: 600; }
-.module-sede-menu-item--active i.ti-check { color: var(--color-border-info); }
+.module-sede-menu-item--active { color: var(--brand-on-dark); font-weight: 600; }
+.module-sede-menu-item--active i.ti-check { color: var(--brand-on-dark); }
 .module-sede-menu-empty {
   padding: var(--space-6px) var(--space-3); font-size: var(--font-size-13);
   color: var(--color-text-tertiary);
@@ -143,15 +138,15 @@
   .module-card--admin:hover { border-color: #b183cc; box-shadow: 0 0 0 1px #b183cc; }
 
   .module-card--horarios:hover .module-icon { background: rgba(42,69,192,0.16); border-color: var(--brand-200); }
-  .module-card--asistencias:hover .module-icon { background: rgba(11,110,134,0.16); border-color: #aedde9; }
-  .module-card--admin:hover .module-icon { background: rgba(123,63,152,0.16); border-color: #dcc5ea; }
+  .module-card--asistencias:hover .module-icon { background: rgba(11,110,134,0.16); border-color: var(--t-aedde9-b); }
+  .module-card--admin:hover .module-icon { background: rgba(123,63,152,0.16); border-color: var(--t-dcc5ea-b); }
 
   .module-card--horarios:hover .module-title-card { color: var(--brand-400); }
-  .module-card--asistencias:hover .module-title-card { color: #3fb0cb; }
+  .module-card--asistencias:hover .module-title-card { color: var(--t-3fb0cb-t); }
   .module-card--admin:hover .module-title-card { color: #b183cc; }
 
   .module-card--horarios:hover .module-chevron { color: var(--brand-400); }
-  .module-card--asistencias:hover .module-chevron { color: #3fb0cb; }
+  .module-card--asistencias:hover .module-chevron { color: var(--t-3fb0cb-t); }
   .module-card--admin:hover .module-chevron { color: #b183cc; }
 
   .module-logout:hover { color: var(--color-background-tertiary); }
@@ -168,7 +163,7 @@
    sobre el fondo tinta. Cada módulo usa su propio acento en versión clara para fondo oscuro. */
 .module-icon { color: var(--color-on-dark-muted); }
 .module-card--horarios .module-icon    { color: var(--brand-400); }
-.module-card--asistencias .module-icon { color: #3fb0cb; }
+.module-card--asistencias .module-icon { color: var(--t-3fb0cb-t); }
 .module-card--admin .module-icon       { color: #b183cc; }
 
 /* Título + descripción, uno al lado del otro con el ícono en vez de

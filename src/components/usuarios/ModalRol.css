@@ -9,7 +9,7 @@
    ────────────────────────────────────────────────────────────────────────────── */
 
 .mr-backdrop { position: fixed; inset: 0; background: rgba(15,26,43,0.65); display: flex; align-items: flex-start; justify-content: center; z-index: 1000; padding: 16px; overflow-y: auto; }
-.mr-dialog { background: #fff; border-radius: 14px; padding: 28px; max-width: 620px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.25); margin: auto; display: flex; flex-direction: column; gap: 20px; }
+.mr-dialog { background: var(--color-background-primary); border-radius: 14px; padding: 28px; max-width: 620px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.25); margin: auto; display: flex; flex-direction: column; gap: 20px; }
 
 .mr-header { display: flex; justify-content: space-between; align-items: center; }
 .mr-title { margin: 0; font-size: var(--font-size-17); font-weight: 700; color: var(--color-text-primary); }
@@ -24,14 +24,14 @@
    .mu-field-error en ModalUsuario.css — mensaje de error por campo,
    junto al input. El borde rojo del input ([aria-invalid="true"]) ya es
    una regla global de .s-input/.s-select desde UX-43. */
-.mr-field-error { margin: 6px 0 0; font-size: var(--font-size-11); color: var(--color-danger); font-weight: 600; }
+.mr-field-error { margin: 6px 0 0; font-size: var(--font-size-11); color: var(--color-danger-fg); font-weight: 600; }
 
 .mr-emoji-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .mr-emoji-btn { font-size: var(--font-size-18); cursor: pointer; background: var(--color-background-secondary); border: 2px solid var(--color-border-tertiary); border-radius: 8px; padding: 4px 8px; line-height: 1; }
 .mr-emoji-btn--active { background: var(--color-background-info); border-color: var(--brand-500); }
 
 .mr-color-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.mr-color-swatch { width: 24px; height: 24px; border-radius: 6px; cursor: pointer; box-sizing: border-box; border: 3px solid transparent; background: var(--role-color, #888); }
+.mr-color-swatch { width: 24px; height: 24px; border-radius: 6px; cursor: pointer; box-sizing: border-box; border: 3px solid transparent; background: var(--role-color, var(--t-888888-f)); }
 .mr-color-swatch--active { border-color: var(--color-text-primary); }
 
 /* UX-42 (auditoría UI/UX de élite, 15 ago): mismo hueco que .qrp-hist-borrar-btn
@@ -75,7 +75,7 @@
 .mr-item-title { font-size: var(--font-size-13); font-weight: 600; color: var(--color-text-primary); }
 .mr-item-desc { font-size: var(--font-size-11); color: var(--color-text-tertiary); margin-top: 1px; }
 
-.mr-error { background: var(--color-danger-bg); border: 1px solid var(--color-danger-light); border-radius: 8px; padding: 10px 14px; color: var(--color-danger); font-size: var(--font-size-13); }
+.mr-error { background: var(--color-danger-bg); border: 1px solid var(--color-danger-light); border-radius: 8px; padding: 10px 14px; color: var(--color-danger-fg); font-size: var(--font-size-13); }
 
 .mr-footer { display: flex; gap: 10px; justify-content: flex-end; }
 .mr-btn-save { padding: 9px 20px; border-radius: 8px; border: none; background: var(--brand-500); color: #fff; font-size: var(--font-size-13); font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; }

@@ -40,20 +40,20 @@
 /* ── Banner offline / badge de usuario preseleccionado ───────────────────── */
 .login-offline-banner {
   display: flex; align-items: center; gap: 7px;
-  background: #fbf5e6; border: 1px solid #ecd9a6; border-radius: 9px;
-  padding: 9px 13px; margin-bottom: 20px; font-size: var(--font-size-13); color: #7a4308;
+  background: var(--color-warning-bg); border: 1px solid var(--color-warning-border); border-radius: 9px;
+  padding: 9px 13px; margin-bottom: 20px; font-size: var(--font-size-13); color: var(--color-warning-text);
 }
 .login-user-badge {
   display: flex; align-items: center; gap: 8px;
-  background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 9px;
-  padding: 10px 14px; margin-bottom: 16px; font-size: var(--font-size-13); color: #0369A1;
+  background: var(--t-f0f9ff-f); border: 1px solid var(--t-bae6fd-b); border-radius: 9px;
+  padding: 10px 14px; margin-bottom: 16px; font-size: var(--font-size-13); color: var(--t-0369a1-t);
 }
 .login-user-badge__icon  { font-size: var(--font-size-18); flex-shrink: 0; }
 .login-user-badge__name  { font-weight: 600; }
-.login-user-badge__email { font-size: var(--font-size-12); color: #0C4A6E; }
+.login-user-badge__email { font-size: var(--font-size-12); color: var(--t-0c4a6e-t); }
 
 /* ── Contador de intentos fallidos ────────────────────────────────────────── */
-.login-attempt-count { margin-top: 4px; font-size: var(--font-size-12); color: var(--color-danger-dark); }
+.login-attempt-count { margin-top: 4px; font-size: var(--font-size-12); color: var(--color-danger-text); }
 
 /* ── Inputs de formulario (email, contraseña, selector de usuario offline) ── */
 .form-input {
@@ -65,7 +65,7 @@
   outline: none;
   box-sizing: border-box;
   transition: border-color .15s, box-shadow .15s;
-  background: #fff;
+  background: var(--color-background-primary);
   font-family: inherit;
 }
 .form-input:disabled { background: var(--color-background-tertiary); }
@@ -86,7 +86,7 @@ select.form-input { cursor: pointer; }
   outline: none;
   box-sizing: border-box;
   transition: border-color .15s, box-shadow .15s;
-  background: #fff;
+  background: var(--color-background-primary);
   font-family: inherit;
 }
 .pin-offline-input:disabled { background: var(--color-background-tertiary); }
@@ -100,17 +100,17 @@ select.form-input { cursor: pointer; }
   border-radius: 9px;
   font-size: var(--font-size-14);
   font-weight: 600;
-  color: #fff;
+  color: var(--color-on-ink);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  background: var(--color-text-primary);
+  background: var(--color-ink-fill);
   cursor: pointer;
   transition: background .15s;
 }
 .login-submit-btn:hover:not(:disabled),
-.pin-login-btn:hover:not(:disabled) { background: var(--navy-800); }
+.pin-login-btn:hover:not(:disabled) { background: var(--color-ink-fill-hover); }
 /* login-submit-btn: cursor y fondo cambian juntos al deshabilitar */
 .login-submit-btn:disabled { background: var(--color-border-tertiary); color: var(--color-text-tertiary); cursor: not-allowed; }
 /* pin-login-btn: en el original solo cambiaba el fondo (el cursor quedaba
@@ -120,14 +120,14 @@ select.form-input { cursor: pointer; }
 .login-offline-empty {
   text-align: center;
   padding: 16px 0 8px;
-  color: #556176;
+  color: var(--color-text-tertiary);
   font-size: var(--font-size-13);
 }
 .login-offline-empty__icon {
   font-size: var(--font-size-36);
   display: block;
   margin-bottom: 10px;
-  color: #c3cad6;
+  color: var(--color-border-secondary);
 }
 .login-offline-hint {
   text-align: center;
@@ -143,11 +143,11 @@ select.form-input { cursor: pointer; }
   z-index: 9999; padding: 16px;
 }
 .pin-modal-card {
-  background: #fff; border-radius: 16px; padding: 32px 28px;
+  background: var(--color-background-primary); border-radius: 16px; padding: 32px 28px;
   max-width: 340px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
 }
 .pin-modal-header   { text-align: center; margin-bottom: 20px; }
-.pin-modal-icon     { font-size: var(--font-size-40); color: var(--brand-500); display: block; margin-bottom: 8px; }
+.pin-modal-icon     { font-size: var(--font-size-40); color: var(--brand-text); display: block; margin-bottom: 8px; }
 .pin-modal-title    { font-size: var(--font-size-17); font-weight: 700; color: var(--color-text-primary); }
 .pin-modal-subtitle { font-size: var(--font-size-13); color: var(--color-text-tertiary); margin-top: 6px; }
 
@@ -159,7 +159,7 @@ select.form-input { cursor: pointer; }
 }
 
 .pin-modal-error {
-  background: var(--color-danger-bg); color: var(--color-danger);
+  background: var(--color-danger-bg); color: var(--color-danger-fg);
   padding: 9px 13px; border-radius: 8px; font-size: var(--font-size-13);
   margin-bottom: 14px; display: flex; gap: 6px;
 }
@@ -167,8 +167,8 @@ select.form-input { cursor: pointer; }
 
 .pin-modal-btn-row { display: flex; gap: 10px; }
 .pin-modal-btn-cancel {
-  flex: 1; padding: 10px 0; background: #f7f8fa; border: 1px solid #dde2ea;
-  border-radius: 9px; font-size: var(--font-size-13); font-weight: 600; cursor: pointer; color: #2f3b50;
+  flex: 1; padding: 10px 0; background: var(--color-background-secondary); border: 1px solid var(--color-border-tertiary);
+  border-radius: 9px; font-size: var(--font-size-13); font-weight: 600; cursor: pointer; color: var(--color-text-soft);
 }
 .pin-modal-btn-confirm {
   flex: 1; padding: 10px 0; border: none; border-radius: 9px;

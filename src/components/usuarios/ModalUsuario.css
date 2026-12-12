@@ -21,7 +21,7 @@
 }
 
 .mu-dialog {
-  background: #fff; border-radius: 14px; padding: 28px; max-width: 480px; width: 100%;
+  background: var(--color-background-primary); border-radius: 14px; padding: 28px; max-width: 480px; width: 100%;
   box-shadow: 0 20px 60px rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 18px;
   margin: 24px auto;
 }
@@ -41,11 +41,11 @@
 /* UX-43 (auditoría UI/UX de élite, 15 ago): error de validación junto al
    campo, en vez de un único banner genérico al final del modal. Mismo
    color que .mu-error, sin fondo/borde propio — vive pegado al campo. */
-.mu-field-error { margin: 6px 0 0; font-size: var(--font-size-11); color: var(--color-danger); font-weight: 600; }
+.mu-field-error { margin: 6px 0 0; font-size: var(--font-size-11); color: var(--color-danger-fg); font-weight: 600; }
 
 .mu-error {
   background: var(--color-danger-bg); border: 1px solid var(--color-danger-light);
-  border-radius: 8px; padding: 10px 14px; color: var(--color-danger); font-size: var(--font-size-13);
+  border-radius: 8px; padding: 10px 14px; color: var(--color-danger-fg); font-size: var(--font-size-13);
 }
 
 /* PROG-3 (fase 1): lista de checkboxes de programas — reemplaza el
@@ -54,7 +54,7 @@
 .mu-programas-lista {
   display: flex; flex-direction: column; gap: 6px; margin-top: 4px;
   max-height: 160px; overflow-y: auto;
-  border: 1px solid var(--color-border, #dde2ea); border-radius: 8px; padding: 8px 10px;
+  border: 1px solid var(--color-border, var(--color-border-tertiary)); border-radius: 8px; padding: 8px 10px;
 }
 .mu-programa-item {
   display: flex; align-items: center; gap: 8px;

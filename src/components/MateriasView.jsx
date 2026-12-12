@@ -54,7 +54,7 @@ export default function MateriasView({ byMateria, initialSel, onConsumeNav, getM
     <div className="materias-layout mv-body">
       <div className="materias-left-panel mv-left-panel">
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Filtrar materia…" className="s-input mv-search-input" />
-        <div className="s-card mv-list-card">
+        <div className="s-card mv-list-card" role="region" aria-label="Lista de materias" tabIndex={0}>
           <div className="mv-list-header">{filteredSorted.length} materias</div>
           {/* Fix UX-56 (auditoría 16 ago): mismo patrón aplicado en
               DocentesView.jsx — estado vacío explícito para el filtro. */}

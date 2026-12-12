@@ -22,10 +22,10 @@
 .tg-loading { padding: 20px; text-align: center; color: var(--color-text-tertiary); }
 
 .tg-header { padding: 10px 16px; background: var(--color-background-info); border-bottom: 1px solid var(--color-border-tertiary); display: flex; align-items: center; gap: 8px; }
-.tg-header--vespertino { background: #FDF2F8; }
+.tg-header--vespertino { background: var(--t-fdf2f8-f); }
 
-.tg-header-icon, .tg-header-title { color: var(--brand-600); }
-.tg-header--vespertino .tg-header-icon, .tg-header--vespertino .tg-header-title { color: #BE185D; }
+.tg-header-icon, .tg-header-title { color: var(--brand-text-strong); }
+.tg-header--vespertino .tg-header-icon, .tg-header--vespertino .tg-header-title { color: var(--t-be185d-t); }
 
 .tg-header-icon { font-size: var(--font-size-16); }
 .tg-header-title { font-size: var(--font-size-14); font-weight: 700; }
@@ -41,13 +41,13 @@
 .tg-row { height: 52px; }
 
 .tg-cell-hora {
-  padding: 6px 10px; font-size: var(--font-size-12); font-weight: 700; color: var(--navy-700);
-  background: #fff; vertical-align: middle; white-space: nowrap;
+  padding: 6px 10px; font-size: var(--font-size-12); font-weight: 700; color: var(--color-text-soft);
+  background: var(--color-background-primary); vertical-align: middle; white-space: nowrap;
   border-top: 1px solid var(--color-border-tertiary); line-height: 1.4;
 }
 .tg-cell-hora-fin { color: var(--color-text-tertiary); font-weight: 400; font-size: var(--font-size-10); }
 
-.tg-cell-empty { padding: 4px; border-top: 1px solid var(--color-border-tertiary); border-left: 1px solid var(--color-border-tertiary); background: #fff; }
+.tg-cell-empty { padding: 4px; border-top: 1px solid var(--color-border-tertiary); border-left: 1px solid var(--color-border-tertiary); background: var(--color-background-primary); }
 
 /* UX-66: "+" para agregar clase en celda vacía. Discreto en reposo (la grilla
    no se llena de botones), pleno al pasar el cursor o enfocar con teclado;
@@ -63,7 +63,7 @@
 .tg-cell-add-btn:focus-visible { opacity: 1; border-color: var(--color-border-tertiary); background: var(--color-background-secondary); }
 
 .tg-row:nth-child(even) .tg-cell-hora,
-.tg-row:nth-child(even) .tg-cell-empty { background: #FAFAFA; }
+.tg-row:nth-child(even) .tg-cell-empty { background: var(--t-fafafa-f); }
 
 .tg-cell-data {
   padding: 4px; border-top: 1px solid var(--color-border-tertiary); border-left: 1px solid var(--color-border-tertiary);
@@ -87,12 +87,12 @@
 .tg-cell-data--conflicto { background: var(--color-danger-bg); }
 .tg-cell-conflicto-aviso {
   display: flex; align-items: center; gap: 4px;
-  font-size: var(--font-size-11, 11px); font-weight: 600; color: var(--color-danger);
+  font-size: var(--font-size-11, 11px); font-weight: 600; color: var(--color-danger-fg);
   padding: 2px 4px 4px; line-height: 1.3;
 }
 
 .tg-clase {
-  background: var(--clase-bg, #f0f0f0); border-left: 3px solid var(--clase-color, #555);
+  background: var(--clase-bg, var(--t-f0f0f0-f)); border-left: 3px solid var(--clase-color, #555);
   border-radius: 6px; padding: 5px 8px; cursor: pointer; transition: all 0.15s;
   box-shadow: 0 1px 2px rgba(0,0,0,0.04);
   flex: 1 1 0; min-height: 38px; min-width: 0;
@@ -122,10 +122,10 @@
   padding: 4px 10px;
   border-radius: 6px;
   border: 1px solid var(--clase-border);
-  background: rgba(255, 255, 255, 0.6);
+  background: color-mix(in srgb, var(--color-background-primary) 60%, transparent);
   color: inherit;
   font-size: var(--font-size-12);
   font-weight: 600;
   cursor: pointer;
 }
-.tg-clase-edit-btn:hover { background: rgba(255, 255, 255, 0.9); }
+.tg-clase-edit-btn:hover { background: color-mix(in srgb, var(--color-background-primary) 90%, transparent); }

@@ -31,7 +31,7 @@
 }
 
 .shared-confirm-dialog {
-  background: #fff; border-radius: 12px; padding: 28px; max-width: 380px; width: 100%;
+  background: var(--color-background-primary); border-radius: 12px; padding: 28px; max-width: 380px; width: 100%;
   box-shadow: 0 20px 60px rgba(0,0,0,0.25);
 }
 

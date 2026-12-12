@@ -12,7 +12,7 @@
 
 .uv-header { margin-bottom: 24px; }
 .uv-title { margin: 0; font-size: var(--font-size-20); font-weight: 800; color: var(--color-text-primary); }
-.uv-title-icon { margin-right: 8px; color: var(--color-role-coord); }
+.uv-title-icon { margin-right: 8px; color: var(--color-role-coord-fg); }
 .uv-subtitle {
   margin: 6px 0 0; font-size: var(--font-size-13); color: var(--color-text-mid);
   /* Fix UX-43 (15 ago, CI real vía axe-core — nunca fue .um-role, era este
@@ -54,4 +54,4 @@
   compartido. --color-text-mid da 9.41:1 sobre el mismo fondo. */
   display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;
 }
-.uv-tab--active { background: #fff; color: var(--color-text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.uv-tab--active { background: var(--color-background-primary); color: var(--color-text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }

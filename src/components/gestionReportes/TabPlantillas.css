@@ -50,7 +50,7 @@
    ligado al ancho real disponible. */
 .tp-preview-wrap {
   width: 300px; max-width: 100%; overflow: hidden; border-radius: 4px;
-  box-shadow: 0 1px 4px rgba(15,26,43,0.25); background: #fff;
+  box-shadow: 0 1px 4px rgba(15,26,43,0.25); background: var(--color-background-primary);
 }
 .tp-preview-iframe { border: none; transform-origin: top left; display: block; }
 

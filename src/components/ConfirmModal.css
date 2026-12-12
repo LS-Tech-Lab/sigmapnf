@@ -32,8 +32,8 @@
 }
 
 .cm-icon { font-size: var(--font-size-22); }
-.cm-icon--danger { color: var(--color-danger); }
-.cm-icon--info   { color: var(--brand-500); }
+.cm-icon--danger { color: var(--color-danger-fg); }
+.cm-icon--info   { color: var(--brand-text); }
 
 .cm-title {
   margin: 0; font-size: var(--font-size-16); font-weight: 700;
@@ -41,7 +41,7 @@
 }
 
 .cm-message {
-  margin: 0 0 22px; font-size: var(--font-size-14); color: #4B5563; line-height: 1.6;
+  margin: 0 0 22px; font-size: var(--font-size-14); color: var(--t-4b5563-t); line-height: 1.6;
 }
 
 .cm-actions {
@@ -55,7 +55,7 @@
 
 .cm-btn--cancel {
   background: var(--color-background-tertiary);
-  color: var(--navy-700);
+  color: var(--color-text-soft);
 }
 
 .cm-btn--danger  { background: var(--color-danger); color: #fff; }

@@ -2,10 +2,10 @@
 // hex fijo, no var(--...) -- recharts necesita el valor resuelto para el SVG).
 export const CHART_COLORS = [
   "var(--color-accent, #2a45c0)", // acento del módulo (petróleo en Asistencias)
-  "#1a7a55", // --color-success
-  "#6b46c1", // --color-role-coord
-  "#b45f06", // --color-warning
-  "#b3362d", // --color-danger (quinto color, ESTAD-2 -- solo un color de paleta, no implica "error")
+  "var(--chart-2, #1a7a55)", // verde
+  "var(--chart-3, #6b46c1)", // morado
+  "var(--chart-4, #b45f06)", // ámbar
+  "var(--chart-5, #b3362d)", // rojo (quinto color, ESTAD-2 -- solo un color de paleta, no implica "error")
 ];
 
 // El RPC devuelve el id de la sede (slug de texto, p. ej. "cabimas"); en el gráfico se muestra su nombre.

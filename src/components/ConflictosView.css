@@ -25,16 +25,16 @@
   display: flex; align-items: center; gap: 9px;
 }
 
-.cv-title-icon { color: var(--color-danger); }
+.cv-title-icon { color: var(--color-danger-fg); }
 .cv-title-icon--ok { color: var(--color-text-tertiary); }
 
 .cv-badge {
-  background: var(--color-danger-bg); color: var(--color-danger);
+  background: var(--color-danger-bg); color: var(--color-danger-fg);
   border-radius: 999px; padding: 3px 10px; font-size: var(--font-size-12); font-weight: 600;
 }
-.cv-badge--ok { background: #ecf6f0; color: #17684a; }
+.cv-badge--ok { background: var(--color-success-bg); color: var(--color-success-text); }
 
-.cv-empty-icon { font-size: var(--font-size-44); color: var(--color-success); }
+.cv-empty-icon { font-size: var(--font-size-44); color: var(--color-success-fg); }
 .cv-empty-title { font-size: var(--font-size-18); font-weight: 600; color: var(--color-text-primary); margin-top: 10px; }
 .cv-empty-desc { font-size: var(--font-size-14); color: var(--color-text-tertiary); margin-top: 6px; font-weight: 500; }
 
@@ -46,14 +46,14 @@
   line-height: 1; flex-shrink: 0; display: inline-flex; align-items: center;
   justify-content: center; width: 24px; height: 24px; margin-top: 2px;
 }
-.cv-item-icon { font-size: var(--font-size-18); color: var(--color-danger); }
+.cv-item-icon { font-size: var(--font-size-18); color: var(--color-danger-fg); }
 
 .cv-item-body { flex: 1; }
 
 .cv-item-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 
 .cv-item-name {
-  font-size: var(--font-size-15); font-weight: 700; color: var(--color-danger);
+  font-size: var(--font-size-15); font-weight: 700; color: var(--color-danger-fg);
   background: none; border: none; cursor: pointer; text-decoration: underline;
 }
 
@@ -62,8 +62,8 @@
 .cv-item-tags { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .cv-tag {
-  background: var(--tag-bg, #f5f5f5); border-left: 3px solid var(--tag-color, #555);
+  background: var(--tag-bg, var(--t-f5f5f5-f)); border-left: 3px solid var(--tag-color, #555);
   border-radius: 6px; padding: 6px 12px; font-size: var(--font-size-13); font-weight: 500;
 }
-.cv-tag-title { font-weight: 600; color: var(--tag-color, #555); }
-.cv-tag-sub { color: var(--tag-color, #555); font-size: var(--font-size-12); }
+.cv-tag-title { font-weight: 600; color: var(--tag-color, var(--t-555555-t)); }
+.cv-tag-sub { color: var(--tag-color, var(--t-555555-t)); font-size: var(--font-size-12); }

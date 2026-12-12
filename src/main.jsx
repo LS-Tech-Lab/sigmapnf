@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import ErrorBoundary from './components/ErrorBoundary'
 import { logger } from './utils/logger'
+import { iniciarTema } from './utils/tema'
 import './index.css'
 
 // ADMIN-7: identidad de instalación por ruta. vite-plugin-pwa inyecta un
@@ -105,6 +106,8 @@ const updateSW = registerSW({
 
 // Mejora 6: ErrorBoundary en la raíz captura cualquier crash de render
 // y muestra un mensaje amigable en lugar de pantalla blanca.
+iniciarTema();
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ErrorBoundary>

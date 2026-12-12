@@ -2,6 +2,14 @@ import React, { useEffect, useRef } from "react";
 import PropTypes from "prop-types";
 import { roleColorClass } from "../constants";
 import { useSedeContext } from "../context/SedeContext";
+import useTema from "../hooks/useTema";
+
+// Apariencia: "Claro" es el valor por defecto; "Automático" sigue la configuración del dispositivo.
+const OPCIONES_TEMA = [
+  { valor: "claro",  texto: "Claro",      icono: "ti-sun",            ayuda: "Siempre claro" },
+  { valor: "oscuro", texto: "Oscuro",     icono: "ti-moon",           ayuda: "Siempre oscuro" },
+  { valor: "auto",   texto: "Automático", icono: "ti-device-desktop", ayuda: "Sigue la configuración de tu dispositivo" },
+];
 
 /**
  * Menú desplegable de usuario.
@@ -19,6 +27,16 @@ export default function UserMenu({
   sessionStart,       // Date | null — expuesto por useAuth
   variant = "horarios",
 }) {
+  const { preferencia, cambiar: cambiarTema } = useTema();
+  const moverTema = (e, i) => {
+    // Patrón radiogroup: flechas mueven la selección y el foco
+    const paso = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (!paso) return;
+    e.preventDefault();
+    const sig = OPCIONES_TEMA[(i + paso + OPCIONES_TEMA.length) % OPCIONES_TEMA.length];
+    cambiarTema(sig.valor);
+    e.currentTarget.parentElement.querySelector(`[data-valor="${sig.valor}"]`)?.focus();
+  };
   // SEDE-10: badge de sede activa. UserMenu es el único elemento común a
   // los 3 módulos (Horarios/Asistencias/Admin) — mejor ubicación lógica
   // para un indicador que debe verse sin importar en qué módulo esté el
@@ -133,6 +151,30 @@ export default function UserMenu({
                 sacó de este dropdown — ahora es un botón visible en el
                 topbar (.topbar-back-btn), unificado con Asistencias. Este
                 menú queda dedicado a cuenta/sesión. */}
+
+            {/* Apariencia (claro / oscuro / automático) */}
+            <div className="um-theme">
+              <div className="um-theme-label" id="um-theme-label">Apariencia</div>
+              <div className="um-theme-options" role="radiogroup" aria-labelledby="um-theme-label">
+                {OPCIONES_TEMA.map((o, i) => (
+                  <button
+                    key={o.valor}
+                    type="button"
+                    role="radio"
+                    data-valor={o.valor}
+                    aria-checked={preferencia === o.valor}
+                    tabIndex={preferencia === o.valor ? 0 : -1}
+                    title={o.ayuda}
+                    className="um-theme-opt"
+                    onClick={() => cambiarTema(o.valor)}
+                    onKeyDown={(e) => moverTema(e, i)}
+                  >
+                    <i className={`ti ${o.icono}`} aria-hidden="true" />
+                    {o.texto}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             {/* Cambiar contraseña */}
             <button

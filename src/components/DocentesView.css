@@ -27,8 +27,8 @@
 .dv-body { padding: 20px; display: flex; gap: 16px; flex: 1; height: 0; overflow: hidden; }
 .dv-left-panel { width: 250px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; }
 
-.dv-cedula-banner { background: #fbf5e6; border: 1px solid #ecd9a6; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 7px; font-size: var(--font-size-12); color: #7a4308; font-weight: 600; }
-.dv-cedula-banner-icon { font-size: var(--font-size-14); color: #b45f06; }
+.dv-cedula-banner { background: var(--color-warning-bg); border: 1px solid var(--color-warning-border); border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 7px; font-size: var(--font-size-12); color: var(--color-warning-text); font-weight: 600; }
+.dv-cedula-banner-icon { font-size: var(--font-size-14); color: var(--color-warning-fg); }
 
 .dv-search-input { width: 100%; box-sizing: border-box; }
 
@@ -49,12 +49,12 @@
 }
 .dv-list-header { padding: 10px 14px; font-size: var(--font-size-12); font-weight: 700; color: var(--color-text-tertiary); letter-spacing: 0; border-bottom: 1px solid var(--color-border-tertiary); background: var(--color-background-secondary); }
 
-.dv-list-item { padding: 10px 14px; cursor: pointer; font-size: var(--font-size-14); font-weight: 400; background: transparent; color: var(--navy-700); border-bottom: 1px solid var(--color-background-tertiary); display: flex; justify-content: space-between; align-items: center; }
-.dv-list-item--active { font-weight: 600; background: var(--color-background-info); color: var(--brand-600); }
+.dv-list-item { padding: 10px 14px; cursor: pointer; font-size: var(--font-size-14); font-weight: 400; background: transparent; color: var(--color-text-soft); border-bottom: 1px solid var(--color-background-tertiary); display: flex; justify-content: space-between; align-items: center; }
+.dv-list-item--active { font-weight: 600; background: var(--color-background-info); color: var(--brand-text-strong); }
 .dv-list-item-name { display: flex; align-items: center; gap: 6px; }
-.dv-list-item-conflict-icon { font-size: var(--font-size-13); color: var(--color-danger); }
+.dv-list-item-conflict-icon { font-size: var(--font-size-13); color: var(--color-danger-fg); }
 .dv-list-item-right { display: flex; gap: 4px; align-items: center; }
-.dv-list-item-cedula-icon { font-size: var(--font-size-13); color: #b45f06; }
+.dv-list-item-cedula-icon { font-size: var(--font-size-13); color: var(--color-warning-fg); }
 .dv-list-item-count { font-size: var(--font-size-12); background: var(--color-background-tertiary); border-radius: 10px; padding: 2px 8px; color: var(--color-text-tertiary); font-weight: 600; }
 
 .dv-detail-panel { flex: 1; overflow-y: auto; }
@@ -91,7 +91,7 @@
 }
 
 .dv-meta-row { font-size: var(--font-size-13); color: var(--color-text-tertiary); margin-top: 4px; font-weight: 500; }
-.dv-conflicto-badge { margin-left: 10px; background: var(--color-danger-bg); color: var(--color-danger); border-radius: 6px; padding: 3px 10px; font-size: var(--font-size-12); font-weight: 600; }
+.dv-conflicto-badge { margin-left: 10px; background: var(--color-danger-bg); color: var(--color-danger-fg); border-radius: 6px; padding: 3px 10px; font-size: var(--font-size-12); font-weight: 600; }
 
 .dv-cedula-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .dv-cedula-input { font-size: var(--font-size-13); font-weight: 600; width: 160px; font-family: monospace; }
@@ -101,28 +101,28 @@
 .dv-cedula-value--unset { color: var(--color-border-secondary); }
 
 .dv-trayecto-badges { display: flex; gap: 8px; flex-wrap: wrap; }
-.dv-trayecto-badge { background: var(--trayecto-bg, #e7ebf1); color: var(--trayecto-color, #555); border-radius: 6px; padding: 3px 10px; font-size: var(--font-size-12); font-weight: 600; }
+.dv-trayecto-badge { background: var(--trayecto-bg, var(--color-background-subtle)); color: var(--trayecto-color, var(--t-555555-t)); border-radius: 6px; padding: 3px 10px; font-size: var(--font-size-12); font-weight: 600; }
 
-.dv-conflict-card { background: var(--color-danger-bg); border: 1px solid #f0c4c0; border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; display: flex; gap: 10px; align-items: flex-start; }
-.dv-conflict-icon { font-size: var(--font-size-17); color: var(--color-danger); margin-top: 1px; }
-.dv-conflict-title { font-size: var(--font-size-13); font-weight: 600; color: #7a211b; }
-.dv-conflict-detail { font-size: var(--font-size-12); color: var(--color-danger-dark); margin-top: 4px; font-weight: 500; }
+.dv-conflict-card { background: var(--color-danger-bg); border: 1px solid var(--color-danger-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; display: flex; gap: 10px; align-items: flex-start; }
+.dv-conflict-icon { font-size: var(--font-size-17); color: var(--color-danger-fg); margin-top: 1px; }
+.dv-conflict-title { font-size: var(--font-size-13); font-weight: 600; color: var(--t-7a211b-t); }
+.dv-conflict-detail { font-size: var(--font-size-12); color: var(--color-danger-text); margin-top: 4px; font-weight: 500; }
 
 .dv-stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 16px; }
 
 .dv-day-card { padding: 14px 18px; margin-bottom: 16px; }
-.dv-day-title { font-size: var(--font-size-13); font-weight: 600; color: var(--navy-700); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.dv-day-title { font-size: var(--font-size-13); font-weight: 600; color: var(--color-text-soft); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
 .dv-day-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .dv-day-cell { flex: 1; min-width: 80px; text-align: center; padding: 10px 6px; border-radius: 8px; background: var(--color-background-tertiary); border: 1px solid var(--color-border-tertiary); }
 .dv-day-cell--active { background: var(--color-background-secondary); }
 .dv-day-cell--max { background: var(--color-background-info); border-color: var(--brand-500); }
 .dv-day-cell-label { font-size: var(--font-size-11); color: var(--color-text-tertiary); font-weight: 600; margin-bottom: 4px; }
 .dv-day-cell-count { font-size: var(--font-size-18); font-weight: 700; color: var(--color-border-secondary); }
-.dv-day-cell--active .dv-day-cell-count { color: var(--navy-700); }
-.dv-day-cell--max .dv-day-cell-count { color: var(--brand-600); }
+.dv-day-cell--active .dv-day-cell-count { color: var(--color-text-soft); }
+.dv-day-cell--max .dv-day-cell-count { color: var(--brand-text-strong); }
 .dv-day-cell-sub { font-size: var(--font-size-9); color: var(--color-text-tertiary); margin-top: 2px; }
 
-.dv-table-header { padding: 14px 18px; border-bottom: 2px solid var(--color-border-tertiary); font-size: var(--font-size-14); font-weight: 700; color: var(--navy-700); display: flex; align-items: center; gap: 7px; }
+.dv-table-header { padding: 14px 18px; border-bottom: 2px solid var(--color-border-tertiary); font-size: var(--font-size-14); font-weight: 700; color: var(--color-text-soft); display: flex; align-items: center; gap: 7px; }
 .dv-table-wrap { overflow-x: auto; }
 .dv-table { width: 100%; border-collapse: collapse; }
 
@@ -135,7 +135,7 @@
 .dv-table thead th {
   position: sticky;
   top: 0;
-  background: var(--color-bg-surface, #fff);
+  background: var(--color-bg-surface, var(--color-background-primary));
   z-index: 2;
 }
 .dv-table td:first-child,
@@ -150,8 +150,8 @@
 .dv-table th:nth-child(2) { width: 180px; }
 .dv-table th:nth-child(4) { width: 90px; }
 .dv-table th:nth-child(5) { width: 130px; }
-.dv-table tbody tr:nth-child(even) { background: #FAFAFB; }
-.dv-table tbody tr:nth-child(odd) { background: #fff; }
+.dv-table tbody tr:nth-child(even) { background: var(--t-fafafb-f); }
+.dv-table tbody tr:nth-child(odd) { background: var(--color-background-primary); }
 
 .dv-td-dia { font-weight: 600; color: var(--color-text-primary); }
 /* Fix UX-5 (Fase 2): antes era un ternario inline (2 estados: nuevo día vs.

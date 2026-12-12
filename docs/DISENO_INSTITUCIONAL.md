@@ -22,3 +22,6 @@ Texto primario/lienzo 15.7:1, secundario 8.2:1, terciario 5.6:1. Acento 500 sobr
 - Revisar en pantalla y regenerar snapshots: `npm run test:visual:update`.
 - Atkinson es algo más ancha que Inter: confirmar que no recorta etiquetas en el sidebar colapsado ni en tablas densas.
 - Borrar las fuentes que ya no se usan: `public/fonts/inter-*.woff2` y, si se aplicó la versión anterior, `public/fonts/source-serif-4-*.woff2` y `LICENSE-source-serif-4.txt`.
+
+## Modo oscuro
+Opcional (Claro por defecto) desde el menú de usuario → *Apariencia*. Superficies `#0b1220` / `#141c2b`, texto `#e8edf6`, y la misma lógica de color por módulo con rampas más claras. Todas las parejas texto/fondo se calcularon con contraste ≥ 4,5:1. Arquitectura, reglas de CSS y verificación en `docs/MODO_OSCURO.md`.

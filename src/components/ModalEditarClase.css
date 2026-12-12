@@ -27,7 +27,7 @@
   display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
 }
 
-.mec-icon { font-size: var(--font-size-22); color: var(--brand-500); }
+.mec-icon { font-size: var(--font-size-22); color: var(--brand-text); }
 
 .mec-title {
   margin: 0; font-size: var(--font-size-16); font-weight: 700;
@@ -36,7 +36,7 @@
 
 .mec-error {
   background: rgba(179, 54, 45, 0.08);
-  color: var(--color-danger);
+  color: var(--color-danger-fg);
   border-radius: 8px;
   padding: 8px 12px;
   font-size: var(--font-size-13);
@@ -53,13 +53,13 @@
 .mec-field label {
   font-size: var(--font-size-13);
   font-weight: 600;
-  color: var(--navy-700);
+  color: var(--color-text-soft);
 }
 
 .mec-hint {
   margin: 2px 0 0;
   font-size: var(--font-size-12);
-  color: #6B7280;
+  color: var(--t-6b7280-t);
   line-height: 1.4;
 }
 
@@ -82,6 +82,6 @@
 
 .mec-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-.mec-btn--cancel  { background: var(--color-background-tertiary); color: var(--navy-700); }
+.mec-btn--cancel  { background: var(--color-background-tertiary); color: var(--color-text-soft); }
 .mec-btn--primary { background: var(--brand-500); color: #fff; }
 .mec-btn--danger  { background: var(--color-danger); color: #fff; }

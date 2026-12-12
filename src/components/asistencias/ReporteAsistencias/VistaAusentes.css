@@ -19,7 +19,7 @@
 .s-card.va-card { overflow-x: auto; }
 
 .va-empty { text-align: center; padding: 48px 0; color: var(--color-text-tertiary); font-size: var(--font-size-14); }
-.va-empty-icon { font-size: var(--font-size-36); color: #22C55E; display: block; margin-bottom: 12px; }
+.va-empty-icon { font-size: var(--font-size-36); color: var(--t-22c55e-t); display: block; margin-bottom: 12px; }
 
 .va-table { width: 100%; border-collapse: collapse; }
 
@@ -29,7 +29,7 @@
 .va-table thead th {
   position: sticky;
   top: 0;
-  background: var(--color-bg-surface, #fff);
+  background: var(--color-bg-surface, var(--color-background-primary));
   z-index: 2;
 }
 .va-table td:first-child,
@@ -41,15 +41,15 @@
 }
 
 .va-row { transition: background 0.1s; }
-.va-row:hover { background: #FFF7F7; }
+.va-row:hover { background: var(--t-fff7f7-f); }
 
 .va-td-nombre { font-weight: 600; color: var(--color-text-primary); }
 .va-td-cedula { font-family: monospace; font-size: var(--font-size-12); }
 .va-sinvincular { color: var(--color-border-secondary); font-style: italic; }
-.va-cedula-value { color: var(--color-danger); font-weight: 600; }
+.va-cedula-value { color: var(--color-danger-fg); font-weight: 600; }
 
 .va-clases-wrap { display: flex; flex-wrap: wrap; gap: 4px; }
-.va-clase-chip { font-size: var(--font-size-11); background: var(--color-danger-bg); color: #7a211b; border: 1px solid #f0c4c0; border-radius: 5px; padding: 2px 7px; font-weight: 500; }
+.va-clase-chip { font-size: var(--font-size-11); background: var(--color-danger-bg); color: var(--t-7a211b-t); border: 1px solid var(--color-danger-border); border-radius: 5px; padding: 2px 7px; font-weight: 500; }
 
 .va-td-programa { font-size: var(--font-size-12); color: var(--color-text-tertiary); }
 

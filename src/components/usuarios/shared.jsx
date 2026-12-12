@@ -9,6 +9,8 @@
  * afecta Fast Refresh en desarrollo.
  */
 /* eslint-disable react-refresh/only-export-components */
+import { useEffect, useId, useRef } from "react";
+import useFocusTrap from "../../hooks/useFocusTrap";
 
 import './shared.css';
 import { roleColorClass } from '../../constants';
@@ -104,15 +106,47 @@ export function Spinner() {
   return <div className="shared-spinner" />;
 }
 
+/**
+ * Confirmación de acciones destructivas (eliminar, borrar, vaciar). Se usa en todo el módulo de
+ * administración, registros, sedes, programas y reportes.
+ *
+ * Semántica de diálogo para teclado y lectores de pantalla: role="alertdialog" con nombre y
+ * descripción, foco atrapado y devuelto al cerrar (useFocusTrap), foco inicial en "Cancelar" (la
+ * acción segura), cierre con Escape y al pulsar el fondo. Antes era un <div> sin ninguna de estas
+ * garantías, a diferencia del ConfirmModal general.
+ */
 export function ModalConfirm({ titulo, mensaje, onConfirm, onCancel, peligro = true }) {
+  const dialogRef = useRef(null);
+  const tituloId = useId();
+  const mensajeId = useId();
+  useFocusTrap(dialogRef, true);
+
+  useEffect(() => {
+    dialogRef.current?.querySelector(".shared-confirm-cancel")?.focus();
+  }, []);
+
+  useEffect(() => {
+    const alPulsar = (e) => { if (e.key === "Escape") onCancel?.(); };
+    document.addEventListener("keydown", alPulsar);
+    return () => document.removeEventListener("keydown", alPulsar);
+  }, [onCancel]);
+
   return (
-    <div className="shared-confirm-backdrop">
-      <div className="shared-confirm-dialog">
-        <h3 className="shared-confirm-title">{titulo}</h3>
-        <p className="shared-confirm-msg">{mensaje}</p>
+    <div className="shared-confirm-backdrop" onClick={onCancel} role="presentation">
+      <div
+        ref={dialogRef}
+        className="shared-confirm-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={tituloId}
+        aria-describedby={mensajeId}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h3 id={tituloId} className="shared-confirm-title">{titulo}</h3>
+        <p id={mensajeId} className="shared-confirm-msg">{mensaje}</p>
         <div className="shared-confirm-actions">
-          <button onClick={onCancel} className="shared-confirm-cancel">Cancelar</button>
-          <button onClick={onConfirm} className={`shared-confirm-btn${peligro ? '' : ' shared-confirm-btn--safe'}`}>Confirmar</button>
+          <button type="button" onClick={onCancel} className="shared-confirm-cancel">Cancelar</button>
+          <button type="button" onClick={onConfirm} className={`shared-confirm-btn${peligro ? '' : ' shared-confirm-btn--safe'}`}>Confirmar</button>
         </div>
       </div>
     </div>
