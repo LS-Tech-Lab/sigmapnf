@@ -30,5 +30,8 @@
   ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/" }
+  ],
+  "crons": [
+    { "path": "/api/rrhh-cron", "schedule": "0 10 1 * *" }
   ]
 }

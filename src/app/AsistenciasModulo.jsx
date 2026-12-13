@@ -11,6 +11,7 @@ const AdminQRPanel      = lazy(() => import("../components/asistencias/AdminQRPa
 const QRProyeccion      = lazy(() => import("../components/asistencias/QRProyeccion"));
 const ReporteAsistencias = lazy(() => import("../components/asistencias/ReporteAsistencias"));
 const PlanillaQR         = lazy(() => import("../components/asistencias/PlanillaQR"));
+const ReporteRRHH         = lazy(() => import("../components/asistencias/ReporteRRHH"));
 // ESTAD-1: dashboard de estadísticas y analítica académica -- vista
 // hermana de ReporteAsistencias (no anidada), se carga aparte igual que
 // ReporteRango.jsx.
@@ -167,6 +168,10 @@ export default function AsistenciasModulo({
           { id: "estadisticas",  icon: "ti-chart-histogram",  label: "Estadísticas" },
         ]
       : []),
+    // RRHH-1 (0105): reporte mensual en el formato oficial de Recursos Humanos.
+    ...(permisos.puedeVerReporteRRHH
+      ? [{ id: "rrhh", icon: "ti-file-spreadsheet", label: "Reporte RRHH" }]
+      : []),
     // Planilla imprimible (derivada del horario, no de datos QR) — visible
     // a cualquiera con acceso al módulo, igual que en Horarios.
     { id: "planilla", icon: "ti-printer", label: "Planilla" },
@@ -318,6 +323,9 @@ export default function AsistenciasModulo({
                 permisos={permisos}
                 showToast={showToast}
               />
+            )}
+            {subView === "rrhh" && permisos.puedeVerReporteRRHH && (
+              <ReporteRRHH permisos={permisos} showToast={showToast} />
             )}
             {subView === "planilla" && (
               <PlanillaQR permisos={permisos} profile={profile} />

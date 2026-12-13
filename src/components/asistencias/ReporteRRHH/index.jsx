@@ -1,0 +1,280 @@
+/**
+ * Reporte mensual de asistencia en el formato oficial de RRHH.
+ *
+ * Flujo (docs/FLUJO_REPORTE_RRHH.md):
+ *   Generar → (el sistema resuelve los códigos solo) → revisar SOLO las
+ *   excepciones → Autorizar (huella + bloqueo) → Descargar Excel → Enviado → Confirmado.
+ *
+ * Nada de estilos inline: el CSP del proyecto es `style-src 'self'`.
+ */
+
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { DEFAULT_PROGRAMAS } from "../../../constants";
+import { useSedeContext } from "../../../context/SedeContext";
+import { mensajeAmigable } from "../../../utils/errorMessages";
+import { NOMBRES_MES, mesAnterior } from "../../../utils/rrhh/calendario";
+import { CODIGOS, normalizarCodigo } from "../../../utils/rrhh/codigos";
+import { resumenRevision } from "../../../utils/rrhh/resolverCodigos";
+import { DIA_LIMITE_ENTREGA, CORREO_RRHH } from "../../../utils/rrhh/instructivo";
+import { fechaHoyVE } from "../../../utils/time";
+import { etiquetaEstado } from "../../../utils/rrhh/construirLibro";
+import * as api from "./api";
+import PanelNovedades from "./PanelNovedades";
+import "./index.css";
+
+const BLOQUEADOS = ["AUTORIZADO", "ENVIADO", "CONFIRMADO"];
+const msg = (e) => (e?.esRRHH ? e.message : mensajeAmigable(e));
+const fmt = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+
+function claseCelda(c, seleccionada) {
+  if (!c || c.codigo === null || c.codigo === undefined) return "rr-cel rr-cel--vacia";
+  const base = c.requiereRevision && !c.revisadoPor ? "rr-cel rr-cel--pend"
+    : c.revisadoPor ? "rr-cel rr-cel--rev" : "rr-cel rr-cel--auto";
+  return seleccionada ? `${base} rr-cel--sel` : base;
+}
+
+function EditorCelda({ fila, dia, celda, bloqueado, guardando, onGuardar, onCerrar }) {
+  const [codigo, setCodigo] = useState(celda.codigo ?? "");
+  const [nota, setNota] = useState(celda.nota ?? "");
+  const cambio = normalizarCodigo(codigo) !== normalizarCodigo(celda.codigoAuto);
+  return (
+    <section className="rr-editor" aria-label="Revisión de celda">
+      <header className="rr-editor-head">
+        <strong>{fila.nombre}</strong>
+        <span>{fmt(dia.fecha)} · {dia.letra}</span>
+        <button type="button" className="rr-link" onClick={onCerrar} aria-label="Cerrar editor"><i className="ti ti-x" aria-hidden="true" /></button>
+      </header>
+      <p className="rr-editor-auto">
+        Automático: <b>{celda.codigoAuto ?? "—"}</b>
+        {celda.motivo && <> · <span>{celda.motivo}</span></>}
+      </p>
+      {celda.revisadoPor && <p className="rr-editor-prev">Revisada por {celda.revisadoPor}{celda.nota ? ` — “${celda.nota}”` : ""}</p>}
+      <div className="rr-editor-campos">
+        <label className="rr-campo">
+          <span>Código final</span>
+          <select className="s-select" value={codigo} onChange={e => setCodigo(e.target.value)} disabled={bloqueado || guardando}>
+            <option value="">(en blanco)</option>
+            {CODIGOS.map(c => <option key={c.codigo} value={c.codigo}>{c.codigo} · {c.nombre}</option>)}
+          </select>
+        </label>
+        <label className="rr-campo rr-campo--grow">
+          <span>Nota {cambio ? "(recomendada al corregir)" : "(opcional)"}</span>
+          <input className="s-input" type="text" maxLength={500} value={nota} onChange={e => setNota(e.target.value)} disabled={bloqueado || guardando} />
+        </label>
+      </div>
+      <div className="rr-editor-acciones">
+        <button type="button" className="ra-btn ra-btn-csv" disabled={bloqueado || guardando}
+          onClick={() => onGuardar(codigo || null, nota)}>
+          <i className={`ti ${cambio ? "ti-edit" : "ti-check"}`} aria-hidden="true" /> {cambio ? "Guardar corrección" : "Confirmar automático"}
+        </button>
+        <button type="button" className="ra-btn ra-btn-volver" onClick={onCerrar}>Cancelar</button>
+      </div>
+    </section>
+  );
+}
+
+export default function ReporteRRHH({ permisos = {}, showToast }) {
+  const { sedeActiva, sedes = [] } = useSedeContext();
+  const sedeNombre = sedes.find(s => s.id === sedeActiva)?.nombre || sedeActiva || "";
+  const inicial = mesAnterior(fechaHoyVE());
+
+  const [anio, setAnio] = useState(inicial.anio);
+  const [mes, setMes] = useState(inicial.mes);
+  const restringido = permisos.puedeVerSoloSuPrograma;
+  const programas = restringido ? (permisos.programasRestringidos || []) : DEFAULT_PROGRAMAS;
+  const [programa, setPrograma] = useState(restringido ? (programas[0] || "") : "");
+  const [vista, setVista] = useState("bandeja"); // bandeja | formato | novedades
+  const [data, setData] = useState(null);        // { reporte, filas, dias } | null
+  const [cargando, setCargando] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState(null);
+  const [sel, setSel] = useState(null);          // { cedula, fecha }
+  const [soloPend, setSoloPend] = useState(true);
+
+  const cargar = useCallback(async () => {
+    if (!sedeActiva) return;
+    setCargando(true); setError(null); setSel(null);
+    try { setData(await api.obtenerReporte({ sede: sedeActiva, programa, anio, mes })); }
+    catch (e) { setError(msg(e)); setData(null); }
+    finally { setCargando(false); }
+  }, [sedeActiva, programa, anio, mes]);
+  useEffect(() => { cargar(); }, [cargar]);
+
+  const accion = async (fn, okMsg) => {
+    setOcupado(true); setError(null);
+    try { const r = await fn(); if (okMsg) showToast?.(okMsg, "success"); return r; }
+    catch (e) { setError(msg(e)); return null; }
+    finally { setOcupado(false); }
+  };
+
+  const generar = () => accion(async () => {
+    const d = await api.generarReporte({ sede: sedeActiva, programa, anio, mes });
+    setData(d); setSel(null);
+  }, "Reporte generado.");
+
+  const guardarCelda = (codigo, nota) => accion(async () => {
+    await api.revisarCelda({ reporteId: data.reporte.id, cedula: sel.cedula, fecha: sel.fecha, codigo, nota });
+    await cargar();
+  }, "Celda revisada.");
+
+  const cambiarEstado = (estado, datos) => accion(async () => {
+    await api.cambiarEstado({ reporteId: data.reporte.id, estado, datos });
+    await cargar();
+  }, `Reporte ${etiquetaEstado(estado).toLowerCase()}.`);
+
+  const descargar = () => accion(async () => {
+    const feriados = await api.listarFeriados({ anio, mes });
+    const { descargarExcelRRHH } = await import("./exportRRHH");
+    await descargarExcelRRHH({ reporte: data.reporte, filas: data.filas, dias: data.dias, feriados, sedeNombre });
+  });
+
+  const resumen = useMemo(() => (data ? resumenRevision(data.filas) : null), [data]);
+  const bloqueado = data ? BLOQUEADOS.includes(data.reporte.estado) : false;
+
+  const excepciones = useMemo(() => {
+    if (!data) return [];
+    const out = [];
+    for (const f of data.filas) for (const d of data.dias) {
+      const c = f.celdas[d.fecha];
+      if (c?.requiereRevision && (!soloPend || !c.revisadoPor)) out.push({ fila: f, dia: d, celda: c });
+    }
+    return out;
+  }, [data, soloPend]);
+
+  const filaSel = sel && data?.filas.find(f => f.cedula === sel.cedula);
+  const diaSel = sel && data?.dias.find(d => d.fecha === sel.fecha);
+  const celdaSel = filaSel && diaSel ? filaSel.celdas[diaSel.fecha] : null;
+
+  const anios = [inicial.anio + 1, inicial.anio, inicial.anio - 1, inicial.anio - 2];
+  const limite = `${String(DIA_LIMITE_ENTREGA).padStart(2, "0")}/${String(mes === 12 ? 1 : mes + 1).padStart(2, "0")}/${mes === 12 ? anio + 1 : anio}`;
+
+  return (
+    <div className="ra-root rr-root">
+      <header className="ra-header">
+        <div>
+          <h2 className="ra-title"><i className="ti ti-file-spreadsheet ra-title-icon" aria-hidden="true" /> Reporte de asistencia para RRHH</h2>
+          <p className="ra-subtitle">Formato oficial «Control de Asistencia». El sistema llena los códigos; usted solo revisa las excepciones.</p>
+        </div>
+      </header>
+
+      <div className="ra-filtros">
+        <label className="ra-filtro-label"><span className="ra-filtro-label-text">Mes</span>
+          <select className="s-select" value={mes} onChange={e => setMes(Number(e.target.value))}>
+            {NOMBRES_MES.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}
+          </select></label>
+        <label className="ra-filtro-label"><span className="ra-filtro-label-text">Año</span>
+          <select className="s-select" value={anio} onChange={e => setAnio(Number(e.target.value))}>
+            {anios.map(a => <option key={a} value={a}>{a}</option>)}
+          </select></label>
+        <label className="ra-filtro-label ra-filtro-label--grow"><span className="ra-filtro-label-text">Programa</span>
+          <select className="s-select" value={programa} onChange={e => setPrograma(e.target.value)}>
+            {!restringido && <option value="">Todos los programas de la sede</option>}
+            {programas.map(p => <option key={p} value={p}>{p}</option>)}
+          </select></label>
+      </div>
+
+      <div className="rr-tabs" role="tablist" aria-label="Secciones del reporte RRHH">
+        {[["bandeja", "ti-list-check", "Excepciones"], ["formato", "ti-table", "Vista del formato"],
+          ...(permisos.puedeGestionarNovedadesRRHH ? [["novedades", "ti-calendar-event", "Feriados y novedades"]] : [])]
+          .map(([id, icon, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={vista === id}
+              className={`rr-tab ${vista === id ? "rr-tab--on" : ""}`} onClick={() => setVista(id)}>
+              <i className={`ti ${icon}`} aria-hidden="true" /> {label}
+            </button>
+          ))}
+      </div>
+
+      {error && <div className="rr-error" role="alert"><i className="ti ti-alert-triangle" aria-hidden="true" /> {error}</div>}
+
+      {vista === "novedades" ? (
+        <PanelNovedades sede={sedeActiva} anio={anio} mes={mes} permisos={permisos} showToast={showToast} onCambio={cargar} />
+      ) : cargando ? (
+        <p className="rr-vacio" aria-busy="true">Cargando…</p>
+      ) : !data ? (
+        <div className="rr-vacio">
+          <p>Todavía no se ha generado el reporte de <b>{NOMBRES_MES[mes - 1]} {anio}</b>.</p>
+          <button type="button" className="ra-btn ra-btn-csv" onClick={generar} disabled={ocupado || !sedeActiva}>
+            <i className="ti ti-wand" aria-hidden="true" /> {ocupado ? "Generando…" : "Generar reporte"}
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="ra-stats-grid" aria-label="Resumen">
+            <div className="rr-card"><span className="rr-card-n">{data.filas.length}</span><span>personas</span></div>
+            <div className="rr-card"><span className="rr-card-n">{resumen.pctAuto}%</span><span>resuelto solo</span></div>
+            <div className={`rr-card ${resumen.pendientes ? "rr-card--alerta" : "rr-card--ok"}`}><span className="rr-card-n">{resumen.pendientes}</span><span>por revisar</span></div>
+            <div className="rr-card"><span className="rr-card-n rr-card-n--txt">{etiquetaEstado(data.reporte.estado)}</span><span>estado</span></div>
+          </div>
+          <p className="rr-plazo">Entrega a RRHH: hasta el <b>{limite}</b> · correo único <b>{CORREO_RRHH}</b></p>
+
+          <div className="ra-header-actions rr-acciones">
+            <button type="button" className="ra-btn ra-btn-rango" onClick={generar} disabled={ocupado || bloqueado}
+              title={bloqueado ? "Ya autorizado: no puede regenerarse" : "Recalcula con los registros actuales; conserva lo ya revisado"}>
+              <i className="ti ti-refresh" aria-hidden="true" /> Regenerar</button>
+            <button type="button" className="ra-btn ra-btn-csv" onClick={descargar} disabled={ocupado}>
+              <i className="ti ti-download" aria-hidden="true" /> Descargar Excel</button>
+            {permisos.puedeAutorizarReporteRRHH && data.reporte.estado === "LISTO" && (
+              <button type="button" className="ra-btn ra-btn-pdf" disabled={ocupado} onClick={() => {
+                if (window.confirm("Al autorizar, el reporte queda BLOQUEADO y ya no podrá modificarse. ¿Autorizar?")) cambiarEstado("AUTORIZADO");
+              }}><i className="ti ti-signature" aria-hidden="true" /> Autorizar</button>)}
+            {permisos.puedeAutorizarReporteRRHH && data.reporte.estado === "AUTORIZADO" && (
+              <button type="button" className="ra-btn ra-btn-rango" disabled={ocupado} onClick={() => cambiarEstado("ENVIADO")}>
+                <i className="ti ti-send" aria-hidden="true" /> Marcar como enviado</button>)}
+            {permisos.puedeAutorizarReporteRRHH && data.reporte.estado === "ENVIADO" && (
+              <button type="button" className="ra-btn ra-btn-rango" disabled={ocupado} onClick={() => cambiarEstado("CONFIRMADO")}>
+                <i className="ti ti-circle-check" aria-hidden="true" /> RRHH confirmó recepción</button>)}
+          </div>
+          {data.reporte.huella && <p className="rr-huella">Huella de verificación (SHA-256): <code>{data.reporte.huella}</code></p>}
+          {bloqueado && <p className="rr-bloqueo"><i className="ti ti-lock" aria-hidden="true" /> Reporte autorizado: ya no puede modificarse (instructivo de RRHH).</p>}
+
+          {vista === "bandeja" && (
+            <section className="s-card rr-bandeja" aria-label="Excepciones">
+              <div className="rr-bandeja-head">
+                <h3>Excepciones a revisar</h3>
+                <label className="rr-check"><input type="checkbox" checked={soloPend} onChange={e => setSoloPend(e.target.checked)} /> Solo pendientes</label>
+              </div>
+              {excepciones.length === 0 ? (
+                <p className="rr-vacio rr-vacio--ok"><i className="ti ti-circle-check" aria-hidden="true" /> {soloPend ? "No queda nada por revisar." : "Este mes no hubo excepciones."}</p>
+              ) : (
+                <div className="rr-scroll"><table className="rr-tabla">
+                  <thead><tr><th className="s-th">Persona</th><th className="s-th">Día</th><th className="s-th">Código</th><th className="s-th">Motivo</th><th className="s-th" /></tr></thead>
+                  <tbody>{excepciones.map(({ fila, dia, celda }) => (
+                    <tr key={fila.cedula + dia.fecha} className={sel?.cedula === fila.cedula && sel?.fecha === dia.fecha ? "rr-fila--sel" : ""}>
+                      <td className="s-td">{fila.nombre}</td>
+                      <td className="s-td">{fmt(dia.fecha)} {dia.letra}</td>
+                      <td className="s-td"><span className={claseCelda(celda)}>{celda.codigo ?? "—"}</span></td>
+                      <td className="s-td rr-motivo">{celda.revisadoPor ? <>✔ {celda.revisadoPor}{celda.nota ? ` — ${celda.nota}` : ""}</> : celda.motivo}</td>
+                      <td className="s-td"><button type="button" className="rr-link" onClick={() => setSel({ cedula: fila.cedula, fecha: dia.fecha })}>Revisar</button></td>
+                    </tr>))}
+                  </tbody></table></div>
+              )}
+            </section>
+          )}
+
+          {vista === "formato" && (
+            <section className="s-card" aria-label="Vista del formato">
+              <p className="rr-leyenda">
+                <span className="rr-cel rr-cel--auto">N</span> automático · <span className="rr-cel rr-cel--pend">02</span> por revisar ·
+                <span className="rr-cel rr-cel--rev">05</span> revisado a mano. Toque una celda para corregirla.
+              </p>
+              <div className="rr-scroll"><table className="rr-matriz">
+                <thead><tr><th className="s-th rr-sticky">Apellidos y nombres</th>
+                  {data.dias.map(d => <th key={d.fecha} className="s-th rr-dia" title={d.fecha}><span>{d.letra}</span>{d.dia}</th>)}</tr></thead>
+                <tbody>{data.filas.map(f => (
+                  <tr key={f.cedula}><th className="s-td rr-sticky rr-nombre" scope="row">{f.nombre}</th>
+                    {data.dias.map(d => { const c = f.celdas[d.fecha]; const s = sel?.cedula === f.cedula && sel?.fecha === d.fecha;
+                      return <td key={d.fecha} className="rr-td"><button type="button" className={claseCelda(c, s)} title={c?.motivo || ""}
+                        onClick={() => setSel({ cedula: f.cedula, fecha: d.fecha })} aria-label={`${f.nombre} ${fmt(d.fecha)}: ${c?.codigo ?? "en blanco"}`}>{c?.codigo ?? ""}</button></td>; })}
+                  </tr>))}</tbody></table></div>
+            </section>
+          )}
+
+          {celdaSel && (
+            <EditorCelda key={sel.cedula + sel.fecha + (celdaSel.revisadoEn || "")} fila={filaSel} dia={diaSel} celda={celdaSel}
+              bloqueado={bloqueado} guardando={ocupado} onGuardar={guardarCelda} onCerrar={() => setSel(null)} />
+          )}
+        </>
+      )}
+    </div>
+  );
+}

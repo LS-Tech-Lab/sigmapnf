@@ -1,0 +1,244 @@
+// Resolvedor automático de códigos del formato RRHH.
+//
+// Principio de diseño — "revisión por excepción":
+//   · Lo que el sistema puede probar solo (hay entrada y salida a tiempo,
+//     es feriado del catálogo, hay una novedad registrada) se resuelve y
+//     NO requiere que nadie lo mire.
+//   · Lo que perjudica a la persona (02, 04, 05) o es contradictorio
+//     (registro QR en un día con reposo, salida sin registrar…) se
+//     resuelve provisionalmente y se marca `requiereRevision`. Solo eso
+//     llega a la bandeja del revisor.
+//
+// Todo es función pura (sin red, sin Date.now) para poder probarla y para
+// reusarla tal cual en el navegador y en la función serverless del cron.
+
+import { partesHoraNormalizadas, timeToMin } from "../time.js";
+import { lapsoParaFecha } from "../lapso.js";
+import { nombreDia } from "./calendario.js";
+import {
+  CODIGO_NORMAL, CODIGOS_ADVERSOS, normalizarCodigo, esCodigoValido,
+} from "./codigos.js";
+
+export const PARAMETROS_POR_DEFECTO = Object.freeze({
+  tolEntradaMin: 10,   // minutos de gracia sobre el inicio de la 1ª clase
+  tolSalidaMin: 10,    // minutos de gracia antes del fin de la última clase
+  exigirSalida: true,  // sin SALIDA registrada → se marca para revisión
+  horasJornada: 7,     // horas por día en las estadísticas (igual que el formato original: ×7)
+});
+
+const VE_OFFSET_MS = 4 * 3600 * 1000; // UTC-4 fijo, sin horario de verano
+
+/** Minutos desde las 00:00 (hora de Venezuela) de un timestamp ISO/UTC. */
+export function minutosVE(ts) {
+  if (!ts) return null;
+  const ms = new Date(ts).getTime();
+  if (Number.isNaN(ms)) return null;
+  return Math.floor((((ms - VE_OFFSET_MS) % 86400000) + 86400000) % 86400000 / 60000);
+}
+
+/** "HH:MM" para mensajes de revisión. */
+export function hhmm(min) {
+  return `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+}
+
+/** horarios.hora ("7:00 - 8:30AM") → { ini, fin } en minutos, o null si no se puede leer. */
+export function parseBloque(horaStr) {
+  if (!horaStr) return null;
+  const [ini, fin] = partesHoraNormalizadas(String(horaStr).trim());
+  const a = timeToMin(ini), b = timeToMin(fin);
+  if (!a && !b) return null;           // timeToMin devuelve 0 si no pudo leer
+  if (b <= a) return null;             // bloque incoherente: no inventar un rango
+  return { ini: a, fin: b };
+}
+
+/**
+ * Resuelve UNA celda (persona × día).
+ * @returns {{codigo: string|null, requiereRevision: boolean, motivo: string|null}}
+ *   codigo null = el día no corresponde (sin clases ni registros): celda en blanco.
+ */
+export function resolverCodigoDia({
+  feriado = null,          // { codigo, nombre } del catálogo, ya filtrado por sede
+  novedad = null,          // { codigo } vigente ese día para esa persona
+  bloques = [],            // [{ ini, fin }] clases programadas ese día
+  entradaMin = null,       // minutos VE del registro ENTRADA (null = no hay)
+  salidaMin = null,        // minutos VE del registro SALIDA
+  params = PARAMETROS_POR_DEFECTO,
+}) {
+  const p = { ...PARAMETROS_POR_DEFECTO, ...params };
+  const hayEntrada = entradaMin !== null;
+  const novCod = normalizarCodigo(novedad?.codigo);
+
+  // 1) Feriado de calendario: manda sobre todo lo demás.
+  if (feriado) {
+    return hayEntrada
+      ? { codigo: feriado.codigo, requiereRevision: true,
+          motivo: `Registró asistencia en día no laborable (${feriado.nombre}). ¿Corresponde 19 Trabajo extra?` }
+      : { codigo: feriado.codigo, requiereRevision: false, motivo: null };
+  }
+
+  // 2) Novedad registrada que reemplaza la asistencia (06, 07, 08, 12, 19, 20, 21, 22).
+  //    01 y 03 no entran acá: solo "justifican" una tardanza/salida detectada abajo.
+  if (novCod && novCod !== "01" && novCod !== "03" && esCodigoValido(novCod)) {
+    return hayEntrada && novCod !== "19" && novCod !== "08" && novCod !== "07"
+      ? { codigo: novCod, requiereRevision: true,
+          motivo: `Hay registro QR el mismo día de la novedad ${novCod}. Verificar cuál prevalece.` }
+      : { codigo: novCod, requiereRevision: false, motivo: null };
+  }
+
+  // 3) Sin clases y sin escaneo: el día no le corresponde. Se deja en blanco
+  //    (nunca se inventa una "N" sin evidencia).
+  if (bloques.length === 0 && !hayEntrada) {
+    return { codigo: null, requiereRevision: false, motivo: null };
+  }
+
+  const primeraIni = bloques.length ? Math.min(...bloques.map(b => b.ini)) : null;
+  const ultimaFin  = bloques.length ? Math.max(...bloques.map(b => b.fin)) : null;
+
+  // 4) Tenía clases y no hay entrada → inasistencia injustificada (a revisar).
+  if (!hayEntrada) {
+    return {
+      codigo: "05", requiereRevision: true,
+      motivo: `Sin registro de entrada (${bloques.length} bloque${bloques.length === 1 ? "" : "s"} programado${bloques.length === 1 ? "" : "s"}, ${hhmm(primeraIni)}–${hhmm(ultimaFin)}).`,
+    };
+  }
+
+  // 5) Escaneó en un día sin clases (recuperación, reunión…): asistencia normal.
+  if (bloques.length === 0) {
+    return { codigo: CODIGO_NORMAL, requiereRevision: false, motivo: null };
+  }
+
+  // 6) Entrada registrada ya terminadas las clases: no cuenta como presencia real.
+  if (entradaMin >= ultimaFin) {
+    return {
+      codigo: "05", requiereRevision: true,
+      motivo: `Entrada registrada a las ${hhmm(entradaMin)}, después de terminar las clases (${hhmm(ultimaFin)}).`,
+    };
+  }
+
+  const tarde = entradaMin > primeraIni + p.tolEntradaMin;
+  const sinSalida = salidaMin === null;
+  const anticipada = !sinSalida && salidaMin < ultimaFin - p.tolSalidaMin;
+  const justTardanza = novCod === "01";
+  const justSalida = novCod === "03";
+
+  const motivos = [];
+  let codigo = CODIGO_NORMAL;
+
+  if (tarde) {
+    codigo = justTardanza ? "01" : "02";
+    motivos.push(`Entrada ${hhmm(entradaMin)}, primera clase ${hhmm(primeraIni)} (+${entradaMin - primeraIni} min).`);
+  }
+  if (anticipada) {
+    if (tarde) {
+      // Una celda solo admite un código: gana la tardanza y se avisa.
+      motivos.push(`Además salida anticipada ${hhmm(salidaMin)} (última clase ${hhmm(ultimaFin)}): el formato admite un solo código por día.`);
+    } else {
+      codigo = justSalida ? "03" : "04";
+      motivos.push(`Salida ${hhmm(salidaMin)}, última clase termina ${hhmm(ultimaFin)} (−${ultimaFin - salidaMin} min).`);
+    }
+  }
+  if (sinSalida && p.exigirSalida) {
+    motivos.push("Sin registro de salida.");
+  }
+
+  const requiereRevision =
+    CODIGOS_ADVERSOS.includes(codigo) || (tarde && anticipada) || (sinSalida && p.exigirSalida);
+
+  return { codigo, requiereRevision, motivo: motivos.length ? motivos.join(" ") : null };
+}
+
+// ── Construcción de la matriz completa del mes ──────────────────────────────
+
+const enRango = (f, desde, hasta) => f >= desde && (!hasta || f <= hasta);
+
+/**
+ * @param {object} a
+ * @param {Array}  a.docentes     [{ id, cedula, nombre, cargo?, condicion? }]
+ * @param {Array}  a.dias         salida de diasLaborablesDelMes()
+ * @param {Array}  a.horarios     [{ docente_id, dia, hora, lapso }]
+ * @param {Array}  a.trimestres   [{ lapso, fecha_inicio, fecha_fin }]
+ * @param {Array}  a.asistencias  [{ cedula_docente, fecha, tipo, hora_registro }]
+ * @param {Array}  a.feriados     [{ fecha, codigo, nombre }] (ya filtrados por sede)
+ * @param {Array}  a.novedades    [{ cedula, fecha_desde, fecha_hasta, codigo }]
+ */
+export function construirMatriz({
+  docentes, dias, horarios = [], trimestres = [], asistencias = [],
+  feriados = [], novedades = [], params = PARAMETROS_POR_DEFECTO,
+}) {
+  const fer = new Map(feriados.map(f => [f.fecha, f]));
+
+  const clasesPorDoc = new Map();               // docente_id → Map(lapso|dia → bloques[])
+  for (const h of horarios) {
+    const b = parseBloque(h.hora);
+    if (!b) continue;
+    const k = `${h.lapso}|${h.dia}`;
+    if (!clasesPorDoc.has(h.docente_id)) clasesPorDoc.set(h.docente_id, new Map());
+    const m = clasesPorDoc.get(h.docente_id);
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(b);
+  }
+
+  const regPorCedula = new Map();               // cedula → Map(fecha → {entrada, salida})
+  for (const a of asistencias) {
+    const min = minutosVE(a.hora_registro);
+    if (min === null) continue;
+    if (!regPorCedula.has(a.cedula_docente)) regPorCedula.set(a.cedula_docente, new Map());
+    const m = regPorCedula.get(a.cedula_docente);
+    const r = m.get(a.fecha) || { entrada: null, salida: null };
+    if (a.tipo === "SALIDA") r.salida = r.salida === null ? min : Math.max(r.salida, min);
+    else r.entrada = r.entrada === null ? min : Math.min(r.entrada, min); // la primera entrada del día
+    m.set(a.fecha, r);
+  }
+
+  const novPorCedula = new Map();
+  for (const n of novedades) {
+    if (!novPorCedula.has(n.cedula)) novPorCedula.set(n.cedula, []);
+    novPorCedula.get(n.cedula).push(n);
+  }
+
+  const filas = [];
+  for (const d of docentes) {
+    const clases = clasesPorDoc.get(d.id);
+    const regs = regPorCedula.get(d.cedula);
+    const nov = novPorCedula.get(d.cedula) || [];
+    if (!clases && !regs && nov.length === 0) continue; // sin ninguna relación con el mes
+
+    const celdas = {};
+    for (const dia of dias) {
+      const lapso = lapsoParaFecha(dia.fecha, trimestres);
+      const bloques = (lapso && clases?.get(`${lapso}|${nombreDia(dia.dow)}`)) || [];
+      const reg = regs?.get(dia.fecha) || { entrada: null, salida: null };
+      const nv = nov.find(n => enRango(dia.fecha, n.fecha_desde, n.fecha_hasta)) || null;
+      const r = resolverCodigoDia({
+        feriado: fer.get(dia.fecha) || null,
+        novedad: nv,
+        bloques,
+        entradaMin: reg.entrada,
+        salidaMin: reg.salida,
+        params,
+      });
+      celdas[dia.fecha] = { ...r, codigoAuto: r.codigo, origen: "AUTO" };
+    }
+    filas.push({
+      cedula: d.cedula, nombre: d.nombre,
+      cargo: d.cargo || "DOCENTE", condicion: d.condicion || null,
+      horario: d.horario || null, celdas,
+    });
+  }
+  filas.sort((x, y) => x.nombre.localeCompare(y.nombre, "es"));
+  return filas;
+}
+
+/** Cuenta cuántas celdas hay por estado — alimenta las tarjetas de la UI y el cron. */
+export function resumenRevision(filas) {
+  let total = 0, auto = 0, pendientes = 0, revisadas = 0, vacias = 0;
+  for (const f of filas) for (const c of Object.values(f.celdas)) {
+    if (c.codigo === null || c.codigo === undefined) { vacias++; continue; }
+    total++;
+    if (c.requiereRevision && !c.revisadoPor) pendientes++;
+    else if (c.requiereRevision) revisadas++;
+    else auto++;
+  }
+  return { total, auto, pendientes, revisadas, vacias,
+           pctAuto: total ? Math.round((auto / total) * 1000) / 10 : 100 };
+}

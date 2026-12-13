@@ -1,0 +1,118 @@
+# RRHH-1 — Reporte mensual de asistencia en el formato oficial de RRHH
+
+Reemplaza el llenado manual del formato «Control de Asistencia» (`NOVIEMBRE_RRHH_.xlsx`)
+por un reporte generado desde los registros QR. **El sistema resuelve solo los códigos;
+las personas solo revisan las excepciones.**
+
+## Flujo
+
+```
+ día 1 de cada mes (cron)            responsable de la dependencia              jefe (firma)
+┌──────────────────────────┐   ┌─────────────────────────────────────┐   ┌───────────────────────────┐
+│ Genera borradores de      │   │ Revisa SOLO las excepciones         │   │ Autoriza → se BLOQUEA     │
+│ todas las sedes/programas │──▶│ (confirma o corrige el código)      │──▶│ y se sella con SHA-256    │
+│ api/rrhh-cron.js          │   │ Descarga el Excel                   │   │ Marca enviado / confirmado│
+└──────────────────────────┘   └─────────────────────────────────────┘   └───────────────────────────┘
+ BORRADOR → EN_REVISION ───────────────────────────▶ LISTO ──▶ AUTORIZADO ──▶ ENVIADO ──▶ CONFIRMADO
+```
+
+El cron **nunca autoriza ni envía**: el instructivo exige firma del jefe, y una vez
+autorizado el reporte es inmutable («una vez consignadas las asistencias, estas no podrán
+ser modificadas»). No hay transición hacia atrás desde `AUTORIZADO`; corregir uno requiere
+intervención directa en la base de datos con service role y debería quedar registrado.
+
+## Cómo se decide cada código (`src/utils/rrhh/resolverCodigos.js`)
+
+Orden de prioridad por persona y día hábil (lun–vie):
+
+| # | Situación | Código | ¿Va a revisión? |
+|---|---|---|---|
+| 1 | Feriado del calendario (`feriados_rrhh`) | 09–11, 13–18 | No (sí si hay escaneo: ¿trabajo extra 19?) |
+| 2 | Novedad registrada (`novedades_rrhh`) | 06, 07, 08, 12, 19, 20, 21, 22 | No (sí si hay escaneo contradictorio) |
+| 3 | Sin clases y sin escaneo | *(en blanco)* | No |
+| 4 | Con clases, sin entrada | **05** | **Sí** |
+| 5 | Entrada tras terminar las clases | **05** | **Sí** |
+| 6 | Entrada > inicio 1ª clase + tolerancia | **02** (01 si hay novedad 01) | **Sí** si es 02 |
+| 7 | Salida < fin última clase − tolerancia | **04** (03 si hay novedad 03) | **Sí** si es 04 |
+| 8 | Tarde **y** salida anticipada | 02/01 + aviso | **Sí** (el formato admite un código por día) |
+| 9 | Sin registro de salida | N provisional | **Sí** |
+| 10 | Todo en orden | **N** | No |
+
+Tolerancias por defecto: 10 min de entrada y 10 min de salida (`PARAMETROS_POR_DEFECTO`);
+quedan guardadas en `reportes_rrhh.parametros` para auditoría. **Nunca se inventa una «N»
+sin evidencia**: un día sin clases ni escaneo queda en blanco.
+
+Los códigos que perjudican a la persona (02, 04, 05) siempre pasan por una persona antes
+de autorizar.
+
+## Verificación manual
+
+- El Excel trae **fórmulas vivas** (`COUNTIF`) en la leyenda y en `ESTADISTICAS`: se corrige
+  una celda de día y todo se recalcula.
+- Cada celda de día tiene lista desplegable: solo acepta `N` y `01`–`22`.
+- Celda **amarilla** = pendiente (con nota del motivo); **celeste** = revisada a mano.
+- Hoja `VERIFICACION`: bandeja de excepciones con motivo, quién revisó y cuándo; **anexos
+  requeridos** por el instructivo (05 → oficio, 06 → soporte, 20 → reposo) con casilla de
+  entrega; parámetros usados; huella SHA-256.
+- La huella la calcula el **servidor** al autorizar (`cédula|fecha|código`, líneas ordenadas,
+  `COLLATE "C"`) y se imprime al pie de cada hoja `RESUMEN`. `src/utils/rrhh/huella.js`
+  calcula lo mismo en el cliente; se probó que coinciden bit a bit.
+
+## Piezas
+
+| Pieza | Dónde |
+|---|---|
+| Catálogo de códigos (textos idénticos al formato) | `src/utils/rrhh/codigos.js` |
+| Reglas automáticas | `src/utils/rrhh/resolverCodigos.js` |
+| Estadísticas (referencias corregidas) | `src/utils/rrhh/estadisticas.js` |
+| Libro Excel (5 hojas) | `src/utils/rrhh/libroRRHH.js`, `construirLibro.js` |
+| Migración (tablas, RLS, RPC, feriados 2026–2027) | `docs/supabase/migrations/0105_*.sql` |
+| UI | `src/components/asistencias/ReporteRRHH/` — pestaña «Reporte RRHH» |
+| Cron | `api/rrhh-cron.js` + `vercel.json` (`0 10 1 * *` = 06:00 hora de Venezuela) |
+
+## Permisos nuevos (asignar en Usuarios → Roles; la migración los da al rol `admin`)
+
+- `puedeVerReporteRRHH` — generar y revisar excepciones.
+- `puedeAutorizarReporteRRHH` — autorizar, marcar enviado, confirmar.
+- `puedeGestionarNovedadesRRHH` — feriados y novedades.
+
+Un usuario restringido a un programa no puede generar ni ver el reporte de «todos los
+programas» ni el de otro programa (verificado contra `usuario_puede_ver_programa`).
+
+## Puesta en marcha
+
+1. Aplicar `0105_rrhh_reporte_mensual_asistencia.sql` en Supabase.
+2. En Vercel → Environment Variables (Production): definir `CRON_SECRET` (`openssl rand -hex 32`).
+   Sin él, `/api/rrhh-cron` se niega a correr. Vercel Cron lo envía solo como `Bearer`.
+3. Desplegar. Para repetir un mes a mano:
+   `curl -H "Authorization: Bearer $CRON_SECRET" "https://<dominio>/api/rrhh-cron?anio=2026&mes=11"`.
+4. Completar `docentes.cargo` y `docentes.condicion` (ORDINARIO/CONTRATADO): el formato los
+   pide; si faltan, el reporte usa «DOCENTE» y deja CONDICIÓN en blanco.
+5. **Verificar `feriados_rrhh`** contra el calendario oficial de la universidad. La semilla
+   son los feriados nacionales (LOTTT art. 184) y La Chinita; los propios de la UNERMB
+   (códigos 12, 13, 15, 16, 17, 18) se cargan desde «Feriados y novedades».
+
+## Decisiones y límites conocidos
+
+- **Alcance: docentes.** El módulo de asistencias solo registra docentes por QR. El personal
+  administrativo del archivo de ejemplo no está en el sistema; para incluirlo habría que
+  registrarlo como docente con su cargo (o crear un registro de asistencia propio).
+- Las asistencias **no se filtran por programa** (un escaneo en otro PNF cuenta como presente);
+  los horarios sí.
+- Un día con feriado muestra el código del feriado **para todos**, tengan o no clases ese día.
+- Metodología de ausentismo = la del formato original (`horas / horas laborables`, jornada
+  de 7 h editable). Ver «Diferencias con el archivo original» abajo.
+
+## Diferencias con el archivo original (errores que NO se replican)
+
+| Original | Este sistema |
+|---|---|
+| «Inasistencia injustificada» contaba el código **04** (`COUNTIF(...,"04")` en D34) | Cuenta el **05** |
+| Estadísticas leían `J:AC` y dejaban fuera el último día del mes (`AD`, lunes 30) | Rango completo del mes |
+| El contador de la fila del código 22 (`AA37`) contaba el **21**: los permisos no remunerados salían en 0 | Cada código cuenta el suyo |
+| `ESTADISTICAS` con `#REF!` en las filas 17–30 | Sin referencias rotas |
+| Feriado, carnaval y semana santa escritos a mano (1, 0, 5) | Calculados desde el calendario |
+| Celda con código `M` (no existe) | Lista desplegable: solo códigos válidos |
+| `ESTADISTICAS` oculta; 21 y 22 sin columna | Visible, con las 23 columnas |
+| Cédulas con formatos mezclados (`30,828,596` y `27470818`) | Un solo formato |
+| Sin campo PERIODO en el encabezado pese a que el instructivo lo pide a docentes | «AÑO / PERIODO» |

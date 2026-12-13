@@ -73,6 +73,16 @@ export const GRUPOS_PERMISOS = [
       { key: "puedeGestionarPlantillas", label: "Gestionar plantillas de planillas", desc: "Configurar las columnas y el formato de impresión de las planillas de asistencia, por sede" },
     ],
   },
+  // RRHH-1 (0105): reporte mensual de asistencia en el formato oficial de Recursos Humanos.
+  {
+    grupo: "Reporte para RRHH",
+    icono: "ti-file-spreadsheet",
+    items: [
+      { key: "puedeVerReporteRRHH",         label: "Generar y revisar reporte RRHH", desc: "Generar el reporte mensual de asistencia y revisar sus excepciones" },
+      { key: "puedeAutorizarReporteRRHH",   label: "Autorizar reporte RRHH",         desc: "Autorizar (bloquear), marcar como enviado y confirmar el reporte mensual" },
+      { key: "puedeGestionarNovedadesRRHH", label: "Gestionar novedades y feriados", desc: "Registrar reposos, vacaciones, justificaciones y días no laborables" },
+    ],
+  },
 ];
 
 export const TODOS_LOS_PERMISOS = GRUPOS_PERMISOS.flatMap(g => g.items.map(i => i.key));
