@@ -45,10 +45,10 @@ button.rr-cel { cursor: pointer; }
 .rr-dia { text-align: center; min-width: 34px; padding: 4px 2px; }
 .rr-dia span { display: block; opacity: .7; }
 .rr-td { padding: 2px; text-align: center; }
-.rr-sticky { position: sticky; left: 0; background: var(--color-background-primary); z-index: 1; min-width: 200px; text-align: left; }
+.rr-sticky { position: sticky; left: 0; background: var(--color-background-primary); z-index: 2; min-width: 200px; text-align: left; }
 .rr-nombre { font-weight: 500; }
 
-.rr-editor { position: sticky; bottom: 8px; background: var(--color-background-primary); border: 1px solid var(--brand-200); border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.12); padding: 14px 16px; margin-top: 16px; }
+.rr-editor { position: sticky; bottom: 8px; z-index: 30; background: var(--color-background-primary); border: 1px solid var(--brand-200); border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.12); padding: 14px 16px; margin-top: 16px; }
 .rr-editor-head { display: flex; gap: 10px; align-items: baseline; }
 .rr-editor-head .rr-link { margin-left: auto; }
 .rr-editor-auto, .rr-editor-prev { font-size: var(--font-size-13); color: var(--color-text-soft); margin: 6px 0; }
@@ -62,3 +62,11 @@ button.rr-cel { cursor: pointer; }
 
 /* Modo oscuro: los tokens --color-* ya se redefinen en [data-theme="dark"]; solo lo propio. */
 [data-theme="dark"] .rr-editor { box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+
+/* Avisos sobre los datos de entrada (días sin registros, docentes sin cédula…) */
+.rr-aviso { background: var(--color-warning-bg); border: 1px solid var(--color-warning-border); color: var(--color-text-primary); border-radius: 10px; padding: 12px 14px; margin: 0 0 14px; font-size: var(--font-size-13); }
+.rr-aviso h3 { margin: 0 0 6px; font-size: var(--font-size-14); display: flex; gap: 6px; align-items: center; }
+.rr-aviso ul { margin: 6px 0 0; padding-left: 18px; }
+.rr-aviso li { margin: 4px 0; }
+.rr-aviso small { color: var(--color-text-soft); }
+.rr-sinci { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; font-size: var(--font-size-11); font-weight: 700; background: var(--color-danger-bg); color: var(--color-danger-text); border: 1px solid var(--color-danger-border); }

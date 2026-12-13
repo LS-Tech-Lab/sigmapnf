@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { diasLaborablesDelMes, nombreDia, rangoDelMes, mesAnterior } from "./calendario.js";
+import { claveCedula, esSinCedula } from "./cedula.js";
 import { normalizarCodigo, esCodigoValido, CODIGOS } from "./codigos.js";
 import {
-  resolverCodigoDia, construirMatriz, resumenRevision, minutosVE, parseBloque, PARAMETROS_POR_DEFECTO,
+  resolverCodigoDia, construirMatriz, resumenRevision, calcularAdvertencias, minutosVE, parseBloque, PARAMETROS_POR_DEFECTO,
 } from "./resolverCodigos.js";
 import { calcularEstadisticas } from "./estadisticas.js";
 
@@ -99,6 +100,17 @@ describe("resolverCodigoDia", () => {
   it("entrada registrada después de terminar las clases → 05", () => {
     expect(resolverCodigoDia({ bloques: clase, entradaMin: m(12, 0), salidaMin: m(12, 30) }).codigo).toBe("05");
   });
+  it("día SIN COBERTURA (nadie escaneó en la sede): no se infiere inasistencia, queda en blanco", () => {
+    expect(resolverCodigoDia({ bloques: clase, sinCobertura: true }))
+      .toEqual({ codigo: null, requiereRevision: false, motivo: null });
+  });
+  it("con cobertura, la misma ausencia sí es 05", () => {
+    expect(resolverCodigoDia({ bloques: clase, sinCobertura: false }).codigo).toBe("05");
+  });
+  it("sin cobertura un feriado o una novedad siguen mandando", () => {
+    expect(resolverCodigoDia({ bloques: clase, sinCobertura: true, feriado: { codigo: "09", nombre: "X" } }).codigo).toBe("09");
+    expect(resolverCodigoDia({ bloques: clase, sinCobertura: true, novedad: { codigo: "20" } }).codigo).toBe("20");
+  });
   it("sin clases y sin registro → celda en blanco (no se inventa una N)", () => {
     expect(resolverCodigoDia({})).toEqual({ codigo: null, requiereRevision: false, motivo: null });
   });
@@ -147,6 +159,9 @@ describe("construirMatriz (mes completo)", () => {
   }
   asistencias.push(reg("V-1", "2026-11-16", "ENTRADA", "08:00"), reg("V-1", "2026-11-16", "SALIDA", "09:00"));
   asistencias.push(reg("V-1", "2026-11-18", "ENTRADA", "07:00")); // miércoles 18 = feriado
+  // El 9 nadie de esta lista escaneó, pero alguien más sí (cédula desconocida): hubo cobertura,
+  // así que la falta de Ana ese día SÍ es una inasistencia a revisar.
+  asistencias.push(reg("V-99", "2026-11-09", "ENTRADA", "08:00"));
   const feriados = [{ fecha: "2026-11-18", codigo: "09", nombre: "Día de La Chinita" }];
   const novedades = [{ cedula: "V-2", fecha_desde: "2026-11-02", fecha_hasta: "2026-11-30", codigo: "20" }];
 
@@ -202,5 +217,80 @@ describe("estadísticas", () => {
   });
   it("asistencias normales = el resto de celdas (42 − 5 no-presencia)", () => {
     expect(e.resumen.asistenciasNormales).toBe(42 - 5);
+  });
+});
+
+describe("cédulas", () => {
+  it("claveCedula iguala los formatos habituales", () => {
+    for (const v of ["V-12.345.678", "v12345678", " 12345678 ", 12345678]) expect(claveCedula(v)).toBe("12345678");
+    expect(claveCedula("E-81234567")).toBe("E81234567");
+    expect(claveCedula(null)).toBe("");
+  });
+  it("esSinCedula reconoce la clave sustituta del servidor", () => {
+    expect(esSinCedula("SIN-CI-203")).toBe(true);
+    expect(esSinCedula("12345678")).toBe(false);
+  });
+});
+
+describe("construirMatriz: casos de la auditoría con datos reales", () => {
+  const dias2 = diasLaborablesDelMes(2026, 11);
+  const trim = [{ lapso: "3-2026", fecha_inicio: "2026-09-28", fecha_fin: "2026-12-11" }];
+  const hor = (id, dia = "LUNES") => ({ docente_id: id, dia, hora: "09:45 - 12:00 AM", lapso: "3-2026" });
+  const scan = (ced, fecha, tipo, hh) => ({ cedula_docente: ced, fecha, tipo, hora_registro: `${fecha}T${hh}:00-04:00` });
+
+  it("un mes SIN NINGÚN registro QR no produce ni una sola inasistencia (antes: 748 falsos «05»)", () => {
+    const filas = construirMatriz({ docentes: [{ id: 1, cedula: "111", nombre: "A" }, { id: 2, cedula: "222", nombre: "B" }],
+      dias: dias2, horarios: [hor(1), hor(2, "MARTES")], trimestres: trim, asistencias: [], feriados: [], novedades: [] });
+    expect(filas).toHaveLength(2);
+    const cods = filas.flatMap(f => Object.values(f.celdas).map(c => c.codigo));
+    expect(cods.every(c => c === null)).toBe(true);
+    expect(resumenRevision(filas).pendientes).toBe(0);
+  });
+  it("docente SIN cédula: aparece en el reporte (no se omite) con la fila en blanco", () => {
+    const filas = construirMatriz({ docentes: [{ id: 203, cedula: "SIN-CI-203", sin_cedula: true, nombre: "LUIS SOLORZANO" }],
+      dias: dias2, horarios: [hor(203)], trimestres: trim, asistencias: [scan("999", "2026-11-02", "ENTRADA", "08:00")], feriados: [], novedades: [] });
+    expect(filas).toHaveLength(1);
+    expect(filas[0]).toMatchObject({ nombre: "LUIS SOLORZANO", sinCedula: true, docenteId: 203 });
+    expect(Object.values(filas[0].celdas).every(c => c.codigo === null && !c.requiereRevision)).toBe(true);
+  });
+  it("el escaneo con formato distinto («V-111») sí encuentra al docente («111»)", () => {
+    const filas = construirMatriz({ docentes: [{ id: 1, cedula: "111", nombre: "A" }], dias: dias2, horarios: [hor(1)], trimestres: trim,
+      asistencias: [scan("V-111", "2026-11-02", "ENTRADA", "09:40"), scan("V-111", "2026-11-02", "SALIDA", "12:00")], feriados: [], novedades: [] });
+    expect(filas[0].celdas["2026-11-02"]).toMatchObject({ codigo: "N", requiereRevision: false });
+  });
+  it("con cobertura parcial: quien no escaneó SÍ es 05, quien escaneó es N", () => {
+    const filas = construirMatriz({ docentes: [{ id: 1, cedula: "111", nombre: "A" }, { id: 2, cedula: "222", nombre: "B" }],
+      dias: dias2, horarios: [hor(1), hor(2)], trimestres: trim,
+      asistencias: [scan("111", "2026-11-02", "ENTRADA", "09:40"), scan("111", "2026-11-02", "SALIDA", "12:00")], feriados: [], novedades: [] });
+    const por = Object.fromEntries(filas.map(f => [f.nombre, f.celdas["2026-11-02"]]));
+    expect(por.A.codigo).toBe("N");
+    expect(por.B).toMatchObject({ codigo: "05", requiereRevision: true });
+    expect(filas[0].celdas["2026-11-09"].codigo).toBeNull(); // el 9 nadie escaneó → sin cobertura
+  });
+});
+
+describe("calcularAdvertencias", () => {
+  const dias3 = diasLaborablesDelMes(2026, 11);
+  it("días sin registros (excluye feriados), docentes sin cédula y escaneos huérfanos", () => {
+    const filas = [{ cedula: "SIN-CI-1", nombre: "X", sinCedula: true, docenteId: 1, celdas: {} }];
+    const a = calcularAdvertencias({
+      filas, dias: dias3,
+      docentes: [{ cedula: "111" }],
+      asistencias: [{ cedula_docente: "111", nombre_docente: "OK", fecha: "2026-11-02", tipo: "ENTRADA" },
+                    { cedula_docente: "999", nombre_docente: "TECLEO", fecha: "2026-11-03", tipo: "ENTRADA" },
+                    { cedula_docente: "999", nombre_docente: "TECLEO", fecha: "2026-11-04", tipo: "SALIDA" }],
+      feriados: [{ fecha: "2026-11-18" }],
+    });
+    expect(a.totalDiasHabiles).toBe(20);               // 21 − el feriado
+    expect(a.diasSinRegistros).toHaveLength(18);       // solo el 2 y el 3 tuvieron entradas
+    expect(a.diasSinRegistros).not.toContain("2026-11-18");
+    expect(a.sinCedula).toEqual([{ id: 1, nombre: "X" }]);
+    expect(a.scansHuerfanos).toEqual([{ cedula: "999", nombre: "TECLEO", dias: ["2026-11-03", "2026-11-04"] }]);
+  });
+  it("sin avisos cuando todo está en orden", () => {
+    const d = [{ fecha: "2026-11-02" }, { fecha: "2026-11-03" }];
+    const a = calcularAdvertencias({ filas: [], dias: d, docentes: [{ cedula: "1" }],
+      asistencias: d.map(x => ({ cedula_docente: "1", fecha: x.fecha, tipo: "ENTRADA" })), feriados: [] });
+    expect(a).toMatchObject({ diasSinRegistros: [], sinCedula: [], scansHuerfanos: [] });
   });
 });

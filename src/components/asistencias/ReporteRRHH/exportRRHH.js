@@ -31,6 +31,7 @@ export async function descargarExcelRRHH({ reporte, filas, dias, feriados, sedeN
       confirmado: { nombre: reporte.confirmado_nombre },
     },
     filas, dias, feriados, resumen: resumenRevision(filas),
+    advertencias: reporte.advertencias || {},
     huella: reporte.huella || null,            // antes de autorizar no se imprime una huella provisoria
     parametros: { ...PARAMETROS_POR_DEFECTO, ...(reporte.parametros || {}) },
     logos: { gobierno, bicentenario },

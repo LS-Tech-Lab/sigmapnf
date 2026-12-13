@@ -63,9 +63,9 @@ export default async function handler(req, res) {
         const etiqueta = `${sede} / ${programa}`;
         try {
           const datos = await rpc("_rrhh_datos_base", { p_sede: sede, p_programa: programa, p_anio: objetivo.anio, p_mes: objetivo.mes });
-          const { filas, dias } = matrizDesdeDatosBase({ datos, anio: objetivo.anio, mes: objetivo.mes });
+          const { filas, dias, advertencias } = matrizDesdeDatosBase({ datos, anio: objetivo.anio, mes: objetivo.mes });
           if (filas.length === 0) { resumen.omitidos.push({ reporte: etiqueta, motivo: "sin personal" }); continue; }
-          const payload = construirPayload({ sede, programa, anio: objetivo.anio, mes: objetivo.mes, lapso: lapsoDelMes(dias, datos.trimestres), filas, dias });
+          const payload = construirPayload({ sede, programa, anio: objetivo.anio, mes: objetivo.mes, lapso: lapsoDelMes(dias, datos.trimestres), filas, dias, advertencias });
           const r = await rpc("_rrhh_guardar_reporte", { p_payload: payload, p_usuario: null, p_elaborado_nombre: "Generado automáticamente (SIGMA PNF)", p_elaborado_cargo: null });
           if (r.ok) resumen.generados.push({ reporte: etiqueta, estado: r.estado, pendientes: r.pendientes });
           else resumen.omitidos.push({ reporte: etiqueta, motivo: r.codigo });

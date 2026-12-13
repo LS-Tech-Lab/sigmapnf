@@ -33,6 +33,39 @@ function claseCelda(c, seleccionada) {
   return seleccionada ? `${base} rr-cel--sel` : base;
 }
 
+const fd = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+const hayAvisos = (a) => !!(a?.diasSinRegistros?.length || a?.sinCedula?.length || a?.scansHuerfanos?.length);
+
+/** Huecos en los datos de entrada: no son excepciones de una celda, pero invalidan conclusiones. */
+function AvisosDatos({ avisos }) {
+  if (!hayAvisos(avisos)) return null;
+  const { diasSinRegistros = [], totalDiasHabiles = 0, sinCedula = [], scansHuerfanos = [] } = avisos;
+  const sinNingunDato = totalDiasHabiles > 0 && diasSinRegistros.length === totalDiasHabiles;
+  return (
+    <section className="rr-aviso" role="status" aria-label="Avisos sobre los datos">
+      <h3><i className="ti ti-alert-triangle" aria-hidden="true" /> Revise estos avisos antes de autorizar</h3>
+      <ul>
+        {diasSinRegistros.length > 0 && (
+          <li>
+            <b>{sinNingunDato ? "No hay ningún registro QR en este período" : `${diasSinRegistros.length} de ${totalDiasHabiles} días hábiles sin ningún registro QR`}</b>
+            {" "}— esos días quedaron <b>en blanco</b>: si nadie escaneó en toda la sede, el sistema no puede saber si hubo clases y no inventa inasistencias.
+            {!sinNingunDato && <><br /><small>{diasSinRegistros.map(fd).join(", ")}</small></>}
+            <br /><small>Si fueron días de suspensión, regístrelos como día no laborable; si no, complete las celdas a mano.</small>
+          </li>
+        )}
+        {sinCedula.length > 0 && (
+          <li><b>{sinCedula.length} docente{sinCedula.length === 1 ? "" : "s"} sin cédula</b> (no pueden marcar por QR, sus días están en blanco): {sinCedula.map(x => x.nombre).join("; ")}.
+            <br /><small>Registre la cédula en Docentes y pulse «Regenerar». Si alguno no es una persona (p. ej. una coordinación), quítelo del horario.</small></li>
+        )}
+        {scansHuerfanos.length > 0 && (
+          <li><b>{scansHuerfanos.length} cédula{scansHuerfanos.length === 1 ? "" : "s"} en registros QR no corresponde{scansHuerfanos.length === 1 ? "" : "n"} a ningún docente</b>: {scansHuerfanos.map(x => `${x.cedula}${x.nombre ? ` (${x.nombre})` : ""} el ${x.dias.map(fd).join(", ")}`).join("; ")}.
+            <br /><small>Puede ser un error de tecleo: esa persona figuraría ausente aunque haya venido.</small></li>
+        )}
+      </ul>
+    </section>
+  );
+}
+
 function EditorCelda({ fila, dia, celda, bloqueado, guardando, onGuardar, onCerrar }) {
   const [codigo, setCodigo] = useState(celda.codigo ?? "");
   const [nota, setNota] = useState(celda.nota ?? "");
@@ -201,10 +234,11 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
         <>
           <div className="ra-stats-grid" aria-label="Resumen">
             <div className="rr-card"><span className="rr-card-n">{data.filas.length}</span><span>personas</span></div>
-            <div className="rr-card"><span className="rr-card-n">{resumen.pctAuto}%</span><span>resuelto solo</span></div>
+            <div className="rr-card"><span className="rr-card-n">{resumen.total ? `${resumen.pctAuto}%` : "—"}</span><span>{resumen.total ? "resuelto solo" : "sin datos que resolver"}</span></div>
             <div className={`rr-card ${resumen.pendientes ? "rr-card--alerta" : "rr-card--ok"}`}><span className="rr-card-n">{resumen.pendientes}</span><span>por revisar</span></div>
             <div className="rr-card"><span className="rr-card-n rr-card-n--txt">{etiquetaEstado(data.reporte.estado)}</span><span>estado</span></div>
           </div>
+          <AvisosDatos avisos={data.reporte.advertencias} />
           <p className="rr-plazo">Entrega a RRHH: hasta el <b>{limite}</b> · correo único <b>{CORREO_RRHH}</b></p>
 
           <div className="ra-header-actions rr-acciones">
@@ -215,7 +249,13 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
               <i className="ti ti-download" aria-hidden="true" /> Descargar Excel</button>
             {permisos.puedeAutorizarReporteRRHH && data.reporte.estado === "LISTO" && (
               <button type="button" className="ra-btn ra-btn-pdf" disabled={ocupado} onClick={() => {
-                if (window.confirm("Al autorizar, el reporte queda BLOQUEADO y ya no podrá modificarse. ¿Autorizar?")) cambiarEstado("AUTORIZADO");
+                const av = data.reporte.advertencias;
+                const aviso = hayAvisos(av)
+                  ? `\n\nATENCIÓN — este reporte tiene avisos sobre los datos:\n• ${av.diasSinRegistros?.length || 0} días sin registros QR (en blanco)\n• ${av.sinCedula?.length || 0} docentes sin cédula\n• ${av.scansHuerfanos?.length || 0} cédulas desconocidas en registros\n\nAl continuar confirma que los revisó.`
+                  : "";
+                if (window.confirm(`Al autorizar, el reporte queda BLOQUEADO y ya no podrá modificarse.${aviso}\n\n¿Autorizar?`)) {
+                  cambiarEstado("AUTORIZADO", hayAvisos(av) ? { reconoce_advertencias: true } : {});
+                }
               }}><i className="ti ti-signature" aria-hidden="true" /> Autorizar</button>)}
             {permisos.puedeAutorizarReporteRRHH && data.reporte.estado === "AUTORIZADO" && (
               <button type="button" className="ra-btn ra-btn-rango" disabled={ocupado} onClick={() => cambiarEstado("ENVIADO")}>
@@ -240,7 +280,7 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
                   <thead><tr><th className="s-th">Persona</th><th className="s-th">Día</th><th className="s-th">Código</th><th className="s-th">Motivo</th><th className="s-th" /></tr></thead>
                   <tbody>{excepciones.map(({ fila, dia, celda }) => (
                     <tr key={fila.cedula + dia.fecha} className={sel?.cedula === fila.cedula && sel?.fecha === dia.fecha ? "rr-fila--sel" : ""}>
-                      <td className="s-td">{fila.nombre}</td>
+                      <td className="s-td">{fila.nombre}{fila.sinCedula && <span className="rr-sinci">SIN C.I.</span>}</td>
                       <td className="s-td">{fmt(dia.fecha)} {dia.letra}</td>
                       <td className="s-td"><span className={claseCelda(celda)}>{celda.codigo ?? "—"}</span></td>
                       <td className="s-td rr-motivo">{celda.revisadoPor ? <>✔ {celda.revisadoPor}{celda.nota ? ` — ${celda.nota}` : ""}</> : celda.motivo}</td>
@@ -261,7 +301,7 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
                 <thead><tr><th className="s-th rr-sticky">Apellidos y nombres</th>
                   {data.dias.map(d => <th key={d.fecha} className="s-th rr-dia" title={d.fecha}><span>{d.letra}</span>{d.dia}</th>)}</tr></thead>
                 <tbody>{data.filas.map(f => (
-                  <tr key={f.cedula}><th className="s-td rr-sticky rr-nombre" scope="row">{f.nombre}</th>
+                  <tr key={f.cedula}><th className="s-td rr-sticky rr-nombre" scope="row">{f.nombre}{f.sinCedula && <span className="rr-sinci" title="Sin cédula: no puede marcar por QR">SIN C.I.</span>}</th>
                     {data.dias.map(d => { const c = f.celdas[d.fecha]; const s = sel?.cedula === f.cedula && sel?.fecha === d.fecha;
                       return <td key={d.fecha} className="rr-td"><button type="button" className={claseCelda(c, s)} title={c?.motivo || ""}
                         onClick={() => setSel({ cedula: f.cedula, fecha: d.fecha })} aria-label={`${f.nombre} ${fmt(d.fecha)}: ${c?.codigo ?? "en blanco"}`}>{c?.codigo ?? ""}</button></td>; })}

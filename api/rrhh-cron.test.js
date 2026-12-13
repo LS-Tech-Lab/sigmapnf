@@ -40,6 +40,8 @@ describe("api/rrhh-cron", () => {
     const call = f.mock.calls.find(c => c[0].includes("_rrhh_guardar_reporte"));
     const body = JSON.parse(call[1].body);
     expect(body.p_usuario).toBeNull();
+    expect(body.p_payload.advertencias).toMatchObject({ sinCedula: [], scansHuerfanos: [] });   // avisos viajan con el reporte
+    expect(body.p_payload.advertencias.diasSinRegistros.length).toBeGreaterThan(0);          // sin escaneos → días sin registros
     expect(body.p_payload).toMatchObject({ sede_id: "cabimas", programa: "PNF Informática", anio: 2026, mes: 11, lapso: "3-2026" });
     expect(call[1].headers.Authorization).toBe("Bearer srk");
   });

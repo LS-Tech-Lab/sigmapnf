@@ -3,9 +3,10 @@
 
 import { CODIGOS } from "./codigos.js";
 import { NOMBRES_MES } from "./calendario.js";
+import { esSinCedula } from "./cedula.js";
 import {
-  FILAS_POR_HOJA, hojaResumen, refHoja, letraColumna, cedulaParaCelda, estilo, fusionar,
-  AZUL, AZUL_OSC, GRIS, AMARILLO, CELESTE, VERDE, bordeFino, bordeMedio, COL_DIA_1,
+  hojaResumen, layoutResumen, letraColumna, cedulaParaCelda, estilo, fusionar,
+  AZUL, AZUL_OSC, GRIS, AMARILLO, CELESTE, VERDE, ROJO, bordeFino, bordeMedio, COL_DIA_1,
   INSTRUCTIVO_CAMPOS, INSTRUCTIVO_NORMAS, CORREO_RRHH, DIA_LIMITE_ENTREGA,
 } from "./libroRRHH.js";
 
@@ -54,8 +55,8 @@ function hojaEstadisticas(wb, ctx) {
   const rDatosFin = R0 + Math.max(filas.length, 1) - 1;
   filas.forEach((f, i) => {
     const r = R0 + i;
-    const hoja = refHoja(Math.floor(i / FILAS_POR_HOJA));
-    const rr = 12 + (i % FILAS_POR_HOJA);
+    const hoja = "RESUMEN";
+    const rr = 12 + i;
     const lastL = letraColumna(COL_DIA_1 + dias.length - 1);
     estilo(ws.getCell(r, 1), { border: bordeFino }); ws.getCell(r, 1).value = i + 1;
     estilo(ws.getCell(r, 2), { border: bordeFino }); ws.getCell(r, 2).value = { formula: `${hoja}!B${rr}` }; ws.getCell(r, 2).numFmt = "0";
@@ -94,7 +95,7 @@ function hojaEstadisticas(wb, ctx) {
   };
   const jornada = filaRes("HORAS POR JORNADA (editable)", horasJornada, { input: true, unidad: "horas/día",
     nota: "Supuesto del formato original (las fórmulas multiplicaban ×7). Está en una celda para poder cambiarla." });
-  const diasLab = filaRes("DÍAS LABORABLES", `COUNT(RESUMEN!$J$11:$${lastL}$11)-RESUMEN!$D$38`);
+  const diasLab = filaRes("DÍAS LABORABLES", `COUNT(RESUMEN!$J$11:$${lastL}$11)-RESUMEN!$D$${layoutResumen(filas.length).dnl}`);
   const personal = filaRes("PERSONAL ADSCRITO", `COUNTA(C${R0}:C${rDatosFin})`);
   const horasLab = filaRes("HORAS LABORABLES", `${diasLab}*${jornada}*${personal}`, { unidad: "horas" });
   r += 1;
@@ -150,6 +151,31 @@ function hojaVerificacion(wb, ctx) {
   });
 
   let r = 3 + kv.length + 2;
+
+  // Avisos sobre los DATOS DE ENTRADA (no son excepciones de una celda)
+  fusionar(ws, `A${r}:K${r}`, "AVISOS SOBRE LOS DATOS  (revíselos antes de autorizar)", { bold: true, size: 11, color: "FFFFFFFF", fill: ROJO, align: "left" });
+  r += 1;
+  const av = ctx.advertencias || {};
+  const fd = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+  const avisos = [];
+  if (av.diasSinRegistros?.length) {
+    avisos.push([`Días hábiles SIN NINGÚN registro QR: ${av.diasSinRegistros.length} de ${av.totalDiasHabiles}`,
+      `${av.diasSinRegistros.map(fd).join(", ")}. Esos días quedaron EN BLANCO: cuando nadie escanea en toda la sede, el sistema no puede saber si hubo clases, así que no infiere inasistencias. Si fueron días de suspensión, regístrelos como día no laborable; si no, complete las celdas a mano.`]);
+  }
+  if (av.sinCedula?.length) {
+    avisos.push([`Docentes SIN CÉDULA: ${av.sinCedula.length}`, `${av.sinCedula.map(x => x.nombre).join("; ")}. No pueden marcar asistencia por QR; sus días están en blanco. Registre la cédula en Docentes y regenere el reporte.`]);
+  }
+  if (av.scansHuerfanos?.length) {
+    avisos.push([`Registros QR con cédula DESCONOCIDA: ${av.scansHuerfanos.length}`, `${av.scansHuerfanos.map(x => `${x.cedula}${x.nombre ? ` (${x.nombre})` : ""} · ${x.dias.map(fd).join(", ")}`).join("; ")}. Pueden ser errores de tecleo: esa persona figuraría ausente aunque haya venido.`]);
+  }
+  if (!avisos.length) avisos.push(["Sin avisos", "Todos los días tienen registros QR y todo el personal tiene cédula."]);
+  for (const [k, v] of avisos) {
+    fusionar(ws, `A${r}:C${r}`, k, { bold: true, align: "left", fill: AMARILLO, border: bordeFino, wrap: true });
+    fusionar(ws, `D${r}:K${r}`, v, { align: "left", border: bordeFino, wrap: true, size: 9 });
+    ws.getRow(r).height = Math.max(30, Math.ceil(v.length / 120) * 14);
+    r += 1;
+  }
+  r += 1;
   fusionar(ws, `A${r}:K${r}`, "A. EXCEPCIONES Y REVISIONES  (solo esto requiere la mirada de una persona)", { bold: true, size: 11, color: "FFFFFFFF", fill: AZUL, align: "left" });
   r += 1;
   ["N°", "C.I", "APELLIDOS Y NOMBRES", "FECHA", "AUTOMÁTICO", "FINAL", "ESTADO", "MOTIVO", "REVISADO POR", "FECHA REVISIÓN", "NOTA"]
@@ -161,7 +187,7 @@ function hojaVerificacion(wb, ctx) {
     if (!c || !c.requiereRevision) continue;
     n++;
     const estado = c.revisadoPor ? (c.codigo !== c.codigoAuto ? "CORREGIDA" : "CONFIRMADA") : "PENDIENTE";
-    const vals = [n, cedulaParaCelda(f.cedula), f.nombre, dd(d.fecha), c.codigoAuto ?? "", c.codigo ?? "", estado, c.motivo || "", c.revisadoPor || "", c.revisadoEn ? dd(c.revisadoEn.slice(0, 10)) : "", c.nota || ""];
+    const vals = [n, f.sinCedula ? "SIN C.I." : cedulaParaCelda(f.cedula), f.nombre, dd(d.fecha), c.codigoAuto ?? "", c.codigo ?? "", estado, c.motivo || "", c.revisadoPor || "", c.revisadoEn ? dd(c.revisadoEn.slice(0, 10)) : "", c.nota || ""];
     vals.forEach((v, i) => {
       const cell = ws.getCell(r, i + 1); cell.value = v; estilo(cell, { border: bordeFino, size: 9, align: i === 2 || i === 7 || i === 10 ? "left" : "center", wrap: i === 7 || i === 10 });
       if (i === 1) cell.numFmt = "0";
@@ -179,7 +205,7 @@ function hojaVerificacion(wb, ctx) {
   r += 1;
   const anexos = anexosRequeridos(filas, dias);
   anexos.forEach((a, i) => {
-    const vals = [i + 1, cedulaParaCelda(a.cedula), a.nombre, a.codigo, a.fechas.length, "", "", a.anexo, a.fechas.map(f => f.slice(8)).join(", "), "☐", ""];
+    const vals = [i + 1, esSinCedula(a.cedula) ? "SIN C.I." : cedulaParaCelda(a.cedula), a.nombre, a.codigo, a.fechas.length, "", "", a.anexo, a.fechas.map(f => f.slice(8)).join(", "), "☐", ""];
     vals.forEach((v, k) => { const cell = ws.getCell(r, k + 1); cell.value = v; estilo(cell, { border: bordeFino, size: 9, align: k === 2 || k === 7 ? "left" : "center", wrap: k === 7 || k === 8 }); if (k === 1) cell.numFmt = "0"; });
     r++;
   });
@@ -221,7 +247,7 @@ function hojaInstructivo(wb) {
  * @param {object} d        { reporte, filas, dias, feriados, resumen, huella, logos, parametros }
  */
 export function construirLibro(ExcelJS, d) {
-  const { reporte, filas, dias, feriados = [], resumen, huella = null, logos = {}, parametros } = d;
+  const { reporte, filas, dias, feriados = [], resumen, huella = null, logos = {}, parametros, advertencias = {} } = d;
   const wb = new ExcelJS.Workbook();
   wb.creator = "SIGMA PNF"; wb.title = `Control de asistencia ${NOMBRES_MES[reporte.mes - 1]} ${reporte.anio}`;
 
@@ -235,11 +261,10 @@ export function construirLibro(ExcelJS, d) {
   };
   const feriadosMes = feriados.filter(f => dias.some(x => x.fecha === f.fecha));
   const firmas = { elaborado: reporte.elaborado, autorizado: reporte.autorizado, confirmado: reporte.confirmado };
-  const ctx = { filas, dias, meta, huella, resumen, logos, feriadosMes, firmas, horasJornada: parametros.horasJornada };
+  const ctx = { filas, dias, meta, huella, resumen, logos, feriadosMes, firmas, advertencias, horasJornada: parametros.horasJornada };
 
   hojaInstructivo(wb);
-  const hojas = Math.max(1, Math.ceil(filas.length / FILAS_POR_HOJA));
-  for (let h = 0; h < hojas; h++) hojaResumen(wb, ctx, h, filas.slice(h * FILAS_POR_HOJA, (h + 1) * FILAS_POR_HOJA));
+  hojaResumen(wb, ctx, filas);           // UNA sola hoja con todo el personal
   hojaEstadisticas(wb, ctx);
   hojaVerificacion(wb, ctx);
   return wb;

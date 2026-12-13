@@ -20,7 +20,6 @@ import { NOMBRES_MES } from "./calendario.js";
 import { INSTRUCTIVO_CAMPOS, INSTRUCTIVO_NORMAS, CORREO_RRHH, DIA_LIMITE_ENTREGA } from "./instructivo.js";
 import { huellaCorta } from "./huella.js";
 
-export const FILAS_POR_HOJA = 14;           // igual que el formato original (filas 12–25)
 const FILA_PRIMERA = 12;
 const FONT = "Arial";
 const AZUL = "FF3A78B5", AZUL_OSC = "FF1F4E79", GRIS = "FFF2F2F2", ROJO = "FFC00000";
@@ -39,8 +38,6 @@ export function letraColumna(n) {
 }
 const COL_DIA_1 = 10; // J
 
-export const nombreHoja = (i) => (i === 0 ? "RESUMEN" : `RESUMEN (${i + 1})`);
-const refHoja = (i) => `'${nombreHoja(i)}'`;
 
 /** "V-12345678" → 12345678 (número, como el original); "E-123" se deja como texto. */
 export function cedulaParaCelda(ced) {
@@ -48,9 +45,9 @@ export function cedulaParaCelda(ced) {
   return /^\d+$/.test(limpia) ? Number(limpia) : String(ced ?? "");
 }
 
-function estilo(cell, { bold = false, size = 10, color, fill, align = "center", valign = "middle", wrap = false, shrink = false, border, italic = false } = {}) {
+function estilo(cell, { bold = false, size = 10, color, fill, align = "center", valign = "middle", wrap = false, shrink = false, border, italic = false, indent = 0 } = {}) {
   cell.font = { name: FONT, size, bold, italic, ...(color ? { color: { argb: color } } : {}) };
-  cell.alignment = { horizontal: align, vertical: valign, wrapText: wrap, shrinkToFit: shrink };
+  cell.alignment = { horizontal: align, vertical: valign, wrapText: wrap, shrinkToFit: shrink, ...(indent ? { indent } : {}) };
   if (fill) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fill } };
   if (border) cell.border = border;
 }
@@ -109,18 +106,40 @@ function membrete(wb, ws, logos, ultimaCol) {
   for (let c = 1; c <= ultimaCol; c++) ws.getCell(4, c).border = { ...ws.getCell(4, c).border, bottom: { style: "medium", color: { argb: ROJO } } };
 }
 
-// ── Una hoja RESUMEN (hasta 14 personas) ──────────────────────────────────────
-function hojaResumen(wb, ctx, indiceHoja, filasHoja) {
+// ── Posiciones de la hoja RESUMEN ─────────────────────────────────────────────
+// Todo el personal va en UNA sola hoja. La tabla mide max(14, n) filas (14 = tamaño del
+// formato original); la leyenda, observaciones y firmas se desplazan debajo de ella con
+// las mismas distancias relativas que en el original (donde la tabla termina en la fila 25).
+export const FILAS_MINIMAS = 14;
+export function layoutResumen(nFilas) {
+  const R = Math.max(FILAS_MINIMAS, nFilas);
+  const primera = FILA_PRIMERA, ultima = FILA_PRIMERA + R - 1;
+  const ley = ultima + 2;                 // original: 27
+  return {
+    R, primera, ultima,
+    leyTitulo: ley, leyHdr: ley + 1, leyIni: ley + 2,
+    dnl: ley + 11,                        // 38 · CANTIDAD DE DIAS NO LABORABLES
+    obs: ley + 13,                        // 40–42 · OBSERVACIONES
+    firmaEt: ley + 16, firmaNom: ley + 17, firmaCargo: ley + 18, // 43–45
+    selloIni: ley + 17, selloFin: ley + 19,                      // 44–46
+    pie: ley + 20,                        // 47
+  };
+}
+
+// ── La hoja RESUMEN (todo el personal) ────────────────────────────────────────
+function hojaResumen(wb, ctx, filasHoja) {
   const { dias, logos, meta, huella, feriadosMes, firmas } = ctx;
   const n = dias.length;
+  const L = layoutResumen(filasHoja.length);
   const ultimaCol = COL_DIA_1 + n - 1;          // J + n − 1
   const lastL = letraColumna(ultimaCol);
-  const ws = wb.addWorksheet(nombreHoja(indiceHoja), {
-    pageSetup: { orientation: "landscape", paperSize: 1, fitToPage: true, fitToWidth: 1, fitToHeight: 1,
+  const ws = wb.addWorksheet("RESUMEN", {
+    pageSetup: { orientation: "landscape", paperSize: 1, fitToPage: true, fitToWidth: 1, fitToHeight: 0,
                  margins: { left: 0.4, right: 0.4, top: 0.4, bottom: 0.5, header: 0.2, footer: 0.2 } },
     properties: { defaultRowHeight: 15.75 },
   });
-  ws.pageSetup.printArea = `A1:${lastL}47`;
+  ws.pageSetup.printArea = `A1:${lastL}${L.pie}`;
+  ws.pageSetup.printTitlesRow = "10:11";          // la cabecera de la tabla se repite en cada página
 
   const anchos = { A: 5.1, B: 12.7, C: 32.7, D: 15.3, E: 5.4, F: 18.4, G: 22.3, H: 5.3, I: 16.9 };
   Object.entries(anchos).forEach(([k, v]) => { ws.getColumn(k).width = v; });
@@ -156,16 +175,15 @@ function hojaResumen(wb, ctx, indiceHoja, filasHoja) {
     const b = ws.getCell(11, col); b.value = d.dia;   estilo(b, { size: 9, border: bordeFino });
   });
 
-  // Filas de datos (siempre 14, aunque haya menos personas: el formato es de tamaño fijo)
+  // Filas de datos
   const dv = { type: "list", allowBlank: true, showErrorMessage: true, errorStyle: "stop",
                errorTitle: "Código no válido", error: "Use solo N o los códigos 01 al 22 de la leyenda.",
                formulae: [`"${CODIGOS.map(c => c.codigo).join(",")}"`] };
-  for (let k = 0; k < FILAS_POR_HOJA; k++) {
-    const r = FILA_PRIMERA + k;
+  for (let k = 0; k < L.R; k++) {
+    const r = L.primera + k;
     const f = filasHoja[k];
-    const global = indiceHoja * FILAS_POR_HOJA + k + 1;
     ws.mergeCells(`C${r}:D${r}`); ws.mergeCells(`E${r}:F${r}`); ws.mergeCells(`G${r}:H${r}`);
-    estilo(ws.getCell(`A${r}`), { bold: true, border: bordeFino }); ws.getCell(`A${r}`).value = global;
+    estilo(ws.getCell(`A${r}`), { bold: true, border: bordeFino }); ws.getCell(`A${r}`).value = k + 1;
     estilo(ws.getCell(`B${r}`), { border: bordeFino });
     estilo(ws.getCell(`C${r}`), { align: "left", border: bordeFino, shrink: true });
     estilo(ws.getCell(`E${r}`), { border: bordeFino });
@@ -173,7 +191,10 @@ function hojaResumen(wb, ctx, indiceHoja, filasHoja) {
     estilo(ws.getCell(`I${r}`), { border: bordeFino });
     bordearRango(ws, r, 3, r, 9);
     if (f) {
-      ws.getCell(`B${r}`).value = cedulaParaCelda(f.cedula); ws.getCell(`B${r}`).numFmt = "0";
+      if (f.sinCedula) {                       // sin cédula: se muestra, pero marcado
+        const c = ws.getCell(`B${r}`); c.value = "SIN C.I."; estilo(c, { bold: true, size: 8, color: ROJO, border: bordeFino });
+        c.note = { texts: [{ text: "Este docente no tiene cédula registrada: no puede marcar asistencia por QR. Sus días quedan en blanco hasta completar el dato." }] };
+      } else { ws.getCell(`B${r}`).value = cedulaParaCelda(f.cedula); ws.getCell(`B${r}`).numFmt = "0"; }
       ws.getCell(`C${r}`).value = f.nombre;
       ws.getCell(`E${r}`).value = f.horario || "";
       ws.getCell(`G${r}`).value = f.cargo || "DOCENTE";
@@ -198,11 +219,15 @@ function hojaResumen(wb, ctx, indiceHoja, filasHoja) {
     });
   }
 
-  // ── Leyenda de códigos (3 bloques, con conteos por FÓRMULA) ──
-  const rango = `$J$${FILA_PRIMERA}:$${lastL}$${FILA_PRIMERA + FILAS_POR_HOJA - 1}`;
-  fusionar(ws, "B27:K27", "CÓDIGOS DE INDENTIFICACIÓN", { size: 12, align: "left" });
+  // La leyenda, los días no laborables, las observaciones y las firmas van SIEMPRE juntos en
+  // la última página impresa (si no, el bloque de firmas puede quedar solo, sin su leyenda).
+  ws.getRow(L.leyTitulo - 1).addPageBreak();
+
+  // ── Leyenda de códigos (3 bloques, con conteos por FÓRMULA sobre TODA la tabla) ──
+  const rango = `$J$${L.primera}:$${lastL}$${L.ultima}`;
+  fusionar(ws, `B${L.leyTitulo}:K${L.leyTitulo}`, "CÓDIGOS DE INDENTIFICACIÓN", { size: 12, align: "left" });
   const bloque = (colCod, colNom1, colNom2, colEst, codigos, esFusionCod) => {
-    const hdr = 28;
+    const hdr = L.leyHdr;
     if (esFusionCod) fusionar(ws, `${colCod}${hdr}:${letraColumna(colNom1 - 1)}${hdr}`, "COD", { bold: true, fill: GRIS, border: bordeFino });
     else { const c = ws.getCell(`${colCod}${hdr}`); c.value = "COD"; estilo(c, { bold: true, fill: GRIS, border: bordeFino }); }
     fusionar(ws, `${letraColumna(colNom1)}${hdr}:${letraColumna(colNom2)}${hdr}`, "NOMENCLATURA", { bold: true, fill: GRIS, border: bordeFino });
@@ -222,36 +247,36 @@ function hojaResumen(wb, ctx, indiceHoja, filasHoja) {
   bloque("Q", 19, 26, "AA", ["14", "15", "16", "17", "18", "19", "20", "21", "22"], true);
 
   // Días no laborables + observaciones
-  fusionar(ws, "B38:C38", "CANTIDAD DE DIAS NO LABORABLES", { size: 9, align: "left", border: bordeMedio });
-  const dnl = ws.getCell("D38"); dnl.value = feriadosMes.length; dnl.numFmt = "0";
+  fusionar(ws, `B${L.dnl}:C${L.dnl}`, "CANTIDAD DE DIAS NO LABORABLES", { size: 9, align: "left", border: bordeMedio });
+  const dnl = ws.getCell(`D${L.dnl}`); dnl.value = feriadosMes.length; dnl.numFmt = "0";
   estilo(dnl, { bold: true, border: bordeMedio });
   dnl.note = { texts: [{ text: "Días hábiles (lun–vie) del mes que son feriado/no laborable según el calendario del sistema. Es un dato, no una fórmula: se puede corregir a mano." }] };
 
-  fusionar(ws, "B40:C40", "OBSERVACIONES:", { size: 10, align: "left", valign: "top" });
+  fusionar(ws, `B${L.obs}:C${L.obs}`, "OBSERVACIONES:", { size: 10, align: "left", valign: "top" });
   const obs = [
     feriadosMes.length ? `Días no laborables: ${feriadosMes.map(f => `${f.fecha.slice(8)}/${f.fecha.slice(5, 7)} ${f.nombre} (${f.codigo})`).join("; ")}.` : "",
     meta.observaciones || "",
   ].filter(Boolean).join(" ");
-  fusionar(ws, `D40:${letraColumna(Math.min(ultimaCol, 29))}42`, obs, { size: 9, align: "left", valign: "top", wrap: true, border: bordeFino });
+  fusionar(ws, `D${L.obs}:${letraColumna(Math.min(ultimaCol, 29))}${L.obs + 2}`, obs, { size: 9, align: "left", valign: "top", wrap: true, border: bordeFino });
 
   // Sello + firmas
-  fusionar(ws, "A44:B46", "SELLO DEL\nPROGRAMA O\nDEPENDENCIA", { size: 9, color: "FFBFBFBF", wrap: true, border: { top: { style: "dashed" }, left: { style: "dashed" }, bottom: { style: "dashed" }, right: { style: "dashed" } } });
-  fusionar(ws, "C43:E43", "ELABORADO POR:", { size: 9, align: "left" });
-  fusionar(ws, "I43:L43", "AUTORIZADO POR:", { size: 9, align: "left" });
-  fusionar(ws, "S43:V43", "CONFIRMADO POR:", { size: 9, align: "left" });
-  fusionar(ws, "C44:G44", firmas.elaborado?.nombre || "", { size: 9, align: "left" });
-  fusionar(ws, "C45:G45", firmas.elaborado?.cargo || "", { size: 9, bold: true, align: "left" });
-  fusionar(ws, "I44:O44", firmas.autorizado?.nombre || "", { size: 9, align: "left" });
-  fusionar(ws, "I45:O45", firmas.autorizado?.cargo || "", { size: 9, bold: true, align: "left" });
-  fusionar(ws, "S44:Z44", firmas.confirmado?.nombre || "", { size: 9, align: "left" });
+  fusionar(ws, `A${L.selloIni}:B${L.selloFin}`, "SELLO DEL\nPROGRAMA O\nDEPENDENCIA", { size: 9, color: "FFBFBFBF", wrap: true, border: { top: { style: "dashed" }, left: { style: "dashed" }, bottom: { style: "dashed" }, right: { style: "dashed" } } });
+  fusionar(ws, `C${L.firmaEt}:E${L.firmaEt}`, "ELABORADO POR:", { size: 9, align: "left", indent: 1 });
+  fusionar(ws, `I${L.firmaEt}:L${L.firmaEt}`, "AUTORIZADO POR:", { size: 9, align: "left" });
+  fusionar(ws, `S${L.firmaEt}:V${L.firmaEt}`, "CONFIRMADO POR:", { size: 9, align: "left" });
+  fusionar(ws, `C${L.firmaNom}:G${L.firmaNom}`, firmas.elaborado?.nombre || "", { size: 9, align: "left", indent: 1 });
+  fusionar(ws, `C${L.firmaCargo}:G${L.firmaCargo}`, firmas.elaborado?.cargo || "", { size: 9, bold: true, align: "left", indent: 1 });
+  fusionar(ws, `I${L.firmaNom}:O${L.firmaNom}`, firmas.autorizado?.nombre || "", { size: 9, align: "left" });
+  fusionar(ws, `I${L.firmaCargo}:O${L.firmaCargo}`, firmas.autorizado?.cargo || "", { size: 9, bold: true, align: "left" });
+  fusionar(ws, `S${L.firmaNom}:Z${L.firmaNom}`, firmas.confirmado?.nombre || "", { size: 9, align: "left" });
 
   // Pie con huella de integridad
-  fusionar(ws, `A47:${lastL}47`,
-    `Generado por SIGMA PNF · ${meta.generadoEn} · Hoja ${indiceHoja + 1} · Huella de verificación: ${huellaCorta(huella)}` +
+  fusionar(ws, `A${L.pie}:${lastL}${L.pie}`,
+    `Generado por SIGMA PNF · ${meta.generadoEn} · Huella de verificación: ${huellaCorta(huella)}` +
     ` · Estado: ${meta.estadoEtiqueta}`, { size: 8, color: "FF7F7F7F", italic: true, align: "right" });
 
   return ws;
 }
 
-export { hojaResumen, estilo, fusionar, bordearRango, FONT, AZUL, AZUL_OSC, GRIS, AMARILLO, CELESTE, VERDE, ROJO, bordeFino, bordeMedio, refHoja, COL_DIA_1 };
+export { hojaResumen, estilo, fusionar, bordearRango, FONT, AZUL, AZUL_OSC, GRIS, AMARILLO, CELESTE, VERDE, ROJO, bordeFino, bordeMedio, COL_DIA_1 };
 export { NOMBRES_MES, INSTRUCTIVO_CAMPOS, INSTRUCTIVO_NORMAS, CORREO_RRHH, DIA_LIMITE_ENTREGA };

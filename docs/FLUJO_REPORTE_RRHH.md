@@ -30,7 +30,9 @@ Orden de prioridad por persona y día hábil (lun–vie):
 | 1 | Feriado del calendario (`feriados_rrhh`) | 09–11, 13–18 | No (sí si hay escaneo: ¿trabajo extra 19?) |
 | 2 | Novedad registrada (`novedades_rrhh`) | 06, 07, 08, 12, 19, 20, 21, 22 | No (sí si hay escaneo contradictorio) |
 | 3 | Sin clases y sin escaneo | *(en blanco)* | No |
-| 4 | Con clases, sin entrada | **05** | **Sí** |
+| 3b | Con clases, sin entrada, **y nadie de la sede escaneó ese día** (sin cobertura) | *(en blanco)* + aviso | No — ver «Cobertura» |
+| 3c | Docente **sin cédula** | *(fila en blanco)* + aviso | No — ver «Cobertura» |
+| 4 | Con clases, sin entrada, **habiendo cobertura** ese día | **05** | **Sí** |
 | 5 | Entrada tras terminar las clases | **05** | **Sí** |
 | 6 | Entrada > inicio 1ª clase + tolerancia | **02** (01 si hay novedad 01) | **Sí** si es 02 |
 | 7 | Salida < fin última clase − tolerancia | **04** (03 si hay novedad 03) | **Sí** si es 04 |
@@ -44,6 +46,26 @@ sin evidencia**: un día sin clases ni escaneo queda en blanco.
 
 Los códigos que perjudican a la persona (02, 04, 05) siempre pasan por una persona antes
 de autorizar.
+
+### Cobertura: «no hay datos» no es «nadie vino»
+
+Auditado con datos reales (noviembre 2026): no existía **ni un registro QR** en el mes y la
+primera versión generó 748 inasistencias falsas. Regla actual: si en un día hábil **nadie** de la
+sede escaneó, el QR no operó (o se suspendieron las clases) y el sistema **no infiere ausencias**:
+deja las celdas en blanco y lo avisa. Con cobertura parcial (alguien escaneó, otros no), quien no
+escaneó sí es `05` y va a revisión.
+
+Los avisos (`reportes_rrhh.advertencias`) se muestran en la pantalla y en la hoja `VERIFICACION`:
+
+- días hábiles sin ningún registro QR (excluye feriados);
+- docentes **sin cédula** (no pueden marcar por QR; aparecen marcados «SIN C.I.» con la clave
+  interna `SIN-CI-<id>` y la fila en blanco, en vez de omitirse);
+- registros QR con una **cédula que no es de ningún docente** (típico error de tecleo: esa persona
+  figuraría ausente aunque haya venido).
+
+**Autorizar con avisos exige reconocimiento explícito** (`reconoce_advertencias`); queda registrado
+quién y cuándo, también en la auditoría. Las cédulas se comparan normalizadas (`V-12.345.678` =
+`12345678`).
 
 ## Verificación manual
 
@@ -65,8 +87,8 @@ de autorizar.
 | Catálogo de códigos (textos idénticos al formato) | `src/utils/rrhh/codigos.js` |
 | Reglas automáticas | `src/utils/rrhh/resolverCodigos.js` |
 | Estadísticas (referencias corregidas) | `src/utils/rrhh/estadisticas.js` |
-| Libro Excel (5 hojas) | `src/utils/rrhh/libroRRHH.js`, `construirLibro.js` |
-| Migración (tablas, RLS, RPC, feriados 2026–2027) | `docs/supabase/migrations/0105_*.sql` |
+| Libro Excel (4 hojas; **todo el personal en una sola hoja RESUMEN**) | `src/utils/rrhh/libroRRHH.js`, `construirLibro.js` |
+| Migraciones (tablas, RLS, RPC, feriados 2026–2027 · correcciones de auditoría) | `docs/supabase/migrations/0105_*.sql`, `0106_*.sql` |
 | UI | `src/components/asistencias/ReporteRRHH/` — pestaña «Reporte RRHH» |
 | Cron | `api/rrhh-cron.js` + `vercel.json` (`0 10 1 * *` = 06:00 hora de Venezuela) |
 
@@ -81,7 +103,7 @@ programas» ni el de otro programa (verificado contra `usuario_puede_ver_program
 
 ## Puesta en marcha
 
-1. Aplicar `0105_rrhh_reporte_mensual_asistencia.sql` en Supabase.
+1. Aplicar `0105_rrhh_reporte_mensual_asistencia.sql` y `0106_rrhh_auditoria_datos_y_avisos.sql` en Supabase (la 0106 es compatible hacia atrás: el cliente anterior sigue funcionando).
 2. En Vercel → Environment Variables (Production): definir `CRON_SECRET` (`openssl rand -hex 32`).
    Sin él, `/api/rrhh-cron` se niega a correr. Vercel Cron lo envía solo como `Bearer`.
 3. Desplegar. Para repetir un mes a mano:
@@ -100,6 +122,11 @@ programas» ni el de otro programa (verificado contra `usuario_puede_ver_program
 - Las asistencias **no se filtran por programa** (un escaneo en otro PNF cuenta como presente);
   los horarios sí.
 - Un día con feriado muestra el código del feriado **para todos**, tengan o no clases ese día.
+- **Una sola hoja `RESUMEN`** con todo el personal (la tabla crece; leyenda, observaciones y firmas
+  van juntas en la última página y la cabecera se repite en cada página impresa).
+- Una persona que aparece en el horario sin ser persona (p. ej. «Coordinación de deporte y/o
+  cultura») sale en el aviso de «sin cédula»: hay que quitarla del horario, el sistema no puede
+  distinguirla.
 - Metodología de ausentismo = la del formato original (`horas / horas laborables`, jornada
   de 7 h editable). Ver «Diferencias con el archivo original» abajo.
 

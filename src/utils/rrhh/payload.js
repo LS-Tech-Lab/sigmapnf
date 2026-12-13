@@ -3,7 +3,7 @@
 // igual el navegador y la función serverless del cron.
 
 import { diasLaborablesDelMes } from "./calendario.js";
-import { construirMatriz, PARAMETROS_POR_DEFECTO } from "./resolverCodigos.js";
+import { construirMatriz, calcularAdvertencias, PARAMETROS_POR_DEFECTO } from "./resolverCodigos.js";
 
 /** Datos devueltos por rrhh_datos_base → filas con celdas resueltas. */
 export function matrizDesdeDatosBase({ datos, anio, mes, params = PARAMETROS_POR_DEFECTO }) {
@@ -12,13 +12,14 @@ export function matrizDesdeDatosBase({ datos, anio, mes, params = PARAMETROS_POR
     docentes: datos.docentes, dias, horarios: datos.horarios, trimestres: datos.trimestres,
     asistencias: datos.asistencias, feriados: datos.feriados, novedades: datos.novedades, params,
   });
-  return { filas, dias };
+  const advertencias = calcularAdvertencias({ filas, dias, docentes: datos.docentes, asistencias: datos.asistencias, feriados: datos.feriados });
+  return { filas, dias, advertencias };
 }
 
 /** filas → payload para rrhh_guardar_reporte (incluye las celdas vacías: la huella las considera). */
-export function construirPayload({ sede, programa = "", anio, mes, lapso = null, filas, dias, params = PARAMETROS_POR_DEFECTO }) {
+export function construirPayload({ sede, programa = "", anio, mes, lapso = null, filas, dias, advertencias = {}, params = PARAMETROS_POR_DEFECTO }) {
   return {
-    sede_id: sede, programa, anio, mes, lapso,
+    sede_id: sede, programa, anio, mes, lapso, advertencias,
     parametros: { ...params },
     personal: filas.map(({ celdas, ...p }) => p),
     celdas: filas.flatMap(f => dias.map(d => {

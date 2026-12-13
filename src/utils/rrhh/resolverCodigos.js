@@ -15,6 +15,7 @@
 import { partesHoraNormalizadas, timeToMin } from "../time.js";
 import { lapsoParaFecha } from "../lapso.js";
 import { nombreDia } from "./calendario.js";
+import { claveCedula, esSinCedula } from "./cedula.js";
 import {
   CODIGO_NORMAL, CODIGOS_ADVERSOS, normalizarCodigo, esCodigoValido,
 } from "./codigos.js";
@@ -62,6 +63,7 @@ export function resolverCodigoDia({
   bloques = [],            // [{ ini, fin }] clases programadas ese día
   entradaMin = null,       // minutos VE del registro ENTRADA (null = no hay)
   salidaMin = null,        // minutos VE del registro SALIDA
+  sinCobertura = false,    // nadie escaneó en toda la sede ese día: el QR no operó
   params = PARAMETROS_POR_DEFECTO,
 }) {
   const p = { ...PARAMETROS_POR_DEFECTO, ...params };
@@ -93,6 +95,13 @@ export function resolverCodigoDia({
 
   const primeraIni = bloques.length ? Math.min(...bloques.map(b => b.ini)) : null;
   const ultimaFin  = bloques.length ? Math.max(...bloques.map(b => b.fin)) : null;
+
+  // 3b) Día SIN COBERTURA: ninguna persona de la sede escaneó. Lo más probable es que el QR
+  //     no estuviera en uso (o clases suspendidas), no que todos hayan faltado. No se infiere
+  //     una inasistencia de la ausencia total de datos: queda en blanco y se avisa aparte.
+  if (!hayEntrada && sinCobertura) {
+    return { codigo: null, requiereRevision: false, motivo: null };
+  }
 
   // 4) Tenía clases y no hay entrada → inasistencia injustificada (a revisar).
   if (!hayEntrada) {
@@ -178,33 +187,42 @@ export function construirMatriz({
     m.get(k).push(b);
   }
 
-  const regPorCedula = new Map();               // cedula → Map(fecha → {entrada, salida})
+  // Los cruces por cédula usan la clave normalizada ("V-123" == "123").
+  const regPorCedula = new Map();               // clave → Map(fecha → {entrada, salida})
+  const fechasConEntrada = new Set();           // cobertura: días en que ALGUIEN escaneó
   for (const a of asistencias) {
     const min = minutosVE(a.hora_registro);
     if (min === null) continue;
-    if (!regPorCedula.has(a.cedula_docente)) regPorCedula.set(a.cedula_docente, new Map());
-    const m = regPorCedula.get(a.cedula_docente);
+    const k = claveCedula(a.cedula_docente);
+    if (!regPorCedula.has(k)) regPorCedula.set(k, new Map());
+    const m = regPorCedula.get(k);
     const r = m.get(a.fecha) || { entrada: null, salida: null };
     if (a.tipo === "SALIDA") r.salida = r.salida === null ? min : Math.max(r.salida, min);
-    else r.entrada = r.entrada === null ? min : Math.min(r.entrada, min); // la primera entrada del día
+    else { r.entrada = r.entrada === null ? min : Math.min(r.entrada, min); fechasConEntrada.add(a.fecha); }
     m.set(a.fecha, r);
   }
 
   const novPorCedula = new Map();
   for (const n of novedades) {
-    if (!novPorCedula.has(n.cedula)) novPorCedula.set(n.cedula, []);
-    novPorCedula.get(n.cedula).push(n);
+    const k = claveCedula(n.cedula);
+    if (!novPorCedula.has(k)) novPorCedula.set(k, []);
+    novPorCedula.get(k).push(n);
   }
 
   const filas = [];
   for (const d of docentes) {
+    const sinCedula = !!d.sin_cedula || esSinCedula(d.cedula);
+    const clave = claveCedula(d.cedula);
     const clases = clasesPorDoc.get(d.id);
-    const regs = regPorCedula.get(d.cedula);
-    const nov = novPorCedula.get(d.cedula) || [];
+    const regs = sinCedula ? undefined : regPorCedula.get(clave);
+    const nov = sinCedula ? [] : (novPorCedula.get(clave) || []);
     if (!clases && !regs && nov.length === 0) continue; // sin ninguna relación con el mes
 
     const celdas = {};
     for (const dia of dias) {
+      // Quien no tiene cédula no puede marcar por QR ni tener novedades: no se puede
+      // afirmar nada sobre su asistencia. Fila en blanco + aviso (ver calcularAdvertencias).
+      if (sinCedula) { celdas[dia.fecha] = { codigo: null, codigoAuto: null, requiereRevision: false, motivo: null, origen: "AUTO" }; continue; }
       const lapso = lapsoParaFecha(dia.fecha, trimestres);
       const bloques = (lapso && clases?.get(`${lapso}|${nombreDia(dia.dow)}`)) || [];
       const reg = regs?.get(dia.fecha) || { entrada: null, salida: null };
@@ -215,18 +233,47 @@ export function construirMatriz({
         bloques,
         entradaMin: reg.entrada,
         salidaMin: reg.salida,
+        sinCobertura: !fechasConEntrada.has(dia.fecha),
         params,
       });
       celdas[dia.fecha] = { ...r, codigoAuto: r.codigo, origen: "AUTO" };
     }
     filas.push({
-      cedula: d.cedula, nombre: d.nombre,
+      cedula: d.cedula, nombre: d.nombre, docenteId: d.id, sinCedula,
       cargo: d.cargo || "DOCENTE", condicion: d.condicion || null,
       horario: d.horario || null, celdas,
     });
   }
   filas.sort((x, y) => x.nombre.localeCompare(y.nombre, "es"));
   return filas;
+}
+
+/**
+ * Avisos que NO son excepciones de una celda sino huecos en los datos de entrada.
+ * Se guardan con el reporte (reportes_rrhh.advertencias) y exigen reconocimiento
+ * explícito al autorizar: un reporte con huecos no debe firmarse sin saberlo.
+ */
+export function calcularAdvertencias({ filas, dias, docentes = [], asistencias = [], feriados = [] }) {
+  const feriadoSet = new Set(feriados.map(f => f.fecha));
+  const conScan = new Set(asistencias.filter(a => a.tipo !== "SALIDA").map(a => a.fecha));
+  const habiles = dias.filter(d => !feriadoSet.has(d.fecha));
+  const diasSinRegistros = habiles.filter(d => !conScan.has(d.fecha)).map(d => d.fecha);
+
+  const sinCedula = filas.filter(f => f.sinCedula).map(f => ({ id: f.docenteId, nombre: f.nombre }));
+
+  // Registros QR cuya cédula no corresponde a NINGÚN docente de la sede: esa persona
+  // aparecería como ausente aunque haya venido (típico: error de tecleo en el escaneo).
+  const conocidas = new Set(docentes.map(d => claveCedula(d.cedula)).filter(Boolean));
+  const huerfanos = new Map();
+  for (const a of asistencias) {
+    const k = claveCedula(a.cedula_docente);
+    if (!k || conocidas.has(k)) continue;
+    const h = huerfanos.get(k) || { cedula: a.cedula_docente, nombre: a.nombre_docente || "", dias: new Set() };
+    h.dias.add(a.fecha); huerfanos.set(k, h);
+  }
+  const scansHuerfanos = [...huerfanos.values()].map(h => ({ cedula: h.cedula, nombre: h.nombre, dias: [...h.dias].sort() }));
+
+  return { diasSinRegistros, totalDiasHabiles: habiles.length, sinCedula, scansHuerfanos };
 }
 
 /** Cuenta cuántas celdas hay por estado — alimenta las tarjetas de la UI y el cron. */

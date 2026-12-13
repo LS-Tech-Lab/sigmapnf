@@ -28,12 +28,12 @@ export async function obtenerReporte({ sede, programa = "", anio, mes }) {
 export async function generarReporte({ sede, programa = "", anio, mes, params = PARAMETROS_POR_DEFECTO }) {
   const { data, error } = await supabase.rpc("rrhh_datos_base", { p_sede: sede, p_programa: programa, p_anio: anio, p_mes: mes });
   const { datos } = desenvolver(data, error);
-  const { filas, dias } = matrizDesdeDatosBase({ datos, anio, mes, params });
+  const { filas, dias, advertencias } = matrizDesdeDatosBase({ datos, anio, mes, params });
   if (filas.length === 0) {
     throw new ErrorRRHH("No hay docentes con horario, registros QR ni novedades en ese mes para esta sede/programa.", "SIN_PERSONAL");
   }
   const lapso = lapsoDelMes(dias, datos.trimestres);
-  const payload = construirPayload({ sede, programa, anio, mes, lapso, filas, dias, params });
+  const payload = construirPayload({ sede, programa, anio, mes, lapso, filas, dias, advertencias, params });
   const g = await supabase.rpc("rrhh_guardar_reporte", { p_payload: payload });
   desenvolver(g.data, g.error);
   return obtenerReporte({ sede, programa, anio, mes });
