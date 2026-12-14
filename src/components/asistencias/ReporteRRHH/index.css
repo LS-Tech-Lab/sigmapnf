@@ -35,7 +35,7 @@
 .rr-cel { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 24px; padding: 0 4px; border-radius: 4px; border: 1px solid var(--color-border-secondary); font-size: var(--font-size-12); font-weight: 600; background: var(--color-background-primary); color: var(--color-text-primary); }
 button.rr-cel { cursor: pointer; }
 .rr-cel--auto { background: var(--color-success-bg); border-color: var(--color-success-border); color: var(--color-success-text); }
-.rr-cel--pend { background: var(--color-warning-bg); border-color: var(--color-warning-border); color: var(--color-warning-fg); border-style: dashed; }
+.rr-cel--pend { background: var(--color-warning-bg); border-color: var(--color-warning-border); color: var(--color-warning-text); border-style: dashed; }
 .rr-cel--rev  { background: var(--brand-50); border-color: var(--brand-200); color: var(--brand-text-strong); }
 .rr-cel--vacia { background: transparent; border-color: var(--color-border-tertiary); }
 .rr-cel--sel { outline: 2px solid var(--brand-600); outline-offset: 1px; }
