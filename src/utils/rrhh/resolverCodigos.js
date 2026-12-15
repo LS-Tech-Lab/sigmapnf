@@ -276,6 +276,17 @@ export function calcularAdvertencias({ filas, dias, docentes = [], asistencias =
   return { diasSinRegistros, totalDiasHabiles: habiles.length, sinCedula, scansHuerfanos };
 }
 
+/**
+ * Mes sin datos: ningún registro QR en todo el período y ningún día hábil con código
+ * (ni novedad ni corrección manual). No es un reporte terminado: el cron lo omite y la
+ * BD no lo pasa a LISTO (misma regla en la migración 0107).
+ */
+export function mesSinDatos(filas, advertencias) {
+  const { diasSinRegistros = [], totalDiasHabiles = 0 } = advertencias || {};
+  if (totalDiasHabiles === 0 || diasSinRegistros.length < totalDiasHabiles) return false;
+  return !filas.some(f => diasSinRegistros.some(fecha => f.celdas[fecha]?.codigo != null));
+}
+
 /** Cuenta cuántas celdas hay por estado — alimenta las tarjetas de la UI y el cron. */
 export function resumenRevision(filas) {
   let total = 0, auto = 0, pendientes = 0, revisadas = 0, vacias = 0;

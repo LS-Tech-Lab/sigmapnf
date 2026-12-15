@@ -88,7 +88,7 @@ quién y cuándo, también en la auditoría. Las cédulas se comparan normalizad
 | Reglas automáticas | `src/utils/rrhh/resolverCodigos.js` |
 | Estadísticas (referencias corregidas) | `src/utils/rrhh/estadisticas.js` |
 | Libro Excel (4 hojas; **todo el personal en una sola hoja RESUMEN**) | `src/utils/rrhh/libroRRHH.js`, `construirLibro.js` |
-| Migraciones (tablas, RLS, RPC, feriados 2026–2027 · correcciones de auditoría) | `docs/supabase/migrations/0105_*.sql`, `0106_*.sql` |
+| Migraciones (tablas, RLS, RPC, feriados 2026–2027 · correcciones de auditoría) | `docs/supabase/migrations/0105_*.sql`, `0106_*.sql`, `0107_*.sql` (un mes sin datos no queda LISTO ni lo genera el cron) |
 | UI | `src/components/asistencias/ReporteRRHH/` — pestaña «Reporte RRHH» |
 | Cron | `api/rrhh-cron.js` + `vercel.json` (`0 10 1 * *` = 06:00 hora de Venezuela) |
 

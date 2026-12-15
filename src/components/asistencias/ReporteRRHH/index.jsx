@@ -14,7 +14,7 @@ import { useSedeContext } from "../../../context/SedeContext";
 import { mensajeAmigable } from "../../../utils/errorMessages";
 import { NOMBRES_MES, mesAnterior } from "../../../utils/rrhh/calendario";
 import { CODIGOS, normalizarCodigo } from "../../../utils/rrhh/codigos";
-import { resumenRevision } from "../../../utils/rrhh/resolverCodigos";
+import { resumenRevision, mesSinDatos } from "../../../utils/rrhh/resolverCodigos";
 import { DIA_LIMITE_ENTREGA, CORREO_RRHH } from "../../../utils/rrhh/instructivo";
 import { fechaHoyVE } from "../../../utils/time";
 import { etiquetaEstado } from "../../../utils/rrhh/construirLibro";
@@ -37,13 +37,14 @@ const fd = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const hayAvisos = (a) => !!(a?.diasSinRegistros?.length || a?.sinCedula?.length || a?.scansHuerfanos?.length);
 
 /** Huecos en los datos de entrada: no son excepciones de una celda, pero invalidan conclusiones. */
-function AvisosDatos({ avisos }) {
+function AvisosDatos({ avisos, sinDatos }) {
   if (!hayAvisos(avisos)) return null;
   const { diasSinRegistros = [], totalDiasHabiles = 0, sinCedula = [], scansHuerfanos = [] } = avisos;
   const sinNingunDato = totalDiasHabiles > 0 && diasSinRegistros.length === totalDiasHabiles;
   return (
     <section className="rr-aviso" role="status" aria-label="Avisos sobre los datos">
       <h3><i className="ti ti-alert-triangle" aria-hidden="true" /> Revise estos avisos antes de autorizar</h3>
+      {sinDatos && <p><b>Este reporte no está listo y no puede autorizarse:</b> no tiene registros QR, novedades ni códigos cargados en los días hábiles.</p>}
       <ul>
         {diasSinRegistros.length > 0 && (
           <li>
@@ -162,6 +163,7 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
   });
 
   const resumen = useMemo(() => (data ? resumenRevision(data.filas) : null), [data]);
+  const sinDatos = data ? mesSinDatos(data.filas, data.reporte.advertencias) : false;
   const bloqueado = data ? BLOQUEADOS.includes(data.reporte.estado) : false;
 
   const excepciones = useMemo(() => {
@@ -238,7 +240,7 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
             <div className={`rr-card ${resumen.pendientes ? "rr-card--alerta" : "rr-card--ok"}`}><span className="rr-card-n">{resumen.pendientes}</span><span>por revisar</span></div>
             <div className="rr-card"><span className="rr-card-n rr-card-n--txt">{etiquetaEstado(data.reporte.estado)}</span><span>estado</span></div>
           </div>
-          <AvisosDatos avisos={data.reporte.advertencias} />
+          <AvisosDatos avisos={data.reporte.advertencias} sinDatos={sinDatos} />
           <p className="rr-plazo">Entrega a RRHH: hasta el <b>{limite}</b> · correo único <b>{CORREO_RRHH}</b></p>
 
           <div className="ra-header-actions rr-acciones">
@@ -274,7 +276,7 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
                 <label className="rr-check"><input type="checkbox" checked={soloPend} onChange={e => setSoloPend(e.target.checked)} /> Solo pendientes</label>
               </div>
               {excepciones.length === 0 ? (
-                <p className="rr-vacio rr-vacio--ok"><i className="ti ti-circle-check" aria-hidden="true" /> {soloPend ? "No queda nada por revisar." : "Este mes no hubo excepciones."}</p>
+                <p className={sinDatos ? "rr-vacio" : "rr-vacio rr-vacio--ok"}><i className={`ti ${sinDatos ? "ti-info-circle" : "ti-circle-check"}`} aria-hidden="true" /> {sinDatos ? "Todavía no hay datos que revisar." : soloPend ? "No queda nada por revisar." : "Este mes no hubo excepciones."}</p>
               ) : (
                 <div className="rr-scroll"><table className="rr-tabla">
                   <thead><tr><th className="s-th">Persona</th><th className="s-th">Día</th><th className="s-th">Código</th><th className="s-th">Motivo</th><th className="s-th" /></tr></thead>

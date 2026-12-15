@@ -7,7 +7,7 @@ const req = (o = {}) => ({ method: "GET", headers: { authorization: "Bearer s3cr
 const res = () => ({ statusCode: null, body: undefined, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; } });
 const datosBase = { trimestres: [{ lapso: "3-2026", fecha_inicio: "2026-10-05", fecha_fin: "2026-12-18" }],
   horarios: [{ docente_id: 1, dia: "LUNES", hora: "7:00AM-9:00AM", lapso: "3-2026" }],
-  docentes: [{ id: 1, cedula: "V-1", nombre: "PEREZ, ANA" }], asistencias: [], feriados: [], novedades: [] };
+  docentes: [{ id: 1, cedula: "V-1", nombre: "PEREZ, ANA" }], asistencias: [{ cedula_docente: "V-1", fecha: "2026-11-02", tipo: "ENTRADA", hora_registro: "2026-11-02T11:00:00Z" }], feriados: [], novedades: [] };
 
 function router(over = {}) {
   const h = { "/rest/v1/sedes": () => [{ id: "cabimas" }], "_rrhh_programas_con_horario": () => ["PNF Informática"], "_rrhh_datos_base": () => datosBase,
@@ -44,6 +44,19 @@ describe("api/rrhh-cron", () => {
     expect(body.p_payload.advertencias.diasSinRegistros.length).toBeGreaterThan(0);          // sin escaneos → días sin registros
     expect(body.p_payload).toMatchObject({ sede_id: "cabimas", programa: "PNF Informática", anio: 2026, mes: 11, lapso: "3-2026" });
     expect(call[1].headers.Authorization).toBe("Bearer srk");
+  });
+  it("un mes sin ningún registro QR se omite y no se guarda nada", async () => {
+    const f = router({ "_rrhh_datos_base": () => ({ ...datosBase, asistencias: [] }) });
+    vi.stubGlobal("fetch", f); const r = res(); await handler(req(), r);
+    expect(r.statusCode).toBe(200);
+    expect(r.body.omitidos).toEqual([{ reporte: "cabimas / PNF Informática", motivo: "sin registros QR" }]);
+    expect(f.mock.calls.some(c => c[0].includes("_rrhh_guardar_reporte"))).toBe(false);
+  });
+  it("sin registros QR pero con novedades (p. ej. vacaciones) sí genera el borrador", async () => {
+    const novedades = [{ cedula: "V-1", fecha_desde: "2026-11-01", fecha_hasta: "2026-11-30", codigo: "12" }];
+    vi.stubGlobal("fetch", router({ "_rrhh_datos_base": () => ({ ...datosBase, asistencias: [], novedades }) }));
+    const r = res(); await handler(req(), r);
+    expect(r.body.generados).toHaveLength(1);
   });
   it("un reporte ya autorizado se omite, no se pisa", async () => {
     vi.stubGlobal("fetch", router({ "_rrhh_guardar_reporte": () => ({ ok: false, codigo: "REPORTE_BLOQUEADO" }) }));

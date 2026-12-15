@@ -16,6 +16,7 @@
 
 import { timingSafeEqual } from "node:crypto";
 import { fechaHoyVE } from "../src/utils/time.js";
+import { mesSinDatos } from "../src/utils/rrhh/resolverCodigos.js";
 import { mesAnterior } from "../src/utils/rrhh/calendario.js";
 import { matrizDesdeDatosBase, construirPayload, lapsoDelMes } from "../src/utils/rrhh/payload.js";
 
@@ -65,6 +66,7 @@ export default async function handler(req, res) {
           const datos = await rpc("_rrhh_datos_base", { p_sede: sede, p_programa: programa, p_anio: objetivo.anio, p_mes: objetivo.mes });
           const { filas, dias, advertencias } = matrizDesdeDatosBase({ datos, anio: objetivo.anio, mes: objetivo.mes });
           if (filas.length === 0) { resumen.omitidos.push({ reporte: etiqueta, motivo: "sin personal" }); continue; }
+          if (mesSinDatos(filas, advertencias)) { resumen.omitidos.push({ reporte: etiqueta, motivo: "sin registros QR" }); continue; }
           const payload = construirPayload({ sede, programa, anio: objetivo.anio, mes: objetivo.mes, lapso: lapsoDelMes(dias, datos.trimestres), filas, dias, advertencias });
           const r = await rpc("_rrhh_guardar_reporte", { p_payload: payload, p_usuario: null, p_elaborado_nombre: "Generado automáticamente (SIGMA PNF)", p_elaborado_cargo: null });
           if (r.ok) resumen.generados.push({ reporte: etiqueta, estado: r.estado, pendientes: r.pendientes });
