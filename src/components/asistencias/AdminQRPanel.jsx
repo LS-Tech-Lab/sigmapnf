@@ -36,6 +36,7 @@ import { obtenerPendientes, eliminarPendiente, purgarExpirados } from "../../uti
 // manualAttendanceQueue.js para el detalle de cada pieza.
 import { listarSesionesCacheadas } from "../../utils/qrOfflineCache";
 import { encolarAsistenciaManual, contarPendientesManuales } from "../../utils/manualAttendanceQueue";
+import { normalizarCedula, cedulaTieneFormatoValido, MSG_CEDULA_INVALIDA } from "../../utils/cedula";
 // Fix ARCH-15: QRDisplay/formatFechaVE/TURNOS_VISIBLES ya no se definen
 // acá — viven en su propio archivo (QRDisplay.jsx) para que QRProyeccion.jsx
 // no tenga que importar este módulo completo solo para usar esos 3.
@@ -253,11 +254,18 @@ function RegistroManualForm({ turno, programa, fecha, sedeActiva, onCerrar }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!cedula.trim() || !nombre.trim()) return;
+    // Solo dígitos, igual que el escaneo QR: un "V-12345678" crudo quedaría
+    // guardado tal cual y no cruzaría con `docentes` (comparación exacta en SQL).
+    const cedulaNorm = normalizarCedula(cedula);
+    if (!cedulaTieneFormatoValido(cedulaNorm)) {
+      setMsg(MSG_CEDULA_INVALIDA);
+      return;
+    }
     setGuardando(true);
     setMsg(null);
     try {
       await encolarAsistenciaManual({
-        cedula: cedula.trim(), nombre: nombre.trim(), tipo,
+        cedula: cedulaNorm, nombre: nombre.trim(), tipo,
         turno, programa: programa || null, fecha, sede_id: sedeActiva,
       });
       setMsg("Guardado localmente — se sincronizará cuando vuelva la red.");
@@ -280,7 +288,7 @@ function RegistroManualForm({ turno, programa, fecha, sedeActiva, onCerrar }) {
           <span className="qrp-field-label">Cédula del docente</span>
           <input
             type="text" value={cedula} onChange={e => setCedula(e.target.value)}
-            placeholder="V-12345678" className="qrp-input-base" required
+            placeholder="12345678 (solo números)" inputMode="numeric" className="qrp-input-base" required
           />
         </label>
         <label className="qrp-field">

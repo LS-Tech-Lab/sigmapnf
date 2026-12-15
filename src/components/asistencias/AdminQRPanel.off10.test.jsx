@@ -81,7 +81,7 @@ describe("AdminQRPanel — OFF-10: registro manual (opción C)", () => {
   it("guardar el formulario llama a encolarAsistenciaManual con los datos ingresados", async () => {
     renderPanel({ isOffline: true, requiereModoManual: true });
 
-    fireEvent.change(screen.getByPlaceholderText("V-12345678"), { target: { value: "V-9999999" } });
+    fireEvent.change(screen.getByPlaceholderText(/solo números/), { target: { value: "V-9999999" } });
     fireEvent.change(screen.getByLabelText(/Nombre completo/), { target: { value: "Ana Docente" } });
     fireEvent.click(screen.getByRole("button", { name: "Salida" }));
     fireEvent.click(screen.getByRole("button", { name: /Guardar registro/ }));
@@ -89,13 +89,26 @@ describe("AdminQRPanel — OFF-10: registro manual (opción C)", () => {
     await waitFor(() => {
       expect(encolarAsistenciaManual).toHaveBeenCalledWith(
         expect.objectContaining({
-          cedula: "V-9999999",
+          // Se encola en formato canónico (solo dígitos), no el "V-9999999" escrito.
+          cedula: "9999999",
           nombre: "Ana Docente",
           tipo: "SALIDA",
           sede_id: "cabimas",
         })
       );
     });
+  });
+
+  it("una cédula sin formato válido no se encola y muestra el error", async () => {
+    encolarAsistenciaManual.mockClear();
+    renderPanel({ isOffline: true, requiereModoManual: true });
+
+    fireEvent.change(screen.getByPlaceholderText(/solo números/), { target: { value: "V-123" } });
+    fireEvent.change(screen.getByLabelText(/Nombre completo/), { target: { value: "Ana Docente" } });
+    fireEvent.click(screen.getByRole("button", { name: /Guardar registro/ }));
+
+    expect(await screen.findByText(/entre 6 y 9 dígitos/)).toBeTruthy();
+    expect(encolarAsistenciaManual).not.toHaveBeenCalled();
   });
 
   it("el botón 'Cerrar' del formulario lo oculta de nuevo", async () => {

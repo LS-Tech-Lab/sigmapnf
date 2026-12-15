@@ -142,11 +142,12 @@ describe("nameEditing — saveDocenteCedula verifica filas afectadas", () => {
     const deps = baseDeps();
 
     const { saveDocenteCedula } = createNameEditingActions(deps);
-    const res = await saveDocenteCedula("LIZ ARAUJO", " v12345678 ");
+    const res = await saveDocenteCedula("LIZ ARAUJO", " v-12.345.678 ");
 
-    expect(res).toEqual({ success: true, cedulaLimpia: "V12345678" });
+    // Formato canónico: solo dígitos (sin prefijo, guion, puntos ni espacios).
+    expect(res).toEqual({ success: true, cedulaLimpia: "12345678" });
     expect(ups.upsert).toHaveBeenCalledWith(
-      { nombre_raw: "LIZ ARAUJO", nombre_display: "LIZ ARAUJO", cedula: "V12345678", sede_id: "cabimas" },
+      { nombre_raw: "LIZ ARAUJO", nombre_display: "LIZ ARAUJO", cedula: "12345678", sede_id: "cabimas" },
       { onConflict: "sede_id,nombre_raw" }
     );
     expect(deps.showToast).toHaveBeenCalledWith("Cédula vinculada.", "success");
@@ -158,6 +159,7 @@ describe("nameEditing — saveDocenteCedula verifica filas afectadas", () => {
 
     const { saveDocenteCedula } = createNameEditingActions(baseDeps());
     const res = await saveDocenteCedula("JUAN CASTRO", "V7964835");
+    // (se guarda "7964835"; ver el test de normalización más abajo)
 
     expect(res.success).toBe(true);
     expect(supabase.from).toHaveBeenCalledTimes(1);
@@ -170,11 +172,50 @@ describe("nameEditing — saveDocenteCedula verifica filas afectadas", () => {
     const deps = baseDeps();
 
     const { saveDocenteCedula } = createNameEditingActions(deps);
-    const res = await saveDocenteCedula("SANDRA LOPEZ", "V111");
+    const res = await saveDocenteCedula("SANDRA LOPEZ", "V1111111");
 
     expect(res.success).toBe(false);
     expect(deps.showToast).not.toHaveBeenCalledWith("Cédula vinculada.", "success");
     expect(deps.showToast).toHaveBeenCalledWith(expect.stringContaining("No se pudo guardar"), "error");
+  });
+
+  it("guarda solo dígitos en la BD aunque se escriba con prefijo", async () => {
+    const upd = updateBuilder({ data: [{ id: 5 }], error: null });
+    supabase.from.mockReturnValueOnce(upd);
+
+    const { saveDocenteCedula } = createNameEditingActions(baseDeps());
+    const res = await saveDocenteCedula("JUAN CASTRO", "V-7964835");
+
+    expect(res).toEqual({ success: true, cedulaLimpia: "7964835" });
+    expect(upd.update).toHaveBeenCalledWith({ cedula: "7964835" });
+  });
+
+  it.each(["V-123", "ABC", "1234567890", "V-12 34"])(
+    "cédula sin formato válido (%s): no toca la BD y avisa del error",
+    async (entrada) => {
+      const deps = baseDeps();
+      supabase.from.mockClear();
+
+      const { saveDocenteCedula } = createNameEditingActions(deps);
+      const res = await saveDocenteCedula("JUAN CASTRO", entrada);
+
+      expect(res).toEqual({ success: false });
+      expect(supabase.from).not.toHaveBeenCalled();
+      expect(deps.showToast).toHaveBeenCalledWith(expect.stringContaining("entre 6 y 9 dígitos"), "error");
+    }
+  );
+
+  it("campo vacío desvincula la cédula (guarda NULL)", async () => {
+    const upd = updateBuilder({ data: [{ id: 5 }], error: null });
+    supabase.from.mockReturnValueOnce(upd);
+    const deps = baseDeps();
+
+    const { saveDocenteCedula } = createNameEditingActions(deps);
+    const res = await saveDocenteCedula("JUAN CASTRO", "   ");
+
+    expect(res).toEqual({ success: true, cedulaLimpia: "" });
+    expect(upd.update).toHaveBeenCalledWith({ cedula: null });
+    expect(deps.showToast).toHaveBeenCalledWith("Cédula desvinculada.", "success");
   });
 
   it("cédula duplicada (23505) sigue mostrando el mensaje específico", async () => {
@@ -183,7 +224,7 @@ describe("nameEditing — saveDocenteCedula verifica filas afectadas", () => {
     const deps = baseDeps();
 
     const { saveDocenteCedula } = createNameEditingActions(deps);
-    const res = await saveDocenteCedula("ANA FLORIDO", "V222");
+    const res = await saveDocenteCedula("ANA FLORIDO", "V2222222");
 
     expect(res.success).toBe(false);
     expect(deps.showToast).toHaveBeenCalledWith("Esa cédula ya está vinculada a otro docente.", "error");

@@ -158,7 +158,9 @@ export default function DocentesView({ byDocente, conflicts, initialSel, onConsu
                         onChange={e => setCedulaValue(e.target.value)}
                         onKeyDown={e => { if (e.key === "Enter") saveCedulaEdit(); if (e.key === "Escape") setEditingCedula(false); }}
                         autoFocus
-                        placeholder="V-12345678"
+                        placeholder="12345678 (solo números)"
+                        inputMode="numeric"
+                        aria-label="Cédula del docente (solo números)"
                         className="s-input dv-cedula-input"
                       />
                       <button onClick={saveCedulaEdit} disabled={savingCedula} aria-busy={savingCedula} className="dv-btn-save dv-btn-save--sm">{savingCedula ? "Guardando..." : "Guardar"}</button>

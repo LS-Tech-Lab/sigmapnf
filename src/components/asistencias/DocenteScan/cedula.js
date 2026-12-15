@@ -68,23 +68,8 @@ export function avisoStale(datos) {
   return null;
 }
 
-// ── Normalizar cédula ────────────────────────────────────────────────────────
-// Formato canónico: solo dígitos (sin prefijo V-/E-, sin guion).
-// Esto mantiene consistencia con la tabla `docentes` donde las cédulas
-// están almacenadas como números puros (ej: "5174134").
-// El docente puede ingresar "V-5174134", "V5174134" o "5174134" — todos
-// quedan como "5174134" al registrar.
-export function normalizarCedula(raw) {
-  return raw.replace(/[^0-9]/g, "");
-}
-
-// ── Validar formato de cédula ────────────────────────────────────────────────
-// FIX (cedula-validacion-formato): antes la cédula era texto 100% libre, sin
-// ninguna validación. Eso permitía guardar typos como "18341588" en vez de
-// "18341488" (un solo dígito transpuesto), creando una identidad "fantasma"
-// duplicada para el mismo docente — que además rompe el cruce de Ausentes,
-// porque esa cédula nueva nunca coincide con la vinculada en `docentes`.
-// Una cédula venezolana válida tiene entre 6 y 9 dígitos.
-export function cedulaTieneFormatoValido(normalizada) {
-  return /^\d{6,9}$/.test(normalizada);
-}
+// ── Normalizar y validar cédula ──────────────────────────────────────────────
+// Movidas a src/utils/cedula.js (única fuente de verdad, compartida con el
+// perfil del docente y el registro manual). Se reexportan aquí para no
+// romper los imports existentes del flujo de escaneo.
+export { normalizarCedula, cedulaTieneFormatoValido } from "../../../utils/cedula";

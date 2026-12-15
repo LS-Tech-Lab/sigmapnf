@@ -26,6 +26,7 @@ import {
   purgarExpiradosManuales,
   contarPendientesManuales,
 } from '../utils/manualAttendanceQueue';
+import { normalizarCedula, cedulaTieneFormatoValido } from '../utils/cedula';
 
 // Códigos que la RPC registrar_asistencia() devuelve cuando el registro
 // nunca podrá sincronizarse — eliminar de IDB sin reintentar.
@@ -166,9 +167,17 @@ export default function useSyncPendientes(showToast) {
 
     for (const item of pendientes) {
       const { id, cedula, nombre, tipo, turno, programa, fecha, sede_id } = item;
+      // Pendientes encolados antes de normalizar en el formulario pueden traer
+      // "V-12345678". Se envía solo dígitos; si no hay cédula válida el registro
+      // no podrá sincronizarse nunca, así que se descarta en vez de reintentar.
+      const cedulaNorm = normalizarCedula(cedula);
+      if (!cedulaTieneFormatoValido(cedulaNorm)) {
+        try { await eliminarPendienteManual(id); irrecuperables++; } catch { fallidos++; }
+        continue;
+      }
       try {
         const { data } = await supabase.rpc('registrar_asistencia_manual', {
-          p_cedula_docente: cedula,
+          p_cedula_docente: cedulaNorm,
           p_nombre_docente: nombre,
           p_fecha:          fecha,
           p_turno:          turno,

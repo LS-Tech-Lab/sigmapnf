@@ -21,6 +21,7 @@
 import { supabase } from "../../lib/supabase";
 import { logger } from "../../utils/logger";
 import { mensajeAmigable } from "../../utils/errorMessages";
+import { normalizarCedula, cedulaTieneFormatoValido, MSG_CEDULA_INVALIDA } from "../../utils/cedula";
 
 // Valores que admite docentes.condicion (CHECK docentes_condicion_valida, migración 0105).
 export const CONDICIONES_DOCENTE = ["ORDINARIO", "CONTRATADO"];
@@ -88,7 +89,17 @@ export function createNameEditingActions({
   // usada por el módulo de asistencias QR para cruzar el escaneo con el
   // horario real del docente (ver migración 0008, horario_docente_hoy).
   const saveDocenteCedula = async (rawName, cedula) => {
-    const cedulaLimpia = cedula.trim().toUpperCase();
+    // Formato canónico: solo dígitos (ver utils/cedula.js). Antes se guardaba
+    // `trim().toUpperCase()`, de modo que "V-12345678" (el ejemplo que mostraba
+    // la UI) quedaba con prefijo y nunca coincidía con el "12345678" que envía
+    // el escaneo QR: se perdía el horario, el cruce de Ausentes y el reporte
+    // RRHH, y el UNIQUE(sede_id, cedula) no frenaba el duplicado.
+    // Campo vacío = desvincular; texto sin formato válido = error, no se guarda.
+    const cedulaLimpia = normalizarCedula(cedula);
+    if (String(cedula ?? "").trim() !== "" && !cedulaTieneFormatoValido(cedulaLimpia)) {
+      showToast(MSG_CEDULA_INVALIDA, "error");
+      return { success: false };
+    }
     try {
       // FIX (cédulas que "se borran"): un UPDATE sobre una fila inexistente
       // o invisible por RLS responde 204 sin error y con 0 filas afectadas.

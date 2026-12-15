@@ -41,7 +41,7 @@ beforeEach(() => {
 
 function registroManual(overrides = {}) {
   return {
-    cedula: "V-1", nombre: "Docente Uno", tipo: "ENTRADA",
+    cedula: "V-12345678", nombre: "Docente Uno", tipo: "ENTRADA",
     turno: "DIURNO", programa: null, fecha: "2026-08-07", sede_id: "cabimas",
     ...overrides,
   };
@@ -64,8 +64,23 @@ describe("useSyncPendientes — OFF-10: sincronización de la cola manual", () =
     expect(await obtenerPendientesManuales()).toHaveLength(0);
     expect(supabase.rpc).toHaveBeenCalledWith(
       "registrar_asistencia_manual",
-      expect.objectContaining({ p_cedula_docente: "V-1", p_tipo: "ENTRADA", p_fecha: "2026-08-07" })
+      // Un pendiente encolado con prefijo ("V-12345678") se envía en formato canónico.
+      expect.objectContaining({ p_cedula_docente: "12345678", p_tipo: "ENTRADA", p_fecha: "2026-08-07" })
     );
+
+    unmount();
+  });
+
+  it("descarta sin llamar al RPC un pendiente cuya cédula no tiene formato válido", async () => {
+    await encolarAsistenciaManual(registroManual({ cedula: "V-1" }));
+    const showToast = vi.fn();
+
+    const { unmount } = renderHook(() => useSyncPendientes(showToast));
+
+    await waitFor(async () => {
+      expect(await obtenerPendientesManuales()).toHaveLength(0);
+    });
+    expect(supabase.rpc).not.toHaveBeenCalledWith("registrar_asistencia_manual", expect.anything());
 
     unmount();
   });
