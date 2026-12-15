@@ -14,6 +14,7 @@ export default function useNombresCache(userId = null, showToast = null, sedeAct
   const [docenteNames, setDocenteNames] = useState({});
   const [docenteCedulas, setDocenteCedulas] = useState({});
   const [docenteCedulaFuentes, setDocenteCedulaFuentes] = useState({});
+  const [docentePerfiles, setDocentePerfiles] = useState({});
   const [materiaNames, setMateriaNames] = useState({});
 
   // SEDE-6: clave de caché por sede -- sin esto, cambiar de sede activa
@@ -62,6 +63,24 @@ export default function useNombresCache(userId = null, showToast = null, sedeAct
     }
   }, [sedeActiva]);
 
+  // Cargo y condición (columnas de `docentes` que docentes_con_cedula() no devuelve).
+  // Consulta aparte y tolerante a fallos: si falla, la vista muestra los valores
+  // por defecto y el reporte de RRHH no depende de esto.
+  const fetchDocentePerfiles = useCallback(async () => {
+    try {
+      let query = supabase.from("docentes").select("nombre_raw, cargo, condicion");
+      if (sedeActiva) query = query.eq("sede_id", sedeActiva);
+      const { data } = await query;
+      if (Array.isArray(data)) {
+        const p = {};
+        data.forEach(d => { if (d.cargo || d.condicion) p[d.nombre_raw] = { cargo: d.cargo || "", condicion: d.condicion || "" }; });
+        setDocentePerfiles(p);
+      }
+    } catch (err) {
+      logger.warn("No se pudieron cargar cargo/condición de docentes:", err);
+    }
+  }, [sedeActiva]);
+
   const fetchDocenteNames = useCallback(async () => {
     const cachedDocentes = cargarDeCache(cacheKeySede(CACHE_KEYS.docentes), userId, { offlineMode: !navigator.onLine });
     if (cachedDocentes) setDocenteNames(cachedDocentes);
@@ -91,6 +110,7 @@ export default function useNombresCache(userId = null, showToast = null, sedeAct
         setDocenteCedulaFuentes(f);
         guardarEnCache(cacheKeySede(CACHE_KEYS.docentes), m, userId);
         guardarEnCache(cacheKeySede(CACHE_KEYS.docenteCedulas), c, userId);
+        fetchDocentePerfiles();
       }
     } catch (err) {
       // Fallback: consulta directa a la tabla si la RPC aún no existe
@@ -136,7 +156,7 @@ export default function useNombresCache(userId = null, showToast = null, sedeAct
         if (cachedCedulas) setDocenteCedulas(cachedCedulas);
       }
     }
-  }, [userId, showToast, sedeActiva, cacheKeySede]);
+  }, [userId, showToast, sedeActiva, cacheKeySede, fetchDocentePerfiles]);
 
   const fetchMateriaNames = useCallback(async () => {
     const cachedMaterias = cargarDeCache(cacheKeySede(CACHE_KEYS.materias), userId, { offlineMode: !navigator.onLine });
@@ -162,6 +182,7 @@ export default function useNombresCache(userId = null, showToast = null, sedeAct
   const getDocName = useCallback((raw) => docenteNames[raw] || raw, [docenteNames]);
   const getDocCedula = useCallback((raw) => docenteCedulas[raw] || "", [docenteCedulas]);
   const getDocCedulaFuente = useCallback((raw) => docenteCedulaFuentes[raw] || null, [docenteCedulaFuentes]);
+  const getDocPerfil = useCallback((raw) => docentePerfiles[raw] || { cargo: "", condicion: "" }, [docentePerfiles]);
   const getMateriaName = useCallback((raw) => materiaNames[raw] || raw, [materiaNames]);
 
   // Invalida el caché de cédulas para que el próximo fetchDocenteNames
@@ -177,8 +198,8 @@ export default function useNombresCache(userId = null, showToast = null, sedeAct
 
   return {
     programasDisponibles, docenteNames, docenteCedulas, docenteCedulaFuentes, materiaNames,
-    setDocenteNames, setDocenteCedulas, setMateriaNames,
+    setDocenteNames, setDocenteCedulas, setMateriaNames, setDocentePerfiles,
     fetchProgramas, fetchDocenteNames, fetchMateriaNames, invalidarCacheDocentes,
-    getDocName, getDocCedula, getDocCedulaFuente, getMateriaName,
+    getDocName, getDocCedula, getDocCedulaFuente, getDocPerfil, getMateriaName,
   };
 }

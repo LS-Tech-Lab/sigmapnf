@@ -44,6 +44,12 @@ beforeEach(() => {
 
 describe("useNombresCache — flujo con RPC disponible", () => {
   it("usa docentes_con_cedula() e incluye la fuente de la cédula", async () => {
+    // Cargo/condición se leen aparte (docentes_con_cedula() no los devuelve).
+    const selectPerfiles = vi.fn(() => Promise.resolve({
+      data: [{ nombre_raw: "PEREZ JUAN", cargo: "PROFESOR AGREGADO", condicion: "ORDINARIO" }, { nombre_raw: "OTRO", cargo: null, condicion: null }],
+      error: null,
+    }));
+    supabase.from.mockReturnValue({ select: selectPerfiles });
     supabase.rpc.mockResolvedValueOnce({
       data: [
         { nombre_raw: "PEREZ JUAN", nombre_display: "Juan Pérez", cedula: "12345678", cedula_fuente: "qr" },
@@ -63,8 +69,12 @@ describe("useNombresCache — flujo con RPC disponible", () => {
     expect(supabase.rpc).toHaveBeenCalledWith("docentes_con_cedula", {});
     expect(result.current.docenteCedulas["PEREZ JUAN"]).toBe("12345678");
     expect(result.current.docenteCedulaFuentes["PEREZ JUAN"]).toBe("qr");
-    // No debe haber caído al fallback si la RPC respondió bien.
-    expect(supabase.from).not.toHaveBeenCalled();
+    // No debe haber caído al fallback (select("*")) si la RPC respondió bien:
+    // la única lectura directa es la de cargo/condición.
+    expect(selectPerfiles).not.toHaveBeenCalledWith("*");
+    expect(selectPerfiles).toHaveBeenCalledWith("nombre_raw, cargo, condicion");
+    await waitFor(() => expect(result.current.getDocPerfil("PEREZ JUAN")).toEqual({ cargo: "PROFESOR AGREGADO", condicion: "ORDINARIO" }));
+    expect(result.current.getDocPerfil("OTRO")).toEqual({ cargo: "", condicion: "" });
   });
 
   it("SEDE-6: manda p_sede_id cuando hay una sede activa elegida", async () => {

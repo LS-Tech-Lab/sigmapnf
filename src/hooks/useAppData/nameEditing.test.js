@@ -189,3 +189,95 @@ describe("nameEditing — saveDocenteCedula verifica filas afectadas", () => {
     expect(deps.showToast).toHaveBeenCalledWith("Esa cédula ya está vinculada a otro docente.", "error");
   });
 });
+
+// Cargo y condición del docente (columnas de 0105, las pide el formato de RRHH).
+describe("nameEditing — saveDocentePerfil", () => {
+  function updateBuilder(result) {
+    const b = {
+      update: vi.fn(() => b),
+      eq: vi.fn(() => b),
+      select: vi.fn(() => Promise.resolve(result)),
+    };
+    return b;
+  }
+  function upsertBuilder(result) {
+    const b = { upsert: vi.fn(() => b), select: vi.fn(() => Promise.resolve(result)) };
+    return b;
+  }
+
+  it("normaliza (mayúsculas, espacios) y actualiza solo la sede activa", async () => {
+    const upd = updateBuilder({ data: [{ id: 5 }], error: null });
+    supabase.from.mockReturnValueOnce(upd);
+    const deps = baseDeps();
+
+    const { saveDocentePerfil } = createNameEditingActions(deps);
+    const res = await saveDocentePerfil("JUAN CASTRO", { cargo: "  profesor   agregado ", condicion: "contratado" });
+
+    expect(res).toEqual({ success: true, cargoLimpio: "PROFESOR AGREGADO", condicionLimpia: "CONTRATADO" });
+    expect(upd.update).toHaveBeenCalledWith({ cargo: "PROFESOR AGREGADO", condicion: "CONTRATADO" });
+    expect(upd.eq).toHaveBeenCalledWith("nombre_raw", "JUAN CASTRO");
+    expect(upd.eq).toHaveBeenCalledWith("sede_id", "cabimas");
+    expect(deps.logAudit).toHaveBeenCalledWith(expect.objectContaining({ accion: "EDITAR_DOCENTE", entidad: "docentes" }));
+  });
+
+  it("vacíos se guardan como NULL (sin definir)", async () => {
+    const upd = updateBuilder({ data: [{ id: 5 }], error: null });
+    supabase.from.mockReturnValueOnce(upd);
+
+    const { saveDocentePerfil } = createNameEditingActions(baseDeps());
+    const res = await saveDocentePerfil("JUAN CASTRO", { cargo: " ", condicion: "" });
+
+    expect(res.success).toBe(true);
+    expect(upd.update).toHaveBeenCalledWith({ cargo: null, condicion: null });
+  });
+
+  it("condición fuera de ORDINARIO/CONTRATADO: error y no toca la BD", async () => {
+    const deps = baseDeps();
+    const { saveDocentePerfil } = createNameEditingActions(deps);
+    const res = await saveDocentePerfil("JUAN CASTRO", { cargo: "", condicion: "JUBILADO" });
+
+    expect(res.success).toBe(false);
+    expect(supabase.from).not.toHaveBeenCalled();
+    expect(deps.showToast).toHaveBeenCalledWith(expect.stringContaining("Condición no válida"), "error");
+  });
+
+  it("UPDATE con 0 filas: crea la fila del docente con cargo y condición", async () => {
+    const upd = updateBuilder({ data: [], error: null });
+    const ups = upsertBuilder({ data: [{ id: 900 }], error: null });
+    supabase.from.mockReturnValueOnce(upd).mockReturnValueOnce(ups);
+
+    const { saveDocentePerfil } = createNameEditingActions(baseDeps());
+    const res = await saveDocentePerfil("LIZ ARAUJO", { cargo: "docente", condicion: "ordinario" });
+
+    expect(res.success).toBe(true);
+    expect(ups.upsert).toHaveBeenCalledWith(
+      { nombre_raw: "LIZ ARAUJO", nombre_display: "LIZ ARAUJO", cargo: "DOCENTE", condicion: "ORDINARIO", sede_id: "cabimas" },
+      { onConflict: "sede_id,nombre_raw" }
+    );
+  });
+
+  it("UPDATE y upsert sin filas (RLS): devuelve error y NO muestra éxito", async () => {
+    const upd = updateBuilder({ data: [], error: null });
+    const ups = upsertBuilder({ data: [], error: null });
+    supabase.from.mockReturnValueOnce(upd).mockReturnValueOnce(ups);
+    const deps = baseDeps();
+
+    const { saveDocentePerfil } = createNameEditingActions(deps);
+    const res = await saveDocentePerfil("SANDRA LOPEZ", { cargo: "X", condicion: "" });
+
+    expect(res.success).toBe(false);
+    expect(deps.showToast).not.toHaveBeenCalledWith("Datos del docente actualizados.", "success");
+  });
+
+  it("violación del CHECK de la BD (23514) muestra el mensaje específico", async () => {
+    const upd = updateBuilder({ data: null, error: { code: "23514", message: "check" } });
+    supabase.from.mockReturnValueOnce(upd);
+    const deps = baseDeps();
+
+    const { saveDocentePerfil } = createNameEditingActions(deps);
+    const res = await saveDocentePerfil("ANA FLORIDO", { cargo: "", condicion: "ORDINARIO" });
+
+    expect(res.success).toBe(false);
+    expect(deps.showToast).toHaveBeenCalledWith(expect.stringContaining("Condición no válida"), "error");
+  });
+});

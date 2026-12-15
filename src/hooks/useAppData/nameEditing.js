@@ -22,6 +22,9 @@ import { supabase } from "../../lib/supabase";
 import { logger } from "../../utils/logger";
 import { mensajeAmigable } from "../../utils/errorMessages";
 
+// Valores que admite docentes.condicion (CHECK docentes_condicion_valida, migración 0105).
+export const CONDICIONES_DOCENTE = ["ORDINARIO", "CONTRATADO"];
+
 async function unifyNameLegacy(tableName, rawName, newDisplayName, sedeActiva) {
   const { data: existing } = await supabase.from(tableName).select("nombre_raw, nombre_display").ilike("nombre_display", newDisplayName.trim()).neq("nombre_raw", rawName).limit(1);
   if (existing?.length > 0) {
@@ -140,6 +143,58 @@ export function createNameEditingActions({
     } catch (err) { showToast("Error: " + mensajeAmigable(err), "error"); return { success: false }; }
   };
 
+  // Cargo y condición del docente (columnas docentes.cargo / docentes.condicion,
+  // migración 0105): el formato de RRHH los pide. Cargo es texto libre (por
+  // defecto el reporte usa "DOCENTE"); condición solo admite ORDINARIO o
+  // CONTRATADO (CHECK docentes_condicion_valida). Vacío = sin definir (NULL).
+  // Mismo patrón que saveDocenteCedula: se cuentan las filas afectadas y, si el
+  // docente solo existe en el texto del horario, se crea su fila. Aquí el UPDATE
+  // además se limita a la sede activa para no tocar un docente homónimo de otra.
+  const saveDocentePerfil = async (rawName, { cargo, condicion } = {}) => {
+    const cargoLimpio = String(cargo ?? "").trim().replace(/\s+/g, " ").toUpperCase();
+    const condicionLimpia = String(condicion ?? "").trim().toUpperCase();
+    if (condicionLimpia && !CONDICIONES_DOCENTE.includes(condicionLimpia)) {
+      showToast("Condición no válida: use Ordinario o Contratado.", "error");
+      return { success: false };
+    }
+    if (cargoLimpio.length > 80) {
+      showToast("El cargo es demasiado largo (máximo 80 caracteres).", "error");
+      return { success: false };
+    }
+    const cambios = { cargo: cargoLimpio || null, condicion: condicionLimpia || null };
+    try {
+      let consulta = supabase.from("docentes").update(cambios).eq("nombre_raw", rawName);
+      if (sedeActiva) consulta = consulta.eq("sede_id", sedeActiva);
+      let { data: filas, error: updateError } = await consulta.select("id");
+      if (!updateError && (!filas || filas.length === 0)) {
+        if (!cargoLimpio && !condicionLimpia) {
+          showToast("Datos del docente actualizados.", "success");
+          return { success: true, cargoLimpio, condicionLimpia };
+        }
+        const res = await supabase
+          .from("docentes")
+          .upsert(
+            { nombre_raw: rawName, nombre_display: rawName, ...cambios, ...(sedeActiva ? { sede_id: sedeActiva } : {}) },
+            { onConflict: "sede_id,nombre_raw" }
+          )
+          .select("id");
+        updateError = res.error;
+        filas = res.data;
+        if (!updateError && (!filas || filas.length === 0)) {
+          showToast("No se pudo guardar: sin permiso o sede incorrecta.", "error");
+          return { success: false };
+        }
+      }
+      if (updateError) {
+        showToast(updateError.code === "23514" ? "Condición no válida: use Ordinario o Contratado." : "Error: " + mensajeAmigable(updateError), "error");
+        return { success: false };
+      }
+      showToast("Datos del docente actualizados.", "success");
+      logAudit?.({ accion: "EDITAR_DOCENTE", entidad: "docentes", resumen: `Cargo y condición de "${rawName}" actualizados a "${cargoLimpio || "(vacío)"}" / "${condicionLimpia || "(vacío)"}"` });
+      return { success: true, cargoLimpio, condicionLimpia };
+    } catch (err) { showToast("Error: " + mensajeAmigable(err), "error"); return { success: false }; }
+  };
+
   const saveMateriaName = async (rawName, displayName) => {
     try {
       const { data: materiaRow, error: findError } = await supabase
@@ -175,5 +230,5 @@ export function createNameEditingActions({
     } catch (err) { showToast("Error: " + mensajeAmigable(err), "error"); return { success: false }; }
   };
 
-  return { saveDocenteName, saveDocenteCedula, saveMateriaName };
+  return { saveDocenteName, saveDocenteCedula, saveDocentePerfil, saveMateriaName };
 }

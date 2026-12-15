@@ -42,7 +42,7 @@ export default function useAppData(lapso, logAudit = null, userId = null, sedeAc
     programasDisponibles, docenteNames, docenteCedulas, docenteCedulaFuentes, materiaNames,
     setDocenteNames, setDocenteCedulas, setMateriaNames,
     fetchProgramas, fetchDocenteNames, fetchMateriaNames, invalidarCacheDocentes,
-    getDocName, getDocCedula, getDocCedulaFuente, getMateriaName,
+    getDocName, getDocCedula, getDocCedulaFuente, getDocPerfil, getMateriaName, setDocentePerfiles,
   } = useNombresCache(userId, showToast, sedeActiva);
 
   const {
@@ -60,7 +60,7 @@ export default function useAppData(lapso, logAudit = null, userId = null, sedeAc
     lapso, selectedPrograma, data, refreshKey: conflictsRefreshKey, sedeActiva,
   });
 
-  const { saveDocenteName, saveDocenteCedula: saveDocenteCedulaBase, saveMateriaName } = createNameEditingActions({
+  const { saveDocenteName, saveDocenteCedula: saveDocenteCedulaBase, saveDocentePerfil: saveDocentePerfilBase, saveMateriaName } = createNameEditingActions({
     logAudit, showToast, selectedPrograma, setDocenteNames, setMateriaNames,
     fetchDocenteNames, fetchMateriaNames, fetchHorarios, setConflictsRefreshKey,
     sedeActiva,
@@ -80,6 +80,19 @@ export default function useAppData(lapso, logAudit = null, userId = null, sedeAc
     }
     return res;
   }, [saveDocenteCedulaBase, setDocenteCedulas]);
+
+  // Igual que la cédula: aplica a la caché local el cargo/condición guardados.
+  const saveDocentePerfil = useCallback(async (rawName, perfil) => {
+    const res = await saveDocentePerfilBase(rawName, perfil);
+    if (res.success) {
+      setDocentePerfiles(prev => {
+        const next = { ...prev };
+        if (res.cargoLimpio || res.condicionLimpia) next[rawName] = { cargo: res.cargoLimpio, condicion: res.condicionLimpia }; else delete next[rawName];
+        return next;
+      });
+    }
+    return res;
+  }, [saveDocentePerfilBase, setDocentePerfiles]);
 
   // UX-14: edición/borrado in-line de bloques de horario desde TurnoGrid.
   // SEDE-3: no necesita sedeActiva — opera por UPDATE/DELETE sobre un `id`
@@ -125,7 +138,7 @@ export default function useAppData(lapso, logAudit = null, userId = null, sedeAc
     previewData, cancelPreview, confirmPreview,
     // Fix OFF-12: cola de cargas de Excel pendientes de reintentar
     cargasExcelPendientes, reintentarCargaExcel, descartarCargaExcelPendiente,
-    saveDocenteName, saveDocenteCedula, saveMateriaName, getDocName, getDocCedula, getDocCedulaFuente, getMateriaName,
+    saveDocenteName, saveDocenteCedula, saveDocentePerfil, saveMateriaName, getDocName, getDocCedula, getDocCedulaFuente, getDocPerfil, getMateriaName,
     saveClase, deleteClase, createClase,
     logAudit,
   };

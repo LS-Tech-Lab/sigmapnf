@@ -278,6 +278,8 @@ export default function HorariosLayout({
                 getDocCedula={appData.getDocCedula}
                 getDocCedulaFuente={appData.getDocCedulaFuente}
                 onSaveDocenteCedula={permisos.puedeEditarDocentes ? appData.saveDocenteCedula : null}
+                getDocPerfil={appData.getDocPerfil}
+                onSaveDocentePerfil={permisos.puedeEditarDocentes ? appData.saveDocentePerfil : null}
                 modoConsulta={modoConsulta}
                 lapso={lapso}
               />

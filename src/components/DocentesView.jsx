@@ -6,11 +6,14 @@ import Avatar from './Avatar';
 import StatCard from './StatCard';
 import './DocentesView.css';
 
-export default function DocentesView({ byDocente, conflicts, initialSel, onConsumeNav, getDocName, onSaveDocenteName, getDocCedula, onSaveDocenteCedula, modoConsulta, lapso }) {
+export default function DocentesView({ byDocente, conflicts, initialSel, onConsumeNav, getDocName, onSaveDocenteName, getDocCedula, onSaveDocenteCedula, getDocPerfil, onSaveDocentePerfil, modoConsulta, lapso }) {
   const sorted = Object.keys(byDocente).sort();
   const [sel, setSel] = useState(initialSel || null), [search, setSearch] = useState("");
   const [editingName, setEditingName] = useState(false), [editValue, setEditValue] = useState(""), [saving, setSaving] = useState(false);
   const [editingCedula, setEditingCedula] = useState(false), [cedulaValue, setCedulaValue] = useState(""), [savingCedula, setSavingCedula] = useState(false);
+
+  const [editingPerfil, setEditingPerfil] = useState(false), [cargoValue, setCargoValue] = useState(""), [condicionValue, setCondicionValue] = useState(""), [savingPerfil, setSavingPerfil] = useState(false);
+  const perfilSel = sel && getDocPerfil ? getDocPerfil(sel) : { cargo: "", condicion: "" };
 
   // M-4: contar docentes sin cédula para el indicador de completitud
   const sinCedula = useMemo(
@@ -25,7 +28,7 @@ export default function DocentesView({ byDocente, conflicts, initialSel, onConsu
   // nuevo getDocName → efecto se re-ejecuta → sobreescribe editValue mientras el modal
   // sigue abierto, causando que haya que guardar dos veces.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { if (sel) { setEditValue(getDocName(sel)); setCedulaValue(getDocCedula ? getDocCedula(sel) : ""); } }, [sel]);
+  useEffect(() => { if (sel) { setEditValue(getDocName(sel)); setCedulaValue(getDocCedula ? getDocCedula(sel) : ""); setEditingPerfil(false); } }, [sel]);
 
   const hasConflict = (name) => conflicts.some(c => c.docente === name);
   const selEntries = useMemo(() => byDocente[sel] || [], [byDocente, sel]);
@@ -58,6 +61,15 @@ export default function DocentesView({ byDocente, conflicts, initialSel, onConsu
         if (res.targetRaw) setSel(res.targetRaw);
       }
     } else setEditingName(false);
+  };
+
+  const abrirPerfil = () => { setCargoValue(perfilSel.cargo || ""); setCondicionValue(perfilSel.condicion || ""); setEditingPerfil(true); };
+  const savePerfilEdit = async () => {
+    if (!sel || !onSaveDocentePerfil) { setEditingPerfil(false); return; }
+    setSavingPerfil(true);
+    const res = await onSaveDocentePerfil(sel, { cargo: cargoValue, condicion: condicionValue });
+    setSavingPerfil(false);
+    if (res.success) setEditingPerfil(false);
   };
 
   const saveCedulaEdit = async () => {
@@ -164,6 +176,34 @@ export default function DocentesView({ byDocente, conflicts, initialSel, onConsu
                     </>
                   )}
                 </div>
+                {getDocPerfil && (
+                  <div className="dv-cedula-row dv-perfil-row">
+                    {editingPerfil ? (
+                      <>
+                        <label htmlFor="dv-cargo" className="dv-cedula-label"><i className="ti ti-briefcase" aria-hidden="true" /> Cargo:</label>
+                        <input id="dv-cargo" value={cargoValue} onChange={e => setCargoValue(e.target.value)} onKeyDown={e => { if (e.key === "Enter") savePerfilEdit(); if (e.key === "Escape") setEditingPerfil(false); }} autoFocus maxLength={80} placeholder="DOCENTE" className="s-input dv-cargo-input" />
+                        <label htmlFor="dv-condicion" className="dv-cedula-label">Condición:</label>
+                        <select id="dv-condicion" value={condicionValue} onChange={e => setCondicionValue(e.target.value)} className="s-select">
+                          <option value="">Sin definir</option>
+                          <option value="ORDINARIO">Ordinario</option>
+                          <option value="CONTRATADO">Contratado</option>
+                        </select>
+                        <button onClick={savePerfilEdit} disabled={savingPerfil} aria-busy={savingPerfil} className="dv-btn-save dv-btn-save--sm">{savingPerfil ? "Guardando..." : "Guardar"}</button>
+                        <button onClick={() => setEditingPerfil(false)} className="dv-btn-cancel dv-btn-cancel--sm">Cancelar</button>
+                      </>
+                    ) : (
+                      <>
+                        <span className="dv-cedula-label"><i className="ti ti-briefcase" aria-hidden="true" /> Cargo:</span>
+                        <span className={`dv-perfil-value${perfilSel.cargo ? "" : " dv-perfil-value--unset"}`}>{perfilSel.cargo || "DOCENTE (por defecto)"}</span>
+                        <span className="dv-cedula-label">Condición:</span>
+                        <span className={`dv-perfil-value${perfilSel.condicion ? "" : " dv-perfil-value--unset"}`}>{perfilSel.condicion ? perfilSel.condicion.charAt(0) + perfilSel.condicion.slice(1).toLowerCase() : "sin definir"}</span>
+                        {onSaveDocentePerfil && (
+                          <button onClick={abrirPerfil} title="Editar cargo y condición" aria-label="Editar cargo y condición" className="dv-edit-btn dv-edit-btn--sm"><i className="ti ti-pencil" aria-hidden="true" /></button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
               <div className="dv-trayecto-badges">{[...new Set(selEntries.map(e => e.trayecto))].sort().map(t => <span key={t} className={`dv-trayecto-badge ${trayectoClass(t)}`}>T.{t}</span>)}</div>
             </div>
@@ -172,7 +212,7 @@ export default function DocentesView({ byDocente, conflicts, initialSel, onConsu
                 anuncio a a11y (comparten una sola región: solo una edición
                 inline está activa a la vez en este panel) */}
             <div className="sr-only" role="status" aria-live="polite">
-              {(saving || savingCedula) ? "Guardando cambios, por favor espera." : ""}
+              {(saving || savingCedula || savingPerfil) ? "Guardando cambios, por favor espera." : ""}
             </div>
             {selConflicts.map((c, i) => (
               <div key={i} className="dv-conflict-card">

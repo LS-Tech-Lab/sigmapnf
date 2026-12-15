@@ -98,6 +98,10 @@
 .dv-cedula-label { font-size: var(--font-size-12); color: var(--color-text-tertiary); font-weight: 500; display: inline-flex; align-items: center; gap: 5px; }
 .dv-cedula-value { font-size: var(--font-size-12); font-family: monospace; font-weight: 700; }
 .dv-cedula-value--set { color: var(--color-text-primary); }
+.dv-perfil-row { flex-wrap: wrap; }
+.dv-cargo-input { font-size: var(--font-size-13); font-weight: 600; width: 180px; }
+.dv-perfil-value { font-size: var(--font-size-12); font-weight: 700; color: var(--color-text-primary); }
+.dv-perfil-value--unset { color: var(--color-text-tertiary); font-weight: 500; }
 .dv-cedula-value--unset { color: var(--color-border-secondary); }
 
 .dv-trayecto-badges { display: flex; gap: 8px; flex-wrap: wrap; }

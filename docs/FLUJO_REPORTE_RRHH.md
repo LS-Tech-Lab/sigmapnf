@@ -108,7 +108,8 @@ programas» ni el de otro programa (verificado contra `usuario_puede_ver_program
    Sin él, `/api/rrhh-cron` se niega a correr. Vercel Cron lo envía solo como `Bearer`.
 3. Desplegar. Para repetir un mes a mano:
    `curl -H "Authorization: Bearer $CRON_SECRET" "https://<dominio>/api/rrhh-cron?anio=2026&mes=11"`.
-4. Completar `docentes.cargo` y `docentes.condicion` (ORDINARIO/CONTRATADO): el formato los
+4. Completar cargo y condición (ORDINARIO/CONTRATADO) de cada docente en Horarios → Docentes
+   (lápiz junto a «Cargo / Condición», igual que la cédula): el formato los
    pide; si faltan, el reporte usa «DOCENTE» y deja CONDICIÓN en blanco.
 5. **Verificar `feriados_rrhh`** contra el calendario oficial de la universidad. La semilla
    son los feriados nacionales (LOTTT art. 184) y La Chinita; los propios de la UNERMB
