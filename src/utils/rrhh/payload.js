@@ -4,22 +4,39 @@
 
 import { diasLaborablesDelMes } from "./calendario.js";
 import { construirMatriz, calcularAdvertencias, PARAMETROS_POR_DEFECTO } from "./resolverCodigos.js";
+import { construirMatrizAdmin, detectarChoques, TIPO_ADMIN, TIPO_DOCENTE } from "./admin.js";
+import { claveCedula } from "./cedula.js";
 
-/** Datos devueltos por rrhh_datos_base → filas con celdas resueltas. */
+/** Datos devueltos por rrhh_datos_base → filas con celdas resueltas (docentes o administrativos según `datos.tipo`). */
 export function matrizDesdeDatosBase({ datos, anio, mes, params = PARAMETROS_POR_DEFECTO }) {
   const dias = diasLaborablesDelMes(anio, mes);
-  const filas = construirMatriz({
-    docentes: datos.docentes, dias, horarios: datos.horarios, trimestres: datos.trimestres,
-    asistencias: datos.asistencias, feriados: datos.feriados, novedades: datos.novedades, params,
+  const tipo = datos.tipo === TIPO_ADMIN ? TIPO_ADMIN : TIPO_DOCENTE;
+
+  const filas = tipo === TIPO_ADMIN
+    ? construirMatrizAdmin({
+        personal: datos.personal, dias, bloques: datos.bloques_admin, trimestres: datos.trimestres,
+        asistencias: datos.asistencias, feriados: datos.feriados, novedades: datos.novedades, params,
+      })
+    : construirMatriz({
+        docentes: datos.docentes, dias, horarios: datos.horarios, trimestres: datos.trimestres,
+        asistencias: datos.asistencias, feriados: datos.feriados, novedades: datos.novedades, params,
+      });
+
+  // Los choques solo importan para las personas que están en ESTE reporte.
+  const enReporte = new Set(filas.map(f => claveCedula(f.cedula)));
+  const choquesHorario = detectarChoques(datos.cruce).filter(c => enReporte.has(claveCedula(c.cedula)));
+
+  const advertencias = calcularAdvertencias({
+    filas, dias, docentes: datos.docentes || [], asistencias: datos.asistencias, feriados: datos.feriados,
+    sugerencias: datos.sugerencias_cedula || [], cedulasConocidas: datos.cedulas_conocidas || [], choquesHorario,
   });
-  const advertencias = calcularAdvertencias({ filas, dias, docentes: datos.docentes, asistencias: datos.asistencias, feriados: datos.feriados });
-  return { filas, dias, advertencias };
+  return { filas, dias, advertencias, tipo };
 }
 
 /** filas → payload para rrhh_guardar_reporte (incluye las celdas vacías: la huella las considera). */
-export function construirPayload({ sede, programa = "", anio, mes, lapso = null, filas, dias, advertencias = {}, params = PARAMETROS_POR_DEFECTO }) {
+export function construirPayload({ sede, programa = "", tipo = TIPO_DOCENTE, anio, mes, lapso = null, filas, dias, advertencias = {}, params = PARAMETROS_POR_DEFECTO }) {
   return {
-    sede_id: sede, programa, anio, mes, lapso, advertencias,
+    sede_id: sede, tipo, programa, anio, mes, lapso, advertencias,
     parametros: { ...params },
     personal: filas.map(({ celdas, ...p }) => p),
     celdas: filas.flatMap(f => dias.map(d => {

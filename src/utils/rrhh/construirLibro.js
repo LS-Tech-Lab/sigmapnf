@@ -4,6 +4,7 @@
 import { CODIGOS } from "./codigos.js";
 import { NOMBRES_MES } from "./calendario.js";
 import { esSinCedula } from "./cedula.js";
+import { textoChoque } from "./admin.js";
 import {
   hojaResumen, layoutResumen, letraColumna, cedulaParaCelda, estilo, fusionar,
   AZUL, AZUL_OSC, GRIS, AMARILLO, CELESTE, VERDE, ROJO, bordeFino, bordeMedio, COL_DIA_1,
@@ -136,6 +137,7 @@ function hojaVerificacion(wb, ctx) {
 
   const limite = (() => { const m = meta.mes === 12 ? 1 : meta.mes + 1; const a = meta.mes === 12 ? meta.anio + 1 : meta.anio; return `${String(DIA_LIMITE_ENTREGA).padStart(2, "0")}/${String(m).padStart(2, "0")}/${a}`; })();
   const kv = [
+    ["Tipo de reporte", meta.tipo === "ADMINISTRATIVO" ? "PERSONAL ADMINISTRATIVO" : "PERSONAL DOCENTE"],
     ["Estado", etiquetaEstado(meta.estado)],
     ["Generado", meta.generadoEn],
     ["Fecha límite de entrega a RRHH", `${limite} (los ${DIA_LIMITE_ENTREGA} primeros días del mes, sin excepción)`],
@@ -163,7 +165,14 @@ function hojaVerificacion(wb, ctx) {
       `${av.diasSinRegistros.map(fd).join(", ")}. Esos días quedaron EN BLANCO: cuando nadie escanea en toda la sede, el sistema no puede saber si hubo clases, así que no infiere inasistencias. Si fueron días de suspensión, regístrelos como día no laborable; si no, complete las celdas a mano.`]);
   }
   if (av.sinCedula?.length) {
-    avisos.push([`Docentes SIN CÉDULA: ${av.sinCedula.length}`, `${av.sinCedula.map(x => x.nombre).join("; ")}. No pueden marcar asistencia por QR; sus días están en blanco. Registre la cédula en Docentes y regenere el reporte.`]);
+    avisos.push([`Docentes SIN CÉDULA: ${av.sinCedula.length}`, `${av.sinCedula.map(x => x.nombre + (x.sugerida ? ` → sugerida ${x.sugerida.cedula} (${x.sugerida.registros} reg. QR)` : "")).join("; ")}. No pueden marcar asistencia por QR; sus días están en blanco. Vincule la cédula en Docentes (las sugeridas son lo que la persona tecleó al escanear: confírmelas) y regenere el reporte.`]);
+  }
+  if (av.sinHorario?.length) {
+    avisos.push([`Administrativos SIN HORARIO: ${av.sinHorario.length}`, `${av.sinHorario.map(x => x.nombre).join("; ")}. No tienen ningún bloque administrativo definido en este período: su fila está en blanco. Defina su horario y regenere el reporte.`]);
+  }
+  if (av.choquesHorario?.length) {
+    const max = 15, lista = av.choquesHorario.slice(0, max).map(textoChoque).join(" | ");
+    avisos.push([`Choques horario administrativo / clases: ${av.choquesHorario.length}`, `${lista}${av.choquesHorario.length > max ? ` | …y ${av.choquesHorario.length - max} más` : ""}. Es solo una advertencia: no impide autorizar, pero la persona no puede estar en dos sitios a la vez.`]);
   }
   if (av.scansHuerfanos?.length) {
     avisos.push([`Registros QR con cédula DESCONOCIDA: ${av.scansHuerfanos.length}`, `${av.scansHuerfanos.map(x => `${x.cedula}${x.nombre ? ` (${x.nombre})` : ""} · ${x.dias.map(fd).join(", ")}`).join("; ")}. Pueden ser errores de tecleo: esa persona figuraría ausente aunque haya venido.`]);
@@ -256,7 +265,7 @@ export function construirLibro(ExcelJS, d) {
     programa: (reporte.programa || "TODOS LOS PROGRAMAS").toUpperCase(),
     extension: (reporte.extension || reporte.sedeNombre || reporte.sede || "").toUpperCase(),
     anio: reporte.anio, mes: reporte.mes, mesNombre: NOMBRES_MES[reporte.mes - 1], lapso: reporte.lapso || "",
-    estado: reporte.estado, estadoEtiqueta: etiquetaEstado(reporte.estado),
+    tipo: reporte.tipo || "DOCENTE", estado: reporte.estado, estadoEtiqueta: etiquetaEstado(reporte.estado),
     generadoEn: reporte.generadoEn, observaciones: reporte.observaciones || "", parametros,
   };
   const feriadosMes = feriados.filter(f => dias.some(x => x.fecha === f.fecha));

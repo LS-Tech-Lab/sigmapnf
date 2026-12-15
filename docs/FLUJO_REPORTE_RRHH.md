@@ -63,9 +63,55 @@ Los avisos (`reportes_rrhh.advertencias`) se muestran en la pantalla y en la hoj
 - registros QR con una **cédula que no es de ningún docente** (típico error de tecleo: esa persona
   figuraría ausente aunque haya venido).
 
+**Sugerencia de cédula (0108).** Escanear el QR **no** completa la ficha del docente (lo tecleado es
+autodeclarado y puede tener errores), así que una ficha creada desde el horario sigue sin cédula
+hasta que alguien la vincule en **Docentes → ficha del docente → Cédula**. Para ahorrar esa búsqueda,
+el aviso propone la cédula cuando los registros QR de esa sede ya la contienen:
+`Yerlyn Acurero → sugerida 15849407 (3 registros QR)`. Solo se sugiere si el nombre coincide
+exactamente (sin mayúsculas ni espacios, igual que `docentes_con_cedula`), **todos** esos registros
+usan la misma cédula y esa cédula no pertenece a otro docente. Nunca se vincula sola.
+
 **Autorizar con avisos exige reconocimiento explícito** (`reconoce_advertencias`); queda registrado
 quién y cuándo, también en la auditoría. Las cédulas se comparan normalizadas (`V-12.345.678` =
 `12345678`).
+
+## Personal administrativo (segundo archivo, migración 0109)
+
+RRHH recibe **dos archivos**: uno de docentes y otro de personal administrativo. En la pantalla «Reporte RRHH»
+el selector **Docentes / Administrativos** elige cuál se genera; el Excel de cada uno se llama
+`ASISTENCIA_RRHH_DOCENTES_…` / `ASISTENCIA_RRHH_ADMINISTRATIVOS_…`. El cron del día 1 genera ambos.
+
+**Quién y cuándo.** El personal se registra en la pestaña **Personal administrativo** (cédula, cargo, condición,
+programa o dependencia) y su horario se define **una vez por trimestre** con una cuadrícula: por persona y día,
+bloque **Matutino 07:30–13:00** y/o **Vespertino 13:00–17:30**. Cada toque se guarda al instante y hay «copiar del
+trimestre anterior». Los permisos son los de docentes: `puedeEditarDocentes` (personal) y `puedeEditarHorarios`
+(horarios); ver el reporte usa `puedeVerReporteRRHH`.
+
+**Reglas del archivo administrativo** (mismo resolvedor de códigos que docentes):
+
+| Situación | Código |
+|---|---|
+| Día con bloque y entrada/salida dentro de la tolerancia (10 min) | `N` |
+| Llega después del inicio del primer bloque + tolerancia | `02` (a revisar) |
+| Sale antes del fin del último bloque − tolerancia | `04` (a revisar) |
+| Día con bloque, sin entrada, **habiendo cobertura** ese día | `05` (a revisar) |
+| Día **sin** bloque administrativo | en blanco (aunque haya escaneado: puede haber venido por sus clases; nunca se inventa una `N`) |
+| Feriado / novedad (vacaciones, reposo, permiso…) | igual que en docentes |
+| Persona sin ningún bloque en el período | fila en blanco + aviso «sin horario» (exige reconocimiento al autorizar) |
+
+La columna HORARIO del formato sale de los bloques: `MATUTINO`, `VESPERTINO` o `MATUTINO Y VESPERTINO`.
+
+**Persona con doble rol (administrativa y docente).** Se identifica por la **misma cédula** y aparece en **ambos**
+archivos. Cada archivo se evalúa contra *sus* bloques con el **mismo par entrada/salida del día**: la base solo
+admite una ENTRADA y una SALIDA por persona, día y sede, así que quien combina oficina y clases marca **al empezar y
+al terminar su jornada**, sin marcas al mediodía. Una SALIDA marcada a mediodía cuenta como salida anticipada en el
+archivo de docentes (queda a revisión). Las **novedades** tienen un *ámbito* (`TODOS`, `DOCENTE`, `ADMINISTRATIVO`):
+un reposo médico aplica a ambos; «faltó a clases pero cumplió su horario administrativo» aplica solo a docentes.
+
+**Choques** (bloque administrativo vs. clase de la misma persona): **solo advertencia**, nunca bloquean. Se avisan al
+definir el horario (en vivo, con los minutos de solape) y en los dos reportes. Tocarse en el borde (clase a las 13:00
+tras un matutino que termina a las 13:00) no es choque. Un choque puede aparecer más tarde si una clase se reprograma
+a mitad de trimestre; por eso también se revisa al generar el reporte.
 
 ## Verificación manual
 
@@ -88,7 +134,7 @@ quién y cuándo, también en la auditoría. Las cédulas se comparan normalizad
 | Reglas automáticas | `src/utils/rrhh/resolverCodigos.js` |
 | Estadísticas (referencias corregidas) | `src/utils/rrhh/estadisticas.js` |
 | Libro Excel (4 hojas; **todo el personal en una sola hoja RESUMEN**) | `src/utils/rrhh/libroRRHH.js`, `construirLibro.js` |
-| Migraciones (tablas, RLS, RPC, feriados 2026–2027 · correcciones de auditoría) | `docs/supabase/migrations/0105_*.sql`, `0106_*.sql`, `0107_*.sql` (un mes sin datos no queda LISTO ni lo genera el cron) |
+| Migraciones (tablas, RLS, RPC, feriados 2026–2027 · correcciones de auditoría · personal administrativo) | `docs/supabase/migrations/0105_*.sql` a `0109_*.sql` (0107: un mes sin datos no queda LISTO ni lo genera el cron; 0108: sugerencia de cédula; 0109: personal administrativo) |
 | UI | `src/components/asistencias/ReporteRRHH/` — pestaña «Reporte RRHH» |
 | Cron | `api/rrhh-cron.js` + `vercel.json` (`0 10 1 * *` = 06:00 hora de Venezuela) |
 
@@ -103,7 +149,7 @@ programas» ni el de otro programa (verificado contra `usuario_puede_ver_program
 
 ## Puesta en marcha
 
-1. Aplicar `0105_rrhh_reporte_mensual_asistencia.sql` y `0106_rrhh_auditoria_datos_y_avisos.sql` en Supabase (la 0106 es compatible hacia atrás: el cliente anterior sigue funcionando).
+1. Aplicar en orden las migraciones `0105` a `0109` de `docs/supabase/migrations/` (0106 a 0109 son compatibles hacia atrás: el cliente anterior sigue funcionando).
 2. En Vercel → Environment Variables (Production): definir `CRON_SECRET` (`openssl rand -hex 32`).
    Sin él, `/api/rrhh-cron` se niega a correr. Vercel Cron lo envía solo como `Bearer`.
 3. Desplegar. Para repetir un mes a mano:
@@ -117,9 +163,7 @@ programas» ni el de otro programa (verificado contra `usuario_puede_ver_program
 
 ## Decisiones y límites conocidos
 
-- **Alcance: docentes.** El módulo de asistencias solo registra docentes por QR. El personal
-  administrativo del archivo de ejemplo no está en el sistema; para incluirlo habría que
-  registrarlo como docente con su cargo (o crear un registro de asistencia propio).
+- **Alcance.** Dos archivos independientes (docentes y administrativos); ver «Personal administrativo».
 - Las asistencias **no se filtran por programa** (un escaneo en otro PNF cuenta como presente);
   los horarios sí.
 - Un día con feriado muestra el código del feriado **para todos**, tengan o no clases ese día.

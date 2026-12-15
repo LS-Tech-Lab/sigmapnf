@@ -10,7 +10,7 @@ const datosBase = { trimestres: [{ lapso: "3-2026", fecha_inicio: "2026-10-05", 
   docentes: [{ id: 1, cedula: "V-1", nombre: "PEREZ, ANA" }], asistencias: [{ cedula_docente: "V-1", fecha: "2026-11-02", tipo: "ENTRADA", hora_registro: "2026-11-02T11:00:00Z" }], feriados: [], novedades: [] };
 
 function router(over = {}) {
-  const h = { "/rest/v1/sedes": () => [{ id: "cabimas" }], "_rrhh_programas_con_horario": () => ["PNF Informática"], "_rrhh_datos_base": () => datosBase,
+  const h = { "/rest/v1/sedes": () => [{ id: "cabimas" }], "_rrhh_programas_con_horario": () => ["PNF Informática"], "_rrhh_programas_admin": () => [], "_rrhh_datos_base": () => datosBase,
     "_rrhh_guardar_reporte": () => ({ ok: true, reporte_id: "r1", estado: "EN_REVISION", pendientes: 4 }), ...over };
   return vi.fn(async (url, init) => { const k = Object.keys(h).find(x => url.includes(x));
     if (!k) throw new Error("fetch inesperado " + url);
@@ -71,5 +71,39 @@ describe("api/rrhh-cron", () => {
     expect(r.statusCode).toBe(207);
     expect(r.body.omitidos[0]).toMatchObject({ reporte: "cabimas / A", motivo: "sin personal" });
     expect(r.body.errores[0].reporte).toBe("cabimas / B");
+  });
+
+  describe("personal administrativo (segundo archivo)", () => {
+    const datosAdmin = { tipo: "ADMINISTRATIVO", trimestres: datosBase.trimestres,
+      personal: [{ id: 7, cedula: "18341588", nombre: "LUIS", cargo: "COORD", condicion: null, programa: "PNF Informática" }],
+      bloques_admin: [{ personal_id: 7, lapso: "3-2026", dia: "LUNES", bloque: "MATUTINO", hora_inicio: "07:30", hora_fin: "13:00" }],
+      asistencias: [{ cedula_docente: "18341588", nombre_docente: "LUIS", fecha: "2026-11-02", tipo: "ENTRADA", hora_registro: "2026-11-02T11:25:00Z" },
+                    { cedula_docente: "18341588", nombre_docente: "LUIS", fecha: "2026-11-02", tipo: "SALIDA", hora_registro: "2026-11-02T17:05:00Z" }],
+      feriados: [], novedades: [], cedulas_conocidas: ["18341588"], cruce: { admin: [], clases: [] } };
+    const porTipo = (init) => (JSON.parse(init.body).p_tipo === "ADMINISTRATIVO" ? datosAdmin : datosBase);
+
+    it("genera DOS archivos por sede: docentes y administrativos, cada uno con su tipo", async () => {
+      const f = router({ "_rrhh_programas_admin": () => ["PNF Informática"], "_rrhh_datos_base": porTipo });
+      vi.stubGlobal("fetch", f); const r = res(); await handler(req(), r);
+      expect(r.statusCode).toBe(200);
+      expect(r.body.generados.map(g => g.reporte)).toEqual(["cabimas / PNF Informática", "cabimas / administrativos / PNF Informática"]);
+      const tipos = f.mock.calls.filter(c => c[0].includes("_rrhh_datos_base")).map(c => JSON.parse(c[1].body).p_tipo);
+      expect(tipos).toEqual(["DOCENTE", "ADMINISTRATIVO"]);
+      const guardados = f.mock.calls.filter(c => c[0].includes("_rrhh_guardar_reporte")).map(c => JSON.parse(c[1].body).p_payload);
+      expect(guardados.map(g => g.tipo)).toEqual(["DOCENTE", "ADMINISTRATIVO"]);
+      expect(guardados[1].personal[0]).toMatchObject({ nombre: "LUIS", horario: "MATUTINO" });
+    });
+    it("si falla la lista de programas administrativos, los docentes se generan igual (207)", async () => {
+      vi.stubGlobal("fetch", router({ "_rrhh_programas_admin": () => new Response("boom", { status: 500 }) }));
+      const r = res(); await handler(req(), r);
+      expect(r.statusCode).toBe(207);
+      expect(r.body.generados).toHaveLength(1);
+      expect(r.body.errores[0].reporte).toContain("administrativos");
+    });
+    it("administrativos sin ninguna persona activa → no genera nada para ese tipo", async () => {
+      vi.stubGlobal("fetch", router({ "_rrhh_programas_admin": () => [] }));
+      const r = res(); await handler(req(), r);
+      expect(r.body.generados.map(g => g.reporte)).toEqual(["cabimas / PNF Informática"]);
+    });
   });
 });

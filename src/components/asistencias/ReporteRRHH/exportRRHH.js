@@ -14,7 +14,8 @@ async function cargarLogo(url) {
 
 export function nombreArchivoRRHH(reporte, sedeNombre) {
   const limpio = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "").toUpperCase();
-  return ["ASISTENCIA_RRHH", limpio(sedeNombre || reporte.sede_id), limpio(reporte.programa) || "TODOS", NOMBRES_MES[reporte.mes - 1], reporte.anio].join("_") + ".xlsx";
+  const tipo = reporte.tipo === "ADMINISTRATIVO" ? "ADMINISTRATIVOS" : "DOCENTES";
+  return ["ASISTENCIA_RRHH", tipo, limpio(sedeNombre || reporte.sede_id), limpio(reporte.programa) || "TODOS", NOMBRES_MES[reporte.mes - 1], reporte.anio].join("_") + ".xlsx";
 }
 
 export async function descargarExcelRRHH({ reporte, filas, dias, feriados, sedeNombre }) {
@@ -24,7 +25,7 @@ export async function descargarExcelRRHH({ reporte, filas, dias, feriados, sedeN
   const generado = new Date(reporte.generado_en).toLocaleString("es-VE", { timeZone: "America/Caracas", hour12: false });
   const wb = construirLibro(ExcelJS, {
     reporte: {
-      sede: reporte.sede_id, sedeNombre, programa: reporte.programa, anio: reporte.anio, mes: reporte.mes, lapso: reporte.lapso,
+      sede: reporte.sede_id, sedeNombre, tipo: reporte.tipo, programa: reporte.programa, anio: reporte.anio, mes: reporte.mes, lapso: reporte.lapso,
       estado: reporte.estado, generadoEn: generado, observaciones: reporte.observaciones,
       elaborado: { nombre: reporte.elaborado_nombre, cargo: reporte.elaborado_cargo },
       autorizado: { nombre: reporte.autorizado_nombre, cargo: reporte.autorizado_cargo },

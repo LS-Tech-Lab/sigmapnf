@@ -196,7 +196,9 @@ function hojaResumen(wb, ctx, filasHoja) {
         c.note = { texts: [{ text: "Este docente no tiene cédula registrada: no puede marcar asistencia por QR. Sus días quedan en blanco hasta completar el dato." }] };
       } else { ws.getCell(`B${r}`).value = cedulaParaCelda(f.cedula); ws.getCell(`B${r}`).numFmt = "0"; }
       ws.getCell(`C${r}`).value = f.nombre;
-      ws.getCell(`E${r}`).value = f.horario || "";
+      ws.getCell(`E${r}`).value = f.horario || (f.sinHorario ? "SIN HORARIO" : "");
+      if (f.sinHorario) { ws.getCell(`E${r}`).font = { name: FONT, size: 8, bold: true, color: { argb: ROJO } };
+        ws.getCell(`E${r}`).note = { texts: [{ text: "Esta persona no tiene bloque administrativo definido en el período: sus días quedan en blanco hasta definir su horario." }] }; }
       ws.getCell(`G${r}`).value = f.cargo || "DOCENTE";
       ws.getCell(`I${r}`).value = f.condicion || "";
     }

@@ -1,0 +1,144 @@
+// Reporte RRHH del PERSONAL ADMINISTRATIVO.
+//
+// Reglas acordadas con la coordinación:
+//   · Bloques fijos: MATUTINO 07:30–13:00 y VESPERTINO 13:00–17:30, por persona, día y trimestre.
+//   · Un archivo APARTE del de docentes. Una persona con doble rol (misma cédula) aparece en
+//     ambos; cada archivo se evalúa contra SUS bloques con el MISMO par entrada/salida del día
+//     (la base admite una ENTRADA y una SALIDA por persona/día/sede).
+//   · Choque administrativo ↔ clase = ADVERTENCIA (no bloquea).
+//
+// Todo es función pura, igual que resolverCodigos.js, para usarla en el navegador, en el cron y
+// en las pruebas. El resolvedor de cada celda es el MISMO que el de docentes.
+
+import { lapsoParaFecha } from "../lapso.js";
+import { nombreDia } from "./calendario.js";
+import { claveCedula } from "./cedula.js";
+import {
+  resolverCodigoDia, indexarAsistencias, indexarNovedades, enRango, parseBloque, PARAMETROS_POR_DEFECTO, hhmm,
+} from "./resolverCodigos.js";
+
+export const TIPO_DOCENTE = "DOCENTE";
+export const TIPO_ADMIN = "ADMINISTRATIVO";
+export const etiquetaTipo = (t) => (t === TIPO_ADMIN ? "Administrativos" : "Docentes");
+
+export const BLOQUES_ADMIN = Object.freeze({
+  MATUTINO:   Object.freeze({ etiqueta: "MATUTINO",   inicio: "07:30", fin: "13:00" }),
+  VESPERTINO: Object.freeze({ etiqueta: "VESPERTINO", inicio: "13:00", fin: "17:30" }),
+});
+export const DIAS_ADMIN = Object.freeze(["LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES"]);
+const ORDEN_DIA = Object.fromEntries(DIAS_ADMIN.map((d, i) => [d, i]));
+
+/** "07:30" o "07:30:00" → minutos desde las 00:00. */
+export function horaAMin(h) {
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(h ?? ""));
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+
+/** Texto de la columna HORARIO del formato: MATUTINO / VESPERTINO / MATUTINO Y VESPERTINO. */
+export function etiquetaHorarioAdmin(bloques) {
+  const set = new Set(bloques.map(b => b.bloque));
+  if (set.has("MATUTINO") && set.has("VESPERTINO")) return "MATUTINO Y VESPERTINO";
+  if (set.has("MATUTINO")) return "MATUTINO";
+  if (set.has("VESPERTINO")) return "VESPERTINO";
+  return "";
+}
+
+/**
+ * @param {object} a
+ * @param {Array}  a.personal     [{ id, cedula, nombre, cargo, condicion, programa }]
+ * @param {Array}  a.bloques      [{ personal_id, lapso, dia, bloque, hora_inicio, hora_fin }]
+ * @param {Array}  a.trimestres   [{ lapso, fecha_inicio, fecha_fin }]
+ */
+export function construirMatrizAdmin({
+  personal, dias, bloques = [], trimestres = [], asistencias = [], feriados = [], novedades = [], params = PARAMETROS_POR_DEFECTO,
+}) {
+  const fer = new Map(feriados.map(f => [f.fecha, f]));
+  const { regPorCedula, fechasConEntrada } = indexarAsistencias(asistencias);
+  const novPorCedula = indexarNovedades(novedades);
+
+  const porPersona = new Map();                 // personal_id → { mapa: Map(lapso|dia → [{ini,fin}]), lista: [...] }
+  for (const b of bloques) {
+    const ini = horaAMin(b.hora_inicio), fin = horaAMin(b.hora_fin);
+    if (ini === null || fin === null || fin <= ini) continue;   // un bloque ilegible no inventa horario
+    if (!porPersona.has(b.personal_id)) porPersona.set(b.personal_id, { mapa: new Map(), lista: [] });
+    const e = porPersona.get(b.personal_id);
+    const k = `${b.lapso}|${b.dia}`;
+    if (!e.mapa.has(k)) e.mapa.set(k, []);
+    e.mapa.get(k).push({ ini, fin });
+    e.lista.push(b);
+  }
+
+  const filas = [];
+  for (const p of personal) {
+    const clave = claveCedula(p.cedula);
+    const regs = regPorCedula.get(clave);
+    const nov = novPorCedula.get(clave) || [];
+    const horario = porPersona.get(p.id);
+
+    let tieneBloquesEnElMes = false;
+    const celdas = {};
+    for (const dia of dias) {
+      const lapso = lapsoParaFecha(dia.fecha, trimestres);
+      const bloquesDia = (lapso && horario?.mapa.get(`${lapso}|${nombreDia(dia.dow)}`)) || [];
+      if (bloquesDia.length) tieneBloquesEnElMes = true;
+      // Un día SIN bloque administrativo no le corresponde a este archivo aunque haya escaneado
+      // (puede haber venido por sus clases): solo mandan feriados y novedades, nunca una «N».
+      const reg = bloquesDia.length ? (regs?.get(dia.fecha) || { entrada: null, salida: null }) : { entrada: null, salida: null };
+      const nv = nov.find(n => enRango(dia.fecha, n.fecha_desde, n.fecha_hasta)) || null;
+      const r = resolverCodigoDia({
+        feriado: fer.get(dia.fecha) || null,
+        novedad: nv,
+        bloques: bloquesDia,
+        entradaMin: reg.entrada,
+        salidaMin: reg.salida,
+        sinCobertura: !fechasConEntrada.has(dia.fecha),
+        params,
+      });
+      celdas[dia.fecha] = { ...r, codigoAuto: r.codigo, origen: "AUTO" };
+    }
+    filas.push({
+      cedula: p.cedula, nombre: p.nombre, personalId: p.id, docenteId: null, sinCedula: false,
+      sinHorario: !tieneBloquesEnElMes,
+      cargo: p.cargo || "ASISTENTE ADMINISTRATIVO", condicion: p.condicion || null,
+      programa: p.programa || "", horario: etiquetaHorarioAdmin(horario?.lista || []) || null, celdas,
+    });
+  }
+  filas.sort((x, y) => x.nombre.localeCompare(y.nombre, "es"));
+  return filas;
+}
+
+/**
+ * Choques entre bloques administrativos y clases de la MISMA persona (doble rol).
+ * Solo se advierte; un solapamiento estricto (tocarse en el borde, 13:00–13:00, no es choque).
+ * @param {{admin: Array, clases: Array}} cruce  salida de _rrhh_cruce / rrhh_cruce_admin_docente
+ */
+export function detectarChoques(cruce) {
+  const admin = cruce?.admin || [], clases = cruce?.clases || [];
+  const clasesPor = new Map();
+  for (const c of clases) {
+    const b = parseBloque(c.hora);
+    if (!b) continue;
+    const k = `${claveCedula(c.cedula)}|${c.lapso}|${c.dia}`;
+    if (!clasesPor.has(k)) clasesPor.set(k, []);
+    clasesPor.get(k).push({ ...b, programa: c.programa || "" });
+  }
+  const out = [];
+  for (const a of admin) {
+    const ini = horaAMin(a.hora_inicio), fin = horaAMin(a.hora_fin);
+    if (ini === null || fin === null) continue;
+    for (const c of clasesPor.get(`${claveCedula(a.cedula)}|${a.lapso}|${a.dia}`) || []) {
+      const solape = Math.min(fin, c.fin) - Math.max(ini, c.ini);
+      if (solape > 0) {
+        out.push({
+          cedula: a.cedula, nombre: a.nombre, lapso: a.lapso, dia: a.dia, bloque: a.bloque,
+          admin: `${hhmm(ini)}–${hhmm(fin)}`, clase: `${hhmm(c.ini)}–${hhmm(c.fin)}`, programa: c.programa, solapeMin: solape,
+        });
+      }
+    }
+  }
+  return out.sort((x, y) => x.nombre.localeCompare(y.nombre, "es") || ORDEN_DIA[x.dia] - ORDEN_DIA[y.dia] || x.clase.localeCompare(y.clase));
+}
+
+/** Texto corto de un choque para avisos. */
+export const textoChoque = (c) =>
+  `${c.nombre}: ${c.dia.charAt(0) + c.dia.slice(1).toLowerCase()} ${c.bloque.toLowerCase()} ${c.admin} choca con una clase ${c.clase}${c.programa ? ` (${c.programa})` : ""} — ${c.solapeMin} min`;

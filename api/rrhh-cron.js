@@ -58,20 +58,29 @@ export default async function handler(req, res) {
     if (!rs.ok) throw new Error(`sedes: HTTP ${rs.status}`);
     const sedes = (await rs.json()).map(s => s.id);
 
+    // Dos archivos por sede: uno para docentes y otro para administrativos (misma cédula = aparece en ambos).
+    const TIPOS = [
+      { tipo: "DOCENTE",        etiqueta: "",                  programas: (sede) => rpc("_rrhh_programas_con_horario", { p_sede: sede, p_anio: objetivo.anio, p_mes: objetivo.mes }) },
+      { tipo: "ADMINISTRATIVO", etiqueta: "administrativos / ", programas: (sede) => rpc("_rrhh_programas_admin", { p_sede: sede }) },
+    ];
     for (const sede of sedes) {
-      const programas = await rpc("_rrhh_programas_con_horario", { p_sede: sede, p_anio: objetivo.anio, p_mes: objetivo.mes });
-      for (const programa of programas) {
-        const etiqueta = `${sede} / ${programa}`;
-        try {
-          const datos = await rpc("_rrhh_datos_base", { p_sede: sede, p_programa: programa, p_anio: objetivo.anio, p_mes: objetivo.mes });
-          const { filas, dias, advertencias } = matrizDesdeDatosBase({ datos, anio: objetivo.anio, mes: objetivo.mes });
-          if (filas.length === 0) { resumen.omitidos.push({ reporte: etiqueta, motivo: "sin personal" }); continue; }
-          if (mesSinDatos(filas, advertencias)) { resumen.omitidos.push({ reporte: etiqueta, motivo: "sin registros QR" }); continue; }
-          const payload = construirPayload({ sede, programa, anio: objetivo.anio, mes: objetivo.mes, lapso: lapsoDelMes(dias, datos.trimestres), filas, dias, advertencias });
-          const r = await rpc("_rrhh_guardar_reporte", { p_payload: payload, p_usuario: null, p_elaborado_nombre: "Generado automáticamente (SIGMA PNF)", p_elaborado_cargo: null });
-          if (r.ok) resumen.generados.push({ reporte: etiqueta, estado: r.estado, pendientes: r.pendientes });
-          else resumen.omitidos.push({ reporte: etiqueta, motivo: r.codigo });
-        } catch (e) { resumen.errores.push({ reporte: etiqueta, error: String(e.message || e) }); }
+      for (const t of TIPOS) {
+        let programas;
+        try { programas = await t.programas(sede); }
+        catch (e) { resumen.errores.push({ reporte: `${sede} / ${t.etiqueta}programas`, error: String(e.message || e) }); continue; }
+        for (const programa of programas) {
+          const etiqueta = `${sede} / ${t.etiqueta}${programa}`;
+          try {
+            const datos = await rpc("_rrhh_datos_base", { p_sede: sede, p_programa: programa, p_anio: objetivo.anio, p_mes: objetivo.mes, p_tipo: t.tipo });
+            const { filas, dias, advertencias } = matrizDesdeDatosBase({ datos, anio: objetivo.anio, mes: objetivo.mes });
+            if (filas.length === 0) { resumen.omitidos.push({ reporte: etiqueta, motivo: "sin personal" }); continue; }
+            if (mesSinDatos(filas, advertencias)) { resumen.omitidos.push({ reporte: etiqueta, motivo: "sin registros QR" }); continue; }
+            const payload = construirPayload({ sede, programa, tipo: t.tipo, anio: objetivo.anio, mes: objetivo.mes, lapso: lapsoDelMes(dias, datos.trimestres), filas, dias, advertencias });
+            const r = await rpc("_rrhh_guardar_reporte", { p_payload: payload, p_usuario: null, p_elaborado_nombre: "Generado automáticamente (SIGMA PNF)", p_elaborado_cargo: null });
+            if (r.ok) resumen.generados.push({ reporte: etiqueta, estado: r.estado, pendientes: r.pendientes });
+            else resumen.omitidos.push({ reporte: etiqueta, motivo: r.codigo });
+          } catch (e) { resumen.errores.push({ reporte: etiqueta, error: String(e.message || e) }); }
+        }
       }
     }
   } catch (e) {

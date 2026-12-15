@@ -158,7 +158,36 @@ export function resolverCodigoDia({
 
 // ── Construcción de la matriz completa del mes ──────────────────────────────
 
-const enRango = (f, desde, hasta) => f >= desde && (!hasta || f <= hasta);
+export const enRango = (f, desde, hasta) => f >= desde && (!hasta || f <= hasta);
+
+/** Registros QR → por cédula normalizada y día: primera entrada / última salida (minutos VE). */
+export function indexarAsistencias(asistencias) {
+  const regPorCedula = new Map();               // clave → Map(fecha → {entrada, salida})
+  const fechasConEntrada = new Set();           // cobertura: días en que ALGUIEN escaneó
+  for (const a of asistencias) {
+    const min = minutosVE(a.hora_registro);
+    if (min === null) continue;
+    const k = claveCedula(a.cedula_docente);
+    if (!regPorCedula.has(k)) regPorCedula.set(k, new Map());
+    const m = regPorCedula.get(k);
+    const r = m.get(a.fecha) || { entrada: null, salida: null };
+    if (a.tipo === "SALIDA") r.salida = r.salida === null ? min : Math.max(r.salida, min);
+    else { r.entrada = r.entrada === null ? min : Math.min(r.entrada, min); fechasConEntrada.add(a.fecha); }
+    m.set(a.fecha, r);
+  }
+  return { regPorCedula, fechasConEntrada };
+}
+
+/** Novedades → por cédula normalizada. */
+export function indexarNovedades(novedades) {
+  const novPorCedula = new Map();
+  for (const n of novedades) {
+    const k = claveCedula(n.cedula);
+    if (!novPorCedula.has(k)) novPorCedula.set(k, []);
+    novPorCedula.get(k).push(n);
+  }
+  return novPorCedula;
+}
 
 /**
  * @param {object} a
@@ -188,26 +217,8 @@ export function construirMatriz({
   }
 
   // Los cruces por cédula usan la clave normalizada ("V-123" == "123").
-  const regPorCedula = new Map();               // clave → Map(fecha → {entrada, salida})
-  const fechasConEntrada = new Set();           // cobertura: días en que ALGUIEN escaneó
-  for (const a of asistencias) {
-    const min = minutosVE(a.hora_registro);
-    if (min === null) continue;
-    const k = claveCedula(a.cedula_docente);
-    if (!regPorCedula.has(k)) regPorCedula.set(k, new Map());
-    const m = regPorCedula.get(k);
-    const r = m.get(a.fecha) || { entrada: null, salida: null };
-    if (a.tipo === "SALIDA") r.salida = r.salida === null ? min : Math.max(r.salida, min);
-    else { r.entrada = r.entrada === null ? min : Math.min(r.entrada, min); fechasConEntrada.add(a.fecha); }
-    m.set(a.fecha, r);
-  }
-
-  const novPorCedula = new Map();
-  for (const n of novedades) {
-    const k = claveCedula(n.cedula);
-    if (!novPorCedula.has(k)) novPorCedula.set(k, []);
-    novPorCedula.get(k).push(n);
-  }
+  const { regPorCedula, fechasConEntrada } = indexarAsistencias(asistencias);
+  const novPorCedula = indexarNovedades(novedades);
 
   const filas = [];
   for (const d of docentes) {
@@ -253,17 +264,24 @@ export function construirMatriz({
  * Se guardan con el reporte (reportes_rrhh.advertencias) y exigen reconocimiento
  * explícito al autorizar: un reporte con huecos no debe firmarse sin saberlo.
  */
-export function calcularAdvertencias({ filas, dias, docentes = [], asistencias = [], feriados = [] }) {
+export function calcularAdvertencias({ filas, dias, docentes = [], asistencias = [], feriados = [], sugerencias = [], cedulasConocidas = [], choquesHorario = [] }) {
   const feriadoSet = new Set(feriados.map(f => f.fecha));
   const conScan = new Set(asistencias.filter(a => a.tipo !== "SALIDA").map(a => a.fecha));
   const habiles = dias.filter(d => !feriadoSet.has(d.fecha));
   const diasSinRegistros = habiles.filter(d => !conScan.has(d.fecha)).map(d => d.fecha);
 
-  const sinCedula = filas.filter(f => f.sinCedula).map(f => ({ id: f.docenteId, nombre: f.nombre }));
+  // Si los registros QR ya traen la cédula de esa persona, se propone (el servidor garantiza que es
+  // única y que no es de otro docente). Es solo una sugerencia: vincularla es decisión de una persona.
+  const sugPorDocente = new Map(sugerencias.map(x => [x.docente_id, x]));
+  const sinCedula = filas.filter(f => f.sinCedula).map(f => {
+    const sug = sugPorDocente.get(f.docenteId);
+    return { id: f.docenteId, nombre: f.nombre, ...(sug ? { sugerida: { cedula: sug.cedula, registros: sug.registros } } : {}) };
+  });
 
   // Registros QR cuya cédula no corresponde a NINGÚN docente de la sede: esa persona
   // aparecería como ausente aunque haya venido (típico: error de tecleo en el escaneo).
-  const conocidas = new Set(docentes.map(d => claveCedula(d.cedula)).filter(Boolean));
+  // «Conocida» = docente O administrativo: el registro de cualquiera de los dos roles es legítimo.
+  const conocidas = new Set([...docentes.map(d => d.cedula), ...cedulasConocidas, ...filas.map(f => f.cedula)].map(claveCedula).filter(Boolean));
   const huerfanos = new Map();
   for (const a of asistencias) {
     const k = claveCedula(a.cedula_docente);
@@ -273,7 +291,10 @@ export function calcularAdvertencias({ filas, dias, docentes = [], asistencias =
   }
   const scansHuerfanos = [...huerfanos.values()].map(h => ({ cedula: h.cedula, nombre: h.nombre, dias: [...h.dias].sort() }));
 
-  return { diasSinRegistros, totalDiasHabiles: habiles.length, sinCedula, scansHuerfanos };
+  // Personal administrativo sin ningún bloque de horario definido en el mes: su fila queda en blanco.
+  const sinHorario = filas.filter(f => f.sinHorario).map(f => ({ id: f.personalId, nombre: f.nombre }));
+
+  return { diasSinRegistros, totalDiasHabiles: habiles.length, sinCedula, scansHuerfanos, sinHorario, choquesHorario };
 }
 
 /**

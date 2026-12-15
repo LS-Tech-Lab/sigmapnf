@@ -1,0 +1,182 @@
+import { describe, it, expect } from "vitest";
+import { diasLaborablesDelMes } from "./calendario.js";
+import { construirMatriz, resumenRevision } from "./resolverCodigos.js";
+import {
+  BLOQUES_ADMIN, horaAMin, etiquetaHorarioAdmin, construirMatrizAdmin, detectarChoques, textoChoque, etiquetaTipo,
+} from "./admin.js";
+import { matrizDesdeDatosBase, construirPayload } from "./payload.js";
+
+const dias = diasLaborablesDelMes(2026, 11);
+const trim = [{ lapso: "3-2026", fecha_inicio: "2026-09-28", fecha_fin: "2026-12-11" }];
+const scan = (ced, fecha, tipo, hh) => ({ cedula_docente: ced, nombre_docente: "X", fecha, tipo, hora_registro: `${fecha}T${hh}:00-04:00` });
+const bq = (personal_id, dia, bloque, extra = {}) => ({ personal_id, lapso: "3-2026", dia, bloque,
+  hora_inicio: BLOQUES_ADMIN[bloque].inicio, hora_fin: BLOQUES_ADMIN[bloque].fin, ...extra });
+const LMV = ["LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES"];
+
+describe("bloques administrativos", () => {
+  it("son los acordados: matutino 07:30–13:00 y vespertino 13:00–17:30", () => {
+    expect(BLOQUES_ADMIN.MATUTINO).toMatchObject({ inicio: "07:30", fin: "13:00" });
+    expect(BLOQUES_ADMIN.VESPERTINO).toMatchObject({ inicio: "13:00", fin: "17:30" });
+    expect(Object.isFrozen(BLOQUES_ADMIN.MATUTINO)).toBe(true);
+  });
+  it("horaAMin acepta HH:MM y HH:MM:SS", () => {
+    expect(horaAMin("07:30")).toBe(450);
+    expect(horaAMin("17:30:00")).toBe(1050);
+    expect(horaAMin("basura")).toBeNull();
+  });
+  it("etiqueta de la columna HORARIO del formato", () => {
+    expect(etiquetaHorarioAdmin([{ bloque: "MATUTINO" }, { bloque: "MATUTINO" }])).toBe("MATUTINO");
+    expect(etiquetaHorarioAdmin([{ bloque: "VESPERTINO" }])).toBe("VESPERTINO");
+    expect(etiquetaHorarioAdmin([{ bloque: "MATUTINO" }, { bloque: "VESPERTINO" }])).toBe("MATUTINO Y VESPERTINO");
+    expect(etiquetaHorarioAdmin([])).toBe("");
+  });
+  it("etiquetaTipo", () => { expect(etiquetaTipo("ADMINISTRATIVO")).toBe("Administrativos"); expect(etiquetaTipo("DOCENTE")).toBe("Docentes"); });
+});
+
+describe("construirMatrizAdmin", () => {
+  const p1 = { id: 1, cedula: "111", nombre: "ANA ADMIN", cargo: "ASISTENTE ADMINISTRATIVO", condicion: "ORDINARIO" };
+  const p2 = { id: 2, cedula: "222", nombre: "BETO SIN HORARIO" };
+  const base = (extra) => construirMatrizAdmin({ personal: [p1, p2], dias, trimestres: trim, feriados: [], novedades: [], asistencias: [], bloques: LMV.map(d => bq(1, d, "MATUTINO")), ...extra });
+  const dia = (f, fecha) => f.find(x => x.nombre === "ANA ADMIN").celdas[fecha];
+
+  it("entrada y salida dentro del bloque → N sin revisión", () => {
+    const f = base({ asistencias: [scan("111", "2026-11-02", "ENTRADA", "07:25"), scan("111", "2026-11-02", "SALIDA", "13:05")] });
+    expect(dia(f, "2026-11-02")).toMatchObject({ codigo: "N", requiereRevision: false });
+  });
+  it("llega después de 07:40 (07:30 + 10 min) → 02; sale antes de 12:50 → 04", () => {
+    const f = base({ asistencias: [
+      scan("111", "2026-11-03", "ENTRADA", "07:50"), scan("111", "2026-11-03", "SALIDA", "13:00"),
+      scan("111", "2026-11-04", "ENTRADA", "07:30"), scan("111", "2026-11-04", "SALIDA", "12:00")] });
+    expect(dia(f, "2026-11-03")).toMatchObject({ codigo: "02", requiereRevision: true });
+    expect(dia(f, "2026-11-04")).toMatchObject({ codigo: "04", requiereRevision: true });
+  });
+  it("sin entrada con cobertura (otra persona sí escaneó) → 05; sin cobertura → en blanco", () => {
+    const f = base({ asistencias: [scan("999", "2026-11-05", "ENTRADA", "07:30")] });
+    expect(dia(f, "2026-11-05")).toMatchObject({ codigo: "05", requiereRevision: true });
+    expect(dia(f, "2026-11-06").codigo).toBeNull();
+  });
+  it("feriado y novedad siguen mandando", () => {
+    const f = base({ feriados: [{ fecha: "2026-11-18", codigo: "09", nombre: "La Chinita" }],
+      novedades: [{ cedula: "V-111", fecha_desde: "2026-11-09", fecha_hasta: "2026-11-10", codigo: "20" }],
+      asistencias: [scan("999", "2026-11-09", "ENTRADA", "08:00")] });
+    expect(dia(f, "2026-11-18").codigo).toBe("09");
+    expect(dia(f, "2026-11-09")).toMatchObject({ codigo: "20", requiereRevision: false });
+  });
+  it("un día SIN bloque administrativo no recibe «N» aunque haya escaneado (puede haber venido por sus clases)", () => {
+    const soloLunes = [bq(1, "LUNES", "MATUTINO")];
+    const f = base({ bloques: soloLunes, asistencias: [scan("111", "2026-11-05", "ENTRADA", "08:00"), scan("111", "2026-11-05", "SALIDA", "10:00")] });
+    expect(dia(f, "2026-11-05").codigo).toBeNull();                // jueves: sin bloque
+    expect(dia(f, "2026-11-02").codigo).toBeNull();                // lunes sin cobertura
+  });
+  it("persona sin ningún bloque en el mes: fila en blanco marcada sinHorario (no se inventa horario)", () => {
+    const f = base({ asistencias: [scan("999", "2026-11-02", "ENTRADA", "08:00")] });
+    const beto = f.find(x => x.nombre === "BETO SIN HORARIO");
+    expect(beto.sinHorario).toBe(true);
+    expect(Object.values(beto.celdas).every(c => c.codigo === null)).toBe(true);
+    expect(f.find(x => x.nombre === "ANA ADMIN").sinHorario).toBe(false);
+  });
+  it("columnas del formato: cargo, condición y HORARIO", () => {
+    const ana = base().find(x => x.nombre === "ANA ADMIN");
+    expect(ana).toMatchObject({ cargo: "ASISTENTE ADMINISTRATIVO", condicion: "ORDINARIO", horario: "MATUTINO", sinCedula: false, personalId: 1 });
+  });
+  it("un bloque con horas ilegibles se ignora en vez de inventar un horario", () => {
+    const f = base({ bloques: [bq(1, "LUNES", "MATUTINO", { hora_inicio: "xx", hora_fin: "13:00" })] });
+    expect(f.find(x => x.nombre === "ANA ADMIN").sinHorario).toBe(true);
+  });
+  it("resumenRevision funciona igual con filas administrativas", () => {
+    const f = base({ asistencias: [scan("999", "2026-11-05", "ENTRADA", "07:30")] });
+    // El jueves 5 alguien SÍ escaneó (hay cobertura) y Ana tenía bloque → un solo 05 pendiente.
+    // Beto no tiene horario: sus celdas están en blanco y no suman pendientes.
+    expect(resumenRevision(f).pendientes).toBe(1);
+  });
+});
+
+describe("DOBLE ROL: el mismo par entrada/salida evaluado por cada archivo contra SUS bloques", () => {
+  // Luis: administrativo lunes 07:30–13:00 y docente lunes 14:00–16:00 (no chocan).
+  const adm = { id: 1, cedula: "18341588", nombre: "LUIS SOLORZANO", cargo: "COORD. ADMINISTRATIVO", condicion: "ORDINARIO" };
+  const doc = { id: 203, cedula: "18341588", nombre: "LUIS SOLORZANO" };
+  const clase = [{ docente_id: 203, dia: "LUNES", hora: "02:00 - 04:00 PM", lapso: "3-2026" }];
+  const matrices = (asistencias) => ({
+    a: construirMatrizAdmin({ personal: [adm], dias, bloques: [bq(1, "LUNES", "MATUTINO")], trimestres: trim, asistencias })[0].celdas,
+    d: construirMatriz({ docentes: [doc], dias, horarios: clase, trimestres: trim, asistencias })[0].celdas,
+  });
+
+  it("llega 07:25 y sale 16:05: N en el archivo administrativo Y N en el de docentes", () => {
+    const { a, d } = matrices([scan("V-18341588", "2026-11-02", "ENTRADA", "07:25"), scan("V-18341588", "2026-11-02", "SALIDA", "16:05")]);
+    expect(a["2026-11-02"]).toMatchObject({ codigo: "N", requiereRevision: false });
+    expect(d["2026-11-02"]).toMatchObject({ codigo: "N", requiereRevision: false });
+  });
+  it("la tardanza se mide contra el primer bloque de CADA archivo: llega 13:55 solo a clase → docente N", () => {
+    const { d } = matrices([scan("18341588", "2026-11-09", "ENTRADA", "13:55"), scan("18341588", "2026-11-09", "SALIDA", "16:00")]);
+    expect(d["2026-11-09"].codigo).toBe("N");
+  });
+  it("limitación conocida: si marca SALIDA al mediodía (única que admite la base) el archivo docente la ve como salida anticipada y la manda a revisión", () => {
+    const { a, d } = matrices([scan("18341588", "2026-11-16", "ENTRADA", "07:30"), scan("18341588", "2026-11-16", "SALIDA", "13:00")]);
+    expect(a["2026-11-16"].codigo).toBe("N");
+    expect(d["2026-11-16"]).toMatchObject({ codigo: "04", requiereRevision: true });
+  });
+});
+
+describe("detectarChoques", () => {
+  const admin = [
+    { cedula: "111", nombre: "ANA", lapso: "3-2026", dia: "LUNES", bloque: "MATUTINO", hora_inicio: "07:30", hora_fin: "13:00" },
+    { cedula: "111", nombre: "ANA", lapso: "3-2026", dia: "MARTES", bloque: "VESPERTINO", hora_inicio: "13:00", hora_fin: "17:30" },
+  ];
+  it("solapamiento → choque con los minutos de solape", () => {
+    const c = detectarChoques({ admin, clases: [{ cedula: "V-111", nombre: "ANA", lapso: "3-2026", dia: "LUNES", hora: "09:45 - 12:00 AM", programa: "PNF X" }] });
+    expect(c).toHaveLength(1);
+    expect(c[0]).toMatchObject({ dia: "LUNES", bloque: "MATUTINO", admin: "07:30–13:00", clase: "09:45–12:00", solapeMin: 135, programa: "PNF X" });
+    expect(textoChoque(c[0])).toContain("Lunes matutino 07:30–13:00 choca con una clase 09:45–12:00");
+  });
+  it("tocarse en el borde NO es choque (clase 13:00 tras el bloque matutino que termina 13:00)", () => {
+    expect(detectarChoques({ admin, clases: [{ cedula: "111", nombre: "ANA", lapso: "3-2026", dia: "LUNES", hora: "01:00 - 03:15 PM" }] })).toEqual([]);
+  });
+  it("otro día u otro lapso no chocan; varias clases solapadas dan varios choques", () => {
+    const clases = [
+      { cedula: "111", nombre: "ANA", lapso: "3-2026", dia: "MIÉRCOLES", hora: "09:00 - 10:30 AM" },
+      { cedula: "111", nombre: "ANA", lapso: "2-2026", dia: "LUNES", hora: "09:00 - 10:30 AM" },
+      { cedula: "111", nombre: "ANA", lapso: "3-2026", dia: "MARTES", hora: "03:15 - 05:30 PM" },
+      { cedula: "111", nombre: "ANA", lapso: "3-2026", dia: "MARTES", hora: "01:30 - 03:00 PM" },
+    ];
+    const c = detectarChoques({ admin, clases });
+    expect(c.map(x => x.clase)).toEqual(["13:30–15:00", "15:15–17:30"]);
+  });
+  it("tolera cruce vacío o con horas ilegibles", () => {
+    expect(detectarChoques(null)).toEqual([]);
+    expect(detectarChoques({ admin, clases: [{ cedula: "111", lapso: "3-2026", dia: "LUNES", hora: "???" }] })).toEqual([]);
+  });
+});
+
+describe("matrizDesdeDatosBase con tipo ADMINISTRATIVO", () => {
+  const datos = {
+    tipo: "ADMINISTRATIVO", trimestres: trim,
+    personal: [{ id: 1, cedula: "18341588", nombre: "LUIS", cargo: "COORD", condicion: null, programa: "" }, { id: 2, cedula: "222", nombre: "SIN HORARIO", programa: "" }],
+    bloques_admin: [{ personal_id: 1, lapso: "3-2026", dia: "LUNES", bloque: "MATUTINO", hora_inicio: "07:30", hora_fin: "13:00" }],
+    asistencias: [{ cedula_docente: "555", nombre_docente: "DOCENTE ESCANEO", fecha: "2026-11-02", tipo: "ENTRADA", hora_registro: "2026-11-02T08:00:00-04:00" }],
+    feriados: [], novedades: [],
+    cedulas_conocidas: ["18341588", "222", "555"],
+    cruce: { admin: [{ cedula: "18341588", nombre: "LUIS", lapso: "3-2026", dia: "LUNES", bloque: "MATUTINO", hora_inicio: "07:30", hora_fin: "13:00" }],
+             clases: [{ cedula: "18341588", nombre: "LUIS", lapso: "3-2026", dia: "LUNES", hora: "09:45 - 12:00 AM" },
+                      { cedula: "777", nombre: "OTRO", lapso: "3-2026", dia: "LUNES", hora: "09:45 - 12:00 AM" }] },
+  };
+  it("elige el constructor administrativo y arma los avisos propios del tipo", () => {
+    const { filas, advertencias, tipo } = matrizDesdeDatosBase({ datos, anio: 2026, mes: 11 });
+    expect(tipo).toBe("ADMINISTRATIVO");
+    expect(filas.map(f => f.nombre)).toEqual(["LUIS", "SIN HORARIO"]);
+    expect(advertencias.sinHorario).toEqual([{ id: 2, nombre: "SIN HORARIO" }]);
+    expect(advertencias.choquesHorario).toHaveLength(1);                 // el de «OTRO» no pertenece a este reporte
+    expect(advertencias.choquesHorario[0]).toMatchObject({ nombre: "LUIS", solapeMin: 135 });
+    expect(advertencias.scansHuerfanos).toEqual([]);                      // 555 es un docente conocido: no es «cédula desconocida»
+  });
+  it("el payload lleva el tipo", () => {
+    const { filas, dias, advertencias } = matrizDesdeDatosBase({ datos, anio: 2026, mes: 11 });
+    expect(construirPayload({ sede: "cabimas", tipo: "ADMINISTRATIVO", anio: 2026, mes: 11, filas, dias, advertencias }).tipo).toBe("ADMINISTRATIVO");
+    expect(construirPayload({ sede: "cabimas", anio: 2026, mes: 11, filas, dias }).tipo).toBe("DOCENTE");      // por defecto, como antes
+  });
+  it("en el reporte de DOCENTES, el escaneo de un administrativo conocido tampoco es «cédula desconocida»", () => {
+    const d = { tipo: "DOCENTE", trimestres: trim, horarios: [], docentes: [{ id: 1, cedula: "111", nombre: "ANA" }],
+      asistencias: [{ cedula_docente: "18341588", nombre_docente: "LUIS", fecha: "2026-11-02", tipo: "ENTRADA", hora_registro: "2026-11-02T08:00:00-04:00" }],
+      feriados: [], novedades: [], cedulas_conocidas: ["111", "18341588"], cruce: { admin: [], clases: [] } };
+    expect(matrizDesdeDatosBase({ datos: d, anio: 2026, mes: 11 }).advertencias.scansHuerfanos).toEqual([]);
+  });
+});

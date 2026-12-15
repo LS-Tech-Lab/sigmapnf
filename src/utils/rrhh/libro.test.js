@@ -7,6 +7,7 @@ import { construirLibro, anexosRequeridos } from "./construirLibro.js";
 import { huellaReporte, lineasCanonicas } from "./huella.js";
 import { construirPayload, hidratarReporte, lapsoDelMes, matrizDesdeDatosBase } from "./payload.js";
 import { cedulaParaCelda, letraColumna, layoutResumen } from "./libroRRHH.js";
+import { nombreArchivoRRHH } from "../../components/asistencias/ReporteRRHH/exportRRHH.js";
 
 const dias = diasLaborablesDelMes(2026, 11);
 const mk = (n) => Array.from({ length: n }, (_, i) => ({
@@ -96,7 +97,9 @@ describe("libro Excel", () => {
     expect(JSON.stringify(c.note)).toContain("Sin registro de entrada");
   });
   it("sin huella (no autorizado) lo dice; con huella la imprime en el pie", () => {
-    expect(armar(mk(1), { huella: null }).getWorksheet("VERIFICACION").getCell("D8").value).toContain("se calcula al autorizar");
+    const valorDe = (wb, etiqueta) => { let v = null; wb.getWorksheet("VERIFICACION").eachRow(r => { if (r.getCell("A").value === etiqueta) v = r.getCell("D").value; }); return v; };
+    expect(valorDe(armar(mk(1), { huella: null }), "Huella SHA-256")).toContain("se calcula al autorizar");
+    expect(valorDe(armar(mk(1), { huella: "ab12cd34".repeat(8) }), "Huella SHA-256")).toBe("ab12cd34".repeat(8));
     const h = "ab12cd34".repeat(8);
     expect(armar(mk(1), { huella: h }).getWorksheet("RESUMEN").getCell("A47").value).toContain("AB12-CD34");
   });
@@ -185,5 +188,64 @@ describe("matrizDesdeDatosBase + payload (lo que usan el navegador y el cron)", 
     expect(p.personal.find(x => x.sinCedula)).toMatchObject({ cedula: "SIN-CI-2", docenteId: 2 });
     expect(p.celdas).toHaveLength(2 * 21);
     expect(p.celdas.filter(c => c.cedula === "SIN-CI-2").every(c => c.codigo === null && c.requiere_revision === false)).toBe(true);
+  });
+});
+
+describe("VERIFICACION muestra la cédula sugerida", () => {
+  it("el aviso de docentes sin cédula incluye la sugerida y cómo vincularla", () => {
+    const av = { diasSinRegistros: [], totalDiasHabiles: 20, scansHuerfanos: [],
+                 sinCedula: [{ id: 7, nombre: "BIANCA PIÑA", sugerida: { cedula: "17669308", registros: 3 } }, { id: 8, nombre: "ALI REYES" }] };
+    const ws = armar(mk(1), { advertencias: av }).getWorksheet("VERIFICACION");
+    const t = []; ws.eachRow(r => r.eachCell(c => t.push(String(c.value))));
+    const todo = t.join("\n");
+    expect(todo).toContain("BIANCA PIÑA → sugerida 17669308 (3 reg. QR)");
+    expect(todo).toContain("ALI REYES.");               // sin sugerencia: solo el nombre
+    expect(todo).toContain("confírmelas");
+  });
+});
+
+describe("reporte de PERSONAL ADMINISTRATIVO en el Excel", () => {
+  const adm = { ...reporte, tipo: "ADMINISTRATIVO", programa: "PNF Informática" };
+  const filasAdm = () => { const f = mk(2); f[0].horario = "MATUTINO"; f[1].sinHorario = true; f[1].horario = null; f[0].cargo = "COORD. ADMINISTRATIVO"; return f; };
+  const libro = (extra = {}) => construirLibro(ExcelJS, { reporte: adm, filas: filasAdm(), dias, feriados: [], resumen: resumenRevision(filasAdm()), parametros: PARAMETROS_POR_DEFECTO, ...extra });
+  const textos = (wb, hoja) => { const t = []; wb.getWorksheet(hoja).eachRow(r => r.eachCell(c => t.push(String(c.value)))); return t.join("\n"); };
+
+  it("VERIFICACION indica el tipo de reporte", () => {
+    expect(textos(libro(), "VERIFICACION")).toContain("PERSONAL ADMINISTRATIVO");
+    expect(textos(construirLibro(ExcelJS, { reporte, filas: mk(1), dias, feriados: [], resumen: resumenRevision(mk(1)), parametros: PARAMETROS_POR_DEFECTO }), "VERIFICACION")).toContain("PERSONAL DOCENTE");
+  });
+  it("RESUMEN muestra la columna HORARIO (MATUTINO) y marca «SIN HORARIO» a quien no tiene", () => {
+    const ws = libro().getWorksheet("RESUMEN");
+    expect(ws.getCell("E12").value).toBe("MATUTINO");
+    expect(ws.getCell("G12").value).toBe("COORD. ADMINISTRATIVO");
+    expect(ws.getCell("E13").value).toBe("SIN HORARIO");
+  });
+  it("VERIFICACION lista a los administrativos sin horario y los choques con clases (solo advertencia)", () => {
+    const av = { diasSinRegistros: [], totalDiasHabiles: 20, sinCedula: [], scansHuerfanos: [],
+      sinHorario: [{ id: 2, nombre: "PERSONA 01" }],
+      choquesHorario: [{ nombre: "LUIS", dia: "LUNES", bloque: "MATUTINO", admin: "07:30–13:00", clase: "09:45–12:00", programa: "PNF X", solapeMin: 135 }] };
+    const t = textos(libro({ advertencias: av }), "VERIFICACION");
+    expect(t).toContain("Administrativos SIN HORARIO: 1");
+    expect(t).toContain("PERSONA 01");
+    expect(t).toContain("Choques horario administrativo / clases: 1");
+    expect(t).toContain("Lunes matutino 07:30–13:00 choca con una clase 09:45–12:00");
+    expect(t).toContain("solo una advertencia");
+  });
+  it("con muchos choques lista los primeros 15 y cuenta el resto", () => {
+    const uno = { nombre: "LUIS", dia: "LUNES", bloque: "MATUTINO", admin: "07:30–13:00", clase: "09:45–12:00", programa: "", solapeMin: 135 };
+    const t = textos(libro({ advertencias: { choquesHorario: Array.from({ length: 20 }, () => uno) } }), "VERIFICACION");
+    expect(t).toContain("Choques horario administrativo / clases: 20");
+    expect(t).toContain("…y 5 más");
+  });
+  it("el nombre del archivo distingue docentes de administrativos (son dos archivos)", () => {
+    const base = { sede_id: "cabimas", programa: "PNF Informática", mes: 11, anio: 2026 };
+    expect(nombreArchivoRRHH({ ...base, tipo: "ADMINISTRATIVO" }, "Cabimas")).toBe("ASISTENCIA_RRHH_ADMINISTRATIVOS_CABIMAS_PNF_INFORMATICA_NOVIEMBRE_2026.xlsx");
+    expect(nombreArchivoRRHH({ ...base, tipo: "DOCENTE" }, "Cabimas")).toBe("ASISTENCIA_RRHH_DOCENTES_CABIMAS_PNF_INFORMATICA_NOVIEMBRE_2026.xlsx");
+    expect(nombreArchivoRRHH({ ...base }, "Cabimas")).toContain("_DOCENTES_");     // reportes anteriores sin tipo
+  });
+  it("el libro administrativo se escribe y se vuelve a leer (archivo válido)", async () => {
+    const buf = await libro().xlsx.writeBuffer();
+    const wb2 = new ExcelJS.Workbook(); await wb2.xlsx.load(buf);
+    expect(wb2.getWorksheet("RESUMEN").getCell("E12").value).toBe("MATUTINO");
   });
 });

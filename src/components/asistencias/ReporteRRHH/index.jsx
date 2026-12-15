@@ -20,6 +20,8 @@ import { fechaHoyVE } from "../../../utils/time";
 import { etiquetaEstado } from "../../../utils/rrhh/construirLibro";
 import * as api from "./api";
 import PanelNovedades from "./PanelNovedades";
+import PanelPersonalAdmin from "./PanelPersonalAdmin";
+import { TIPO_DOCENTE, TIPO_ADMIN, etiquetaTipo, textoChoque } from "../../../utils/rrhh/admin";
 import "./index.css";
 
 const BLOQUEADOS = ["AUTORIZADO", "ENVIADO", "CONFIRMADO"];
@@ -34,12 +36,12 @@ function claseCelda(c, seleccionada) {
 }
 
 const fd = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
-const hayAvisos = (a) => !!(a?.diasSinRegistros?.length || a?.sinCedula?.length || a?.scansHuerfanos?.length);
+const hayAvisos = (a) => !!(a?.diasSinRegistros?.length || a?.sinCedula?.length || a?.scansHuerfanos?.length || a?.sinHorario?.length || a?.choquesHorario?.length);
 
 /** Huecos en los datos de entrada: no son excepciones de una celda, pero invalidan conclusiones. */
 function AvisosDatos({ avisos, sinDatos }) {
   if (!hayAvisos(avisos)) return null;
-  const { diasSinRegistros = [], totalDiasHabiles = 0, sinCedula = [], scansHuerfanos = [] } = avisos;
+  const { diasSinRegistros = [], totalDiasHabiles = 0, sinCedula = [], scansHuerfanos = [], sinHorario = [], choquesHorario = [] } = avisos;
   const sinNingunDato = totalDiasHabiles > 0 && diasSinRegistros.length === totalDiasHabiles;
   return (
     <section className="rr-aviso" role="status" aria-label="Avisos sobre los datos">
@@ -55,12 +57,21 @@ function AvisosDatos({ avisos, sinDatos }) {
           </li>
         )}
         {sinCedula.length > 0 && (
-          <li><b>{sinCedula.length} docente{sinCedula.length === 1 ? "" : "s"} sin cédula</b> (no pueden marcar por QR, sus días están en blanco): {sinCedula.map(x => x.nombre).join("; ")}.
-            <br /><small>Registre la cédula en Docentes y pulse «Regenerar». Si alguno no es una persona (p. ej. una coordinación), quítelo del horario.</small></li>
+          <li><b>{sinCedula.length} docente{sinCedula.length === 1 ? "" : "s"} sin cédula</b> (no pueden marcar por QR, sus días están en blanco): {sinCedula.map(x => x.nombre + (x.sugerida ? ` → sugerida ${x.sugerida.cedula} (${x.sugerida.registros} registro${x.sugerida.registros === 1 ? "" : "s"} QR)` : "")).join("; ")}.
+            <br /><small>Vincule la cédula en <b>Docentes → ficha del docente → Cédula</b> y pulse «Regenerar». Las sugeridas salen de lo que la persona tecleó al escanear: confírmelas antes de vincular. Si alguno no es una persona (p. ej. una coordinación), quítelo del horario.</small></li>
         )}
         {scansHuerfanos.length > 0 && (
           <li><b>{scansHuerfanos.length} cédula{scansHuerfanos.length === 1 ? "" : "s"} en registros QR no corresponde{scansHuerfanos.length === 1 ? "" : "n"} a ningún docente</b>: {scansHuerfanos.map(x => `${x.cedula}${x.nombre ? ` (${x.nombre})` : ""} el ${x.dias.map(fd).join(", ")}`).join("; ")}.
             <br /><small>Puede ser un error de tecleo: esa persona figuraría ausente aunque haya venido.</small></li>
+        )}
+        {sinHorario.length > 0 && (
+          <li><b>{sinHorario.length} persona{sinHorario.length === 1 ? "" : "s"} sin horario administrativo</b> en este período (su fila está en blanco): {sinHorario.map(x => x.nombre).join("; ")}.
+            <br /><small>Defina su horario en la pestaña «Personal administrativo» y pulse «Regenerar».</small></li>
+        )}
+        {choquesHorario.length > 0 && (
+          <li><b>{choquesHorario.length} choque{choquesHorario.length === 1 ? "" : "s"} entre horario administrativo y clases</b> (es una advertencia: no impide autorizar).
+            <ul>{choquesHorario.slice(0, 8).map((c, i) => <li key={i}><small>{textoChoque(c)}</small></li>)}</ul>
+            {choquesHorario.length > 8 && <small>…y {choquesHorario.length - 8} más (están en la hoja VERIFICACION del Excel).</small>}</li>
         )}
       </ul>
     </section>
@@ -117,7 +128,8 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
   const restringido = permisos.puedeVerSoloSuPrograma;
   const programas = restringido ? (permisos.programasRestringidos || []) : DEFAULT_PROGRAMAS;
   const [programa, setPrograma] = useState(restringido ? (programas[0] || "") : "");
-  const [vista, setVista] = useState("bandeja"); // bandeja | formato | novedades
+  const [vista, setVista] = useState("bandeja"); // bandeja | formato | novedades | admin
+  const [tipo, setTipo] = useState(TIPO_DOCENTE);  // un archivo para docentes y otro para administrativos
   const [data, setData] = useState(null);        // { reporte, filas, dias } | null
   const [cargando, setCargando] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -128,10 +140,10 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
   const cargar = useCallback(async () => {
     if (!sedeActiva) return;
     setCargando(true); setError(null); setSel(null);
-    try { setData(await api.obtenerReporte({ sede: sedeActiva, programa, anio, mes })); }
+    try { setData(await api.obtenerReporte({ sede: sedeActiva, programa, anio, mes, tipo })); }
     catch (e) { setError(msg(e)); setData(null); }
     finally { setCargando(false); }
-  }, [sedeActiva, programa, anio, mes]);
+  }, [sedeActiva, programa, anio, mes, tipo]);
   useEffect(() => { cargar(); }, [cargar]);
 
   const accion = async (fn, okMsg) => {
@@ -142,7 +154,7 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
   };
 
   const generar = () => accion(async () => {
-    const d = await api.generarReporte({ sede: sedeActiva, programa, anio, mes });
+    const d = await api.generarReporte({ sede: sedeActiva, programa, anio, mes, tipo });
     setData(d); setSel(null);
   }, "Reporte generado.");
 
@@ -187,10 +199,18 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
     <div className="ra-root rr-root">
       <header className="ra-header">
         <div>
-          <h2 className="ra-title"><i className="ti ti-file-spreadsheet ra-title-icon" aria-hidden="true" /> Reporte de asistencia para RRHH</h2>
+          <h2 className="ra-title"><i className="ti ti-file-spreadsheet ra-title-icon" aria-hidden="true" /> Reporte de asistencia para RRHH — {etiquetaTipo(tipo)}</h2>
           <p className="ra-subtitle">Formato oficial «Control de Asistencia». El sistema llena los códigos; usted solo revisa las excepciones.</p>
         </div>
       </header>
+
+      <div className="rr-seg" role="group" aria-label="Tipo de reporte (un archivo por tipo)">
+        {[[TIPO_DOCENTE, "ti-school", "Docentes"], [TIPO_ADMIN, "ti-briefcase", "Administrativos"]].map(([id, icon, label]) => (
+          <button key={id} type="button" aria-pressed={tipo === id} className={`rr-seg-btn ${tipo === id ? "rr-seg-btn--on" : ""}`}
+            onClick={() => { setTipo(id); if (vista === "novedades" || vista === "admin") setVista("bandeja"); }}>
+            <i className={`ti ${icon}`} aria-hidden="true" /> {label}
+          </button>))}
+      </div>
 
       <div className="ra-filtros">
         <label className="ra-filtro-label"><span className="ra-filtro-label-text">Mes</span>
@@ -210,7 +230,8 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
 
       <div className="rr-tabs" role="tablist" aria-label="Secciones del reporte RRHH">
         {[["bandeja", "ti-list-check", "Excepciones"], ["formato", "ti-table", "Vista del formato"],
-          ...(permisos.puedeGestionarNovedadesRRHH ? [["novedades", "ti-calendar-event", "Feriados y novedades"]] : [])]
+          ...(permisos.puedeGestionarNovedadesRRHH ? [["novedades", "ti-calendar-event", "Feriados y novedades"]] : []),
+          ...((permisos.puedeEditarDocentes || permisos.puedeEditarHorarios) ? [["admin", "ti-users-group", "Personal administrativo"]] : [])]
           .map(([id, icon, label]) => (
             <button key={id} type="button" role="tab" aria-selected={vista === id}
               className={`rr-tab ${vista === id ? "rr-tab--on" : ""}`} onClick={() => setVista(id)}>
@@ -221,13 +242,15 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
 
       {error && <div className="rr-error" role="alert"><i className="ti ti-alert-triangle" aria-hidden="true" /> {error}</div>}
 
-      {vista === "novedades" ? (
+      {vista === "admin" ? (
+        <PanelPersonalAdmin sede={sedeActiva} permisos={permisos} showToast={showToast} onCambio={cargar} />
+      ) : vista === "novedades" ? (
         <PanelNovedades sede={sedeActiva} anio={anio} mes={mes} permisos={permisos} showToast={showToast} onCambio={cargar} />
       ) : cargando ? (
         <p className="rr-vacio" aria-busy="true">Cargando…</p>
       ) : !data ? (
         <div className="rr-vacio">
-          <p>Todavía no se ha generado el reporte de <b>{NOMBRES_MES[mes - 1]} {anio}</b>.</p>
+          <p>Todavía no se ha generado el reporte de <b>{etiquetaTipo(tipo).toLowerCase()}</b> de <b>{NOMBRES_MES[mes - 1]} {anio}</b>.</p>
           <button type="button" className="ra-btn ra-btn-csv" onClick={generar} disabled={ocupado || !sedeActiva}>
             <i className="ti ti-wand" aria-hidden="true" /> {ocupado ? "Generando…" : "Generar reporte"}
           </button>
@@ -253,7 +276,7 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
               <button type="button" className="ra-btn ra-btn-pdf" disabled={ocupado} onClick={() => {
                 const av = data.reporte.advertencias;
                 const aviso = hayAvisos(av)
-                  ? `\n\nATENCIÓN — este reporte tiene avisos sobre los datos:\n• ${av.diasSinRegistros?.length || 0} días sin registros QR (en blanco)\n• ${av.sinCedula?.length || 0} docentes sin cédula\n• ${av.scansHuerfanos?.length || 0} cédulas desconocidas en registros\n\nAl continuar confirma que los revisó.`
+                  ? `\n\nATENCIÓN — este reporte tiene avisos sobre los datos:\n• ${av.diasSinRegistros?.length || 0} días sin registros QR (en blanco)\n• ${av.sinCedula?.length || 0} docentes sin cédula\n• ${av.scansHuerfanos?.length || 0} cédulas desconocidas en registros\n• ${av.sinHorario?.length || 0} administrativos sin horario definido\n• ${av.choquesHorario?.length || 0} choques horario administrativo/clases (solo advertencia)\n\nAl continuar confirma que los revisó.`
                   : "";
                 if (window.confirm(`Al autorizar, el reporte queda BLOQUEADO y ya no podrá modificarse.${aviso}\n\n¿Autorizar?`)) {
                   cambiarEstado("AUTORIZADO", hayAvisos(av) ? { reconoce_advertencias: true } : {});
@@ -282,7 +305,7 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
                   <thead><tr><th className="s-th">Persona</th><th className="s-th">Día</th><th className="s-th">Código</th><th className="s-th">Motivo</th><th className="s-th" /></tr></thead>
                   <tbody>{excepciones.map(({ fila, dia, celda }) => (
                     <tr key={fila.cedula + dia.fecha} className={sel?.cedula === fila.cedula && sel?.fecha === dia.fecha ? "rr-fila--sel" : ""}>
-                      <td className="s-td">{fila.nombre}{fila.sinCedula && <span className="rr-sinci">SIN C.I.</span>}</td>
+                      <td className="s-td">{fila.nombre}{fila.sinCedula && <span className="rr-sinci">SIN C.I.</span>}{fila.sinHorario && <span className="rr-sinci">SIN HORARIO</span>}</td>
                       <td className="s-td">{fmt(dia.fecha)} {dia.letra}</td>
                       <td className="s-td"><span className={claseCelda(celda)}>{celda.codigo ?? "—"}</span></td>
                       <td className="s-td rr-motivo">{celda.revisadoPor ? <>✔ {celda.revisadoPor}{celda.nota ? ` — ${celda.nota}` : ""}</> : celda.motivo}</td>
@@ -303,7 +326,7 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
                 <thead><tr><th className="s-th rr-sticky">Apellidos y nombres</th>
                   {data.dias.map(d => <th key={d.fecha} className="s-th rr-dia" title={d.fecha}><span>{d.letra}</span>{d.dia}</th>)}</tr></thead>
                 <tbody>{data.filas.map(f => (
-                  <tr key={f.cedula}><th className="s-td rr-sticky rr-nombre" scope="row">{f.nombre}{f.sinCedula && <span className="rr-sinci" title="Sin cédula: no puede marcar por QR">SIN C.I.</span>}</th>
+                  <tr key={f.cedula}><th className="s-td rr-sticky rr-nombre" scope="row">{f.nombre}{f.sinCedula && <span className="rr-sinci" title="Sin cédula: no puede marcar por QR">SIN C.I.</span>}{f.sinHorario && <span className="rr-sinci" title="Sin horario administrativo en este período">SIN HORARIO</span>}</th>
                     {data.dias.map(d => { const c = f.celdas[d.fecha]; const s = sel?.cedula === f.cedula && sel?.fecha === d.fecha;
                       return <td key={d.fecha} className="rr-td"><button type="button" className={claseCelda(c, s)} title={c?.motivo || ""}
                         onClick={() => setSel({ cedula: f.cedula, fecha: d.fecha })} aria-label={`${f.nombre} ${fmt(d.fecha)}: ${c?.codigo ?? "en blanco"}`}>{c?.codigo ?? ""}</button></td>; })}

@@ -294,3 +294,19 @@ describe("calcularAdvertencias", () => {
     expect(a).toMatchObject({ diasSinRegistros: [], sinCedula: [], scansHuerfanos: [] });
   });
 });
+
+describe("calcularAdvertencias: sugerencia de cédula", () => {
+  const dias4 = [{ fecha: "2026-11-02" }];
+  const filas4 = [{ cedula: "SIN-CI-7", nombre: "BIANCA PIÑA", sinCedula: true, docenteId: 7, celdas: {} },
+                  { cedula: "SIN-CI-8", nombre: "ALI REYES", sinCedula: true, docenteId: 8, celdas: {} }];
+  it("agrega la cédula sugerida solo a quien el servidor la propuso", () => {
+    const a = calcularAdvertencias({ filas: filas4, dias: dias4, sugerencias: [{ docente_id: 7, cedula: "17669308", registros: 3 }] });
+    expect(a.sinCedula).toEqual([
+      { id: 7, nombre: "BIANCA PIÑA", sugerida: { cedula: "17669308", registros: 3 } },
+      { id: 8, nombre: "ALI REYES" },
+    ]);
+  });
+  it("sin sugerencias el formato anterior no cambia", () => {
+    expect(calcularAdvertencias({ filas: filas4, dias: dias4 }).sinCedula).toEqual([{ id: 7, nombre: "BIANCA PIÑA" }, { id: 8, nombre: "ALI REYES" }]);
+  });
+});
