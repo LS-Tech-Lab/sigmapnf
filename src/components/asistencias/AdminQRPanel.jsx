@@ -468,9 +468,11 @@ export default function AdminQRPanel({
   requiereModoManual = false, prepararSesionOffline,
   permisos = {}, showToast,
   // ASIST-2: si "hoy" cae fuera del rango de fechas del trimestre activo
-  // (caso real: un trimestre se cierra y el siguiente aún no arranca),
-  // se avisa y se bloquea "Iniciar sesión QR" -- no tiene sentido abrir
-  // asistencia para un día que no pertenece a ningún trimestre en curso.
+  // (caso real: un trimestre se cierra y el siguiente aún no arranca) se
+  // AVISA, pero ya NO se bloquea "Iniciar sesión QR": el personal administrativo
+  // sigue laborando entre trimestres y necesita marcar entrada y salida. El
+  // servidor nunca exigió trimestre (registrar_asistencia solo valida token,
+  // sesión activa y fecha de hoy), así que el bloqueo era solo de pantalla.
   // undefined mientras useTrimestreActivo() todavía está cargando (ver
   // AsistenciasModulo.jsx) -- no se avisa hasta tener el dato real, para
   // no parpadear el banner en cada carga.
@@ -627,25 +629,27 @@ export default function AdminQRPanel({
   };
 
   const turnoInfo     = TURNOS_VISIBLES.find(t => t.id === turno);
-  // ASIST-2: `hoyEnTrimestreActivo === false` explícito -- undefined
-  // mientras el hook padre sigue cargando no debe bloquear el botón por
-  // un instante en cada carga de página.
+  // ASIST-2: `hoyEnTrimestreActivo === false` explícito -- undefined mientras el
+  // hook padre sigue cargando no debe mostrar el aviso por un instante en cada carga.
   const sinTrimestreVigente = hoyEnTrimestreActivo === false;
-  const btnDisabled   = loading || fecha < hoy || (esHoy && !turnoDisponible(turno)) || sinTrimestreVigente;
+  const btnDisabled   = loading || fecha < hoy || (esHoy && !turnoDisponible(turno));
 
   return (
     <div className="qap-root">
-      {/* ASIST-2: aviso cuando hoy no cae dentro del rango de fechas del
-          trimestre activo -- no bloquea toda la pantalla (el historial
-          de sesiones del día sigue siendo consultable), solo impide
-          abrir una sesión nueva. */}
+      {/* ASIST-2: aviso informativo cuando hoy no cae dentro del trimestre activo.
+          No bloquea nada: la sesión QR se puede abrir igual, para el registro del
+          personal administrativo (que sigue laborando entre trimestres). */}
       {sinTrimestreVigente && (
-        <div className="qap-offline-banner" role="status">
-          <i className="ti ti-calendar-off qrp-ic-danger-20" aria-hidden="true" />
-          {trimestreActivoInfo
-            ? <>La fecha de hoy no está dentro del trimestre activo ({formatLapso(trimestreActivoInfo.lapso)}). No se puede iniciar una sesión QR hasta que el trimestre correspondiente esté vigente.</>
-            : <>No hay ningún trimestre activo configurado. No se puede iniciar una sesión QR.</>
-          }
+        <div className="qap-info-banner" role="status">
+          <i className="ti ti-calendar-off" aria-hidden="true" />
+          <div>
+            {trimestreActivoInfo
+              ? <>Hoy está fuera del trimestre activo ({formatLapso(trimestreActivoInfo.lapso)}).</>
+              : <>Hoy no hay un trimestre de clases activo.</>
+            }{" "}
+            Puede iniciar la sesión QR igualmente: sirve para el registro del personal administrativo, que sigue laborando.
+            Las clases no se evalúan fuera del trimestre.
+          </div>
         </div>
       )}
       {/* Banner offline */}

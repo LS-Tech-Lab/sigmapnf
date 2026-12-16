@@ -294,7 +294,12 @@ export function calcularAdvertencias({ filas, dias, docentes = [], asistencias =
   // Personal administrativo sin ningún bloque de horario definido en el mes: su fila queda en blanco.
   const sinHorario = filas.filter(f => f.sinHorario).map(f => ({ id: f.personalId, nombre: f.nombre }));
 
-  return { diasSinRegistros, totalDiasHabiles: habiles.length, sinCedula, scansHuerfanos, sinHorario, choquesHorario };
+  // Personal administrativo que usó el horario de un trimestre ANTERIOR porque todavía no se le definió
+  // el del trimestre en curso (informativo: conviene definirlo, pero no impide autorizar).
+  const horarioHeredado = filas.filter(f => f.horarioHeredado)
+    .flatMap(f => f.horarioHeredado.map(h => ({ id: f.personalId, nombre: f.nombre, para: h.para, de: h.de })));
+
+  return { diasSinRegistros, totalDiasHabiles: habiles.length, sinCedula, scansHuerfanos, sinHorario, choquesHorario, horarioHeredado };
 }
 
 /**

@@ -94,6 +94,23 @@ solo dígitos. Una cédula con letra jamás cruzaba con el escaneo y dejaba a la
 Un trigger lo refuerza en la base (también para SQL directo). Activar o desactivar a una persona no vuelve a validar
 su cédula.
 
+**Entre trimestres (migración 0112).** El personal administrativo sigue laborando cuando termina el trimestre de clases,
+así que su horario no se corta con él:
+- **Qué horario rige en una fecha:** el del trimestre que la cubre o, entre trimestres (vacaciones, trimestre ya cerrado
+  y el siguiente sin empezar), el del **último trimestre iniciado**. Por eso diciembre (después del 11/12) y enero se
+  evalúan con el horario de 3-2026.
+- **Trimestre nuevo sin horario definido:** a cada persona le rige el último horario que sí tenía, y el reporte lo
+  señala como aviso («N personas con el horario de un trimestre anterior…», también en la hoja de verificación del
+  Excel). Es solo informativo; se resuelve definiendo su horario en «Personal administrativo» (o «Copiar de otro
+  trimestre») y pulsando «Regenerar». Quien nunca tuvo horario sigue saliendo «SIN HORARIO».
+- **Choques con clases:** se detectan dentro de cada trimestre, con el horario definido en él; el horario heredado no
+  se cruza con las clases del trimestre nuevo hasta que se defina (o se copie) para ese trimestre.
+- **Docentes:** sin cambios; fuera de trimestre no hay clases que evaluar.
+
+**QR fuera del trimestre de clases.** Iniciar sesión QR ya no se bloquea cuando hoy no cae en un trimestre activo
+(ASIST-2 solo avisaba y bloqueaba en pantalla; el servidor nunca exigió trimestre). El panel muestra un aviso
+informativo y la sesión se abre igual, para que el personal administrativo marque entrada y salida.
+
 **Reglas del archivo administrativo** (mismo resolvedor de códigos que docentes):
 
 | Situación | Código |
@@ -145,7 +162,7 @@ a mitad de trimestre; por eso también se revisa al generar el reporte.
 | Reglas automáticas | `src/utils/rrhh/resolverCodigos.js` |
 | Estadísticas (referencias corregidas) | `src/utils/rrhh/estadisticas.js` |
 | Libro Excel (4 hojas; **todo el personal en una sola hoja RESUMEN**) | `src/utils/rrhh/libroRRHH.js`, `construirLibro.js` |
-| Migraciones (tablas, RLS, RPC, feriados 2026–2027 · correcciones de auditoría · personal administrativo) | `docs/supabase/migrations/0105_*.sql` a `0111_*.sql` (0107: un mes sin datos no queda LISTO ni lo genera el cron; 0108: sugerencia de cédula; 0109: personal administrativo; 0110: cédula de docentes y asistencias en solo dígitos; 0111: lo mismo para personal administrativo, lectura para quien gestiona novedades y `search_path` fijo) |
+| Migraciones (tablas, RLS, RPC, feriados 2026–2027 · correcciones de auditoría · personal administrativo) | `docs/supabase/migrations/0105_*.sql` a `0112_*.sql` (0107: un mes sin datos no queda LISTO ni lo genera el cron; 0108: sugerencia de cédula; 0109: personal administrativo; 0110: cédula de docentes y asistencias en solo dígitos; 0111: lo mismo para personal administrativo, lectura para quien gestiona novedades y `search_path` fijo; 0112: el horario administrativo rige entre trimestres) |
 | UI | `src/components/asistencias/ReporteRRHH/` — pestaña «Reporte RRHH» |
 | Cron | `api/rrhh-cron.js` + `vercel.json` (`0 10 1 * *` = 06:00 hora de Venezuela) |
 

@@ -170,6 +170,9 @@ function hojaVerificacion(wb, ctx) {
   if (av.sinHorario?.length) {
     avisos.push([`Administrativos SIN HORARIO: ${av.sinHorario.length}`, `${av.sinHorario.map(x => x.nombre).join("; ")}. No tienen ningún bloque administrativo definido en este período: su fila está en blanco. Defina su horario y regenere el reporte.`]);
   }
+  if (av.horarioHeredado?.length) {
+    avisos.push([`Administrativos con horario de un trimestre ANTERIOR: ${av.horarioHeredado.length}`, `${av.horarioHeredado.map(x => `${x.nombre} (usa el de ${x.de}; falta el de ${x.para})`).join("; ")}. Todavía no se les definió el horario del trimestre en curso, así que se evaluó con el último que tenían. Defínalo y regenere el reporte. Es solo un aviso.`]);
+  }
   if (av.choquesHorario?.length) {
     const max = 15, lista = av.choquesHorario.slice(0, max).map(textoChoque).join(" | ");
     avisos.push([`Choques horario administrativo / clases: ${av.choquesHorario.length}`, `${lista}${av.choquesHorario.length > max ? ` | …y ${av.choquesHorario.length - max} más` : ""}. Es solo una advertencia: no impide autorizar, pero la persona no puede estar en dos sitios a la vez.`]);

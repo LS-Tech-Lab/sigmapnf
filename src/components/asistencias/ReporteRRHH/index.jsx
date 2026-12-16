@@ -36,12 +36,12 @@ function claseCelda(c, seleccionada) {
 }
 
 const fd = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
-const hayAvisos = (a) => !!(a?.diasSinRegistros?.length || a?.sinCedula?.length || a?.scansHuerfanos?.length || a?.sinHorario?.length || a?.choquesHorario?.length);
+const hayAvisos = (a) => !!(a?.diasSinRegistros?.length || a?.sinCedula?.length || a?.scansHuerfanos?.length || a?.sinHorario?.length || a?.choquesHorario?.length || a?.horarioHeredado?.length);
 
 /** Huecos en los datos de entrada: no son excepciones de una celda, pero invalidan conclusiones. */
 function AvisosDatos({ avisos, sinDatos }) {
   if (!hayAvisos(avisos)) return null;
-  const { diasSinRegistros = [], totalDiasHabiles = 0, sinCedula = [], scansHuerfanos = [], sinHorario = [], choquesHorario = [] } = avisos;
+  const { diasSinRegistros = [], totalDiasHabiles = 0, sinCedula = [], scansHuerfanos = [], sinHorario = [], choquesHorario = [], horarioHeredado = [] } = avisos;
   const sinNingunDato = totalDiasHabiles > 0 && diasSinRegistros.length === totalDiasHabiles;
   return (
     <section className="rr-aviso" role="status" aria-label="Avisos sobre los datos">
@@ -67,6 +67,10 @@ function AvisosDatos({ avisos, sinDatos }) {
         {sinHorario.length > 0 && (
           <li><b>{sinHorario.length} persona{sinHorario.length === 1 ? "" : "s"} sin horario administrativo</b> en este período (su fila está en blanco): {sinHorario.map(x => x.nombre).join("; ")}.
             <br /><small>Defina su horario en la pestaña «Personal administrativo» y pulse «Regenerar».</small></li>
+        )}
+        {horarioHeredado.length > 0 && (
+          <li><b>{horarioHeredado.length} persona{horarioHeredado.length === 1 ? "" : "s"} con el horario de un trimestre anterior</b>, porque todavía no se le definió el del trimestre en curso: {horarioHeredado.map(x => `${x.nombre} (usa el de ${x.de}; falta el de ${x.para})`).join("; ")}.
+            <br /><small>Defina su horario en «Personal administrativo» (o use «Copiar de otro trimestre») y pulse «Regenerar». Es un aviso: no impide autorizar.</small></li>
         )}
         {choquesHorario.length > 0 && (
           <li><b>{choquesHorario.length} choque{choquesHorario.length === 1 ? "" : "s"} entre horario administrativo y clases</b> (es una advertencia: no impide autorizar).
@@ -276,7 +280,7 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
               <button type="button" className="ra-btn ra-btn-pdf" disabled={ocupado} onClick={() => {
                 const av = data.reporte.advertencias;
                 const aviso = hayAvisos(av)
-                  ? `\n\nATENCIÓN — este reporte tiene avisos sobre los datos:\n• ${av.diasSinRegistros?.length || 0} días sin registros QR (en blanco)\n• ${av.sinCedula?.length || 0} docentes sin cédula\n• ${av.scansHuerfanos?.length || 0} cédulas desconocidas en registros\n• ${av.sinHorario?.length || 0} administrativos sin horario definido\n• ${av.choquesHorario?.length || 0} choques horario administrativo/clases (solo advertencia)\n\nAl continuar confirma que los revisó.`
+                  ? `\n\nATENCIÓN — este reporte tiene avisos sobre los datos:\n• ${av.diasSinRegistros?.length || 0} días sin registros QR (en blanco)\n• ${av.sinCedula?.length || 0} docentes sin cédula\n• ${av.scansHuerfanos?.length || 0} cédulas desconocidas en registros\n• ${av.sinHorario?.length || 0} administrativos sin horario definido\n• ${av.horarioHeredado?.length || 0} administrativos con el horario de un trimestre anterior\n• ${av.choquesHorario?.length || 0} choques horario administrativo/clases (solo advertencia)\n\nAl continuar confirma que los revisó.`
                   : "";
                 if (window.confirm(`Al autorizar, el reporte queda BLOQUEADO y ya no podrá modificarse.${aviso}\n\n¿Autorizar?`)) {
                   cambiarEstado("AUTORIZADO", hayAvisos(av) ? { reconoce_advertencias: true } : {});

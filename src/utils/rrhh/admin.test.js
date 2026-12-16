@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { diasLaborablesDelMes } from "./calendario.js";
-import { construirMatriz, resumenRevision } from "./resolverCodigos.js";
+import { construirMatriz, resumenRevision, calcularAdvertencias } from "./resolverCodigos.js";
 import {
-  BLOQUES_ADMIN, horaAMin, hora12, rango12, etiquetaHorarioAdmin, construirMatrizAdmin, detectarChoques, textoChoque, etiquetaTipo,
+  BLOQUES_ADMIN, lapsoAdminDeFecha, lapsoEfectivoAdmin, horaAMin, hora12, rango12, etiquetaHorarioAdmin, construirMatrizAdmin, detectarChoques, textoChoque, etiquetaTipo,
 } from "./admin.js";
 import { matrizDesdeDatosBase, construirPayload } from "./payload.js";
 
@@ -208,5 +208,109 @@ describe("formato de 12 horas (solo presentación)", () => {
     const c = { nombre: "ANA", dia: "LUNES", bloque: "MATUTINO", admin: "07:30–13:00", clase: "09:45–12:00", solapeMin: 135, programa: "PNF X" };
     expect(textoChoque(c)).toContain("Lunes matutino 07:30–13:00 choca con una clase 09:45–12:00");
     expect(plano(textoChoque(c, "12h"))).toContain("Lunes matutino 7:30 a. m.–1:00 p. m. choca con una clase 9:45 a. m.–12:00 p. m. (PNF X) — 135 min");
+  });
+});
+
+describe("horario administrativo FUERA del trimestre de clases (el personal sigue laborando)", () => {
+  const trims = [
+    { lapso: "3-2026", fecha_inicio: "2026-09-28", fecha_fin: "2026-12-11" },
+    { lapso: "1-2027", fecha_inicio: "2027-02-01", fecha_fin: "2027-04-30" },
+  ];
+  const ana = { id: 1, cedula: "111", nombre: "ANA ADMIN", cargo: "ASISTENTE ADMINISTRATIVO", condicion: "ORDINARIO" };
+  const beto = { id: 2, cedula: "222", nombre: "BETO NUNCA TUVO HORARIO" };
+  const bloquesLMV = (lapso, id = 1) => LMV.map(d => bq(id, d, "MATUTINO", { lapso }));
+  const matriz = (anio, mes, extra) => construirMatrizAdmin({
+    personal: [ana], dias: diasLaborablesDelMes(anio, mes), trimestres: trims, feriados: [], novedades: [], asistencias: [], bloques: bloquesLMV("3-2026"), ...extra,
+  });
+  const celda = (filas, fecha) => filas.find(x => x.nombre === "ANA ADMIN").celdas[fecha];
+  const entradaSalida = (fecha) => [scan("111", fecha, "ENTRADA", "07:25"), scan("111", fecha, "SALIDA", "13:05")];
+
+  describe("lapsoAdminDeFecha", () => {
+    it("dentro de un trimestre: ese trimestre", () => {
+      expect(lapsoAdminDeFecha("2026-11-10", trims)).toBe("3-2026");
+      expect(lapsoAdminDeFecha("2027-02-03", trims)).toBe("1-2027");
+    });
+    it("entre trimestres: el último que ya había empezado", () => {
+      expect(lapsoAdminDeFecha("2026-12-14", trims)).toBe("3-2026");
+      expect(lapsoAdminDeFecha("2027-01-12", trims)).toBe("3-2026");
+    });
+    it("antes de que empiece cualquier trimestre: ninguno", () => {
+      expect(lapsoAdminDeFecha("2026-09-01", trims)).toBeNull();
+      expect(lapsoAdminDeFecha("2026-12-14", [])).toBeNull();
+      expect(lapsoAdminDeFecha("2026-12-14", undefined)).toBeNull();
+    });
+  });
+
+  describe("lapsoEfectivoAdmin", () => {
+    it("usa el trimestre propio si la persona tiene horario en él", () => {
+      expect(lapsoEfectivoAdmin("1-2027", new Set(["1-2027", "3-2026"]), trims)).toEqual({ lapso: "1-2027", heredado: false });
+    });
+    it("si no, hereda el último anterior con horario", () => {
+      expect(lapsoEfectivoAdmin("1-2027", new Set(["3-2026"]), trims)).toEqual({ lapso: "3-2026", heredado: true });
+    });
+    it("nunca hereda de un trimestre POSTERIOR ni sin horario alguno", () => {
+      expect(lapsoEfectivoAdmin("3-2026", new Set(["1-2027"]), trims)).toEqual({ lapso: null, heredado: false });
+      expect(lapsoEfectivoAdmin("1-2027", new Set(), trims)).toEqual({ lapso: null, heredado: false });
+      expect(lapsoEfectivoAdmin(null, new Set(["3-2026"]), trims)).toEqual({ lapso: null, heredado: false });
+    });
+  });
+
+  it("después del cierre del trimestre (14/12) sigue evaluándose con su horario: antes quedaba en blanco", () => {
+    const f = matriz(2026, 12, { asistencias: entradaSalida("2026-12-14") });
+    expect(celda(f, "2026-12-14")).toMatchObject({ codigo: "N", requiereRevision: false });
+    expect(f[0].sinHorario).toBe(false);
+  });
+
+  it("sin escaneo, con cobertura de otra persona, es falta (05) también fuera de trimestre", () => {
+    const f = matriz(2026, 12, { asistencias: [scan("999", "2026-12-15", "ENTRADA", "07:30")] });
+    expect(celda(f, "2026-12-15")).toMatchObject({ codigo: "05", requiereRevision: true });
+  });
+
+  it("un mes entero entre trimestres (enero) se evalúa, y no cuenta como horario heredado", () => {
+    const f = matriz(2027, 1, { asistencias: entradaSalida("2027-01-11") });
+    expect(celda(f, "2027-01-11")).toMatchObject({ codigo: "N" });
+    expect(f[0].sinHorario).toBe(false);
+    expect(f[0].horarioHeredado).toBeNull();
+  });
+
+  it("feriados y novedades siguen mandando fuera de trimestre", () => {
+    const f = matriz(2026, 12, {
+      feriados: [{ fecha: "2026-12-24", codigo: "09", nombre: "Nochebuena" }],
+      novedades: [{ cedula: "V-111", fecha_desde: "2026-12-28", fecha_hasta: "2026-12-29", codigo: "20" }],
+      asistencias: [scan("999", "2026-12-28", "ENTRADA", "07:30")],
+    });
+    expect(celda(f, "2026-12-24").codigo).toBe("09");
+    expect(celda(f, "2026-12-28").codigo).toBe("20");
+  });
+
+  it("trimestre NUEVO sin horario definido: rige el anterior y se señala como heredado", () => {
+    const f = matriz(2027, 2, { asistencias: entradaSalida("2027-02-08") });
+    expect(celda(f, "2027-02-08")).toMatchObject({ codigo: "N" });
+    expect(f[0].sinHorario).toBe(false);
+    expect(f[0].horarioHeredado).toEqual([{ para: "1-2027", de: "3-2026" }]);
+  });
+
+  it("al definir el horario del trimestre nuevo, ese reemplaza al heredado", () => {
+    // Solo lunes en el trimestre nuevo: el martes deja de tener bloque (en blanco), no se hereda.
+    const f = matriz(2027, 2, {
+      bloques: [...bloquesLMV("3-2026"), bq(1, "LUNES", "MATUTINO", { lapso: "1-2027" })],
+      asistencias: [scan("999", "2027-02-08", "ENTRADA", "07:30"), scan("999", "2027-02-09", "ENTRADA", "07:30")],   // cobertura ambos días
+    });
+    expect(f[0].horarioHeredado).toBeNull();
+    expect(celda(f, "2027-02-09").codigo).toBeNull();          // martes: ya no hay bloque
+    expect(celda(f, "2027-02-08")).toMatchObject({ codigo: "05" });   // lunes sí, y hubo cobertura sin su entrada
+  });
+
+  it("quien nunca tuvo horario sigue «SIN HORARIO», sin heredar nada", () => {
+    const f = construirMatrizAdmin({ personal: [beto], dias: diasLaborablesDelMes(2027, 2), trimestres: trims, bloques: bloquesLMV("3-2026"), asistencias: [], feriados: [], novedades: [] });
+    expect(f[0]).toMatchObject({ sinHorario: true, horarioHeredado: null });
+  });
+
+  it("calcularAdvertencias informa del horario heredado (id, nombre, de y para)", () => {
+    const dd = diasLaborablesDelMes(2027, 2);
+    const filas = matriz(2027, 2, { asistencias: entradaSalida("2027-02-08") });
+    const av = calcularAdvertencias({ filas, dias: dd, asistencias: entradaSalida("2027-02-08"), feriados: [], cedulasConocidas: ["111"] });
+    expect(av.horarioHeredado).toEqual([{ id: 1, nombre: "ANA ADMIN", para: "1-2027", de: "3-2026" }]);
+    expect(av.sinHorario).toEqual([]);
   });
 });

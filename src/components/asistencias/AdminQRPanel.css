@@ -61,6 +61,9 @@
 .qrp-active-qr-btns  { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
 /* ── Banner offline ───────────────────────────────────────────────────────── */
+/* Aviso informativo (no es un error): hoy no hay trimestre de clases, pero la sesión QR sigue disponible. */
+.qap-info-banner { display: flex; align-items: center; gap: 10px; background: var(--color-warning-bg); border: 1.5px solid var(--color-warning-border); color: var(--color-warning-text); border-radius: 10px; padding: 12px 16px; margin-bottom: 20px; font-size: var(--font-size-13); line-height: 1.45; }
+.qap-info-banner .ti { font-size: 20px; flex-shrink: 0; }
 .qap-offline-banner  { display: flex; align-items: center; gap: 10px; background: var(--color-error-bg, var(--color-danger-bg)); border: 1.5px solid var(--color-danger-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 20px; }
 .qrp-offline-title   { font-size: var(--font-size-14); font-weight: 700; color: var(--t-7a211b-t); }
 .qrp-offline-sub     { font-size: var(--font-size-13); color: var(--color-danger-text); margin-top: 2px; }

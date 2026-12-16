@@ -60,6 +60,39 @@ export function etiquetaHorarioAdmin(bloques) {
 }
 
 /**
+ * Trimestre cuyo horario administrativo rige en una fecha: el que la cubre o, entre trimestres
+ * (vacaciones, cierre ya ocurrido), el ÚLTIMO que ya había empezado. El personal administrativo
+ * sigue trabajando cuando terminan las clases: su horario no se corta con el trimestre.
+ * null solo si todavía no había empezado ninguno.
+ */
+export function lapsoAdminDeFecha(fecha, trimestres) {
+  const cubre = lapsoParaFecha(fecha, trimestres);
+  if (cubre) return cubre;
+  let ultimo = null;
+  for (const t of trimestres || []) {
+    if (t.fecha_inicio && t.fecha_inicio <= fecha && (!ultimo || t.fecha_inicio > ultimo.fecha_inicio)) ultimo = t;
+  }
+  return ultimo?.lapso || null;
+}
+
+/**
+ * Horario de UNA persona que rige para el trimestre `base`: el definido para él o, si todavía no
+ * se le definió ninguno (trimestre nuevo), el último definido en un trimestre anterior.
+ * `heredado` avisa de ese segundo caso para que el reporte lo señale.
+ */
+export function lapsoEfectivoAdmin(base, lapsosConBloques, trimestres) {
+  if (!base) return { lapso: null, heredado: false };
+  if (lapsosConBloques.has(base)) return { lapso: base, heredado: false };
+  const inicio = (trimestres || []).find(t => t.lapso === base)?.fecha_inicio;
+  if (!inicio) return { lapso: null, heredado: false };
+  let mejor = null;
+  for (const t of trimestres) {
+    if (t.fecha_inicio && t.fecha_inicio < inicio && lapsosConBloques.has(t.lapso) && (!mejor || t.fecha_inicio > mejor.fecha_inicio)) mejor = t;
+  }
+  return { lapso: mejor?.lapso || null, heredado: !!mejor };
+}
+
+/**
  * @param {object} a
  * @param {Array}  a.personal     [{ id, cedula, nombre, cargo, condicion, programa }]
  * @param {Array}  a.bloques      [{ personal_id, lapso, dia, bloque, hora_inicio, hora_fin }]
@@ -90,13 +123,18 @@ export function construirMatrizAdmin({
     const regs = regPorCedula.get(clave);
     const nov = novPorCedula.get(clave) || [];
     const horario = porPersona.get(p.id);
+    const lapsosConBloques = new Set((horario?.lista || []).map(b => b.lapso));
 
     let tieneBloquesEnElMes = false;
+    const heredados = new Map();           // trimestre nuevo → trimestre del que se tomó el horario
     const celdas = {};
     for (const dia of dias) {
-      const lapso = lapsoParaFecha(dia.fecha, trimestres);
-      const bloquesDia = (lapso && horario?.mapa.get(`${lapso}|${nombreDia(dia.dow)}`)) || [];
+      // El horario administrativo rige por fecha, no solo dentro del trimestre de clases.
+      const base = lapsoAdminDeFecha(dia.fecha, trimestres);
+      const ef = lapsoEfectivoAdmin(base, lapsosConBloques, trimestres);
+      const bloquesDia = (ef.lapso && horario?.mapa.get(`${ef.lapso}|${nombreDia(dia.dow)}`)) || [];
       if (bloquesDia.length) tieneBloquesEnElMes = true;
+      if (bloquesDia.length && ef.heredado) heredados.set(base, ef.lapso);
       // Un día SIN bloque administrativo no le corresponde a este archivo aunque haya escaneado
       // (puede haber venido por sus clases): solo mandan feriados y novedades, nunca una «N».
       const reg = bloquesDia.length ? (regs?.get(dia.fecha) || { entrada: null, salida: null }) : { entrada: null, salida: null };
@@ -115,6 +153,7 @@ export function construirMatrizAdmin({
     filas.push({
       cedula: p.cedula, nombre: p.nombre, personalId: p.id, docenteId: null, sinCedula: false,
       sinHorario: !tieneBloquesEnElMes,
+      horarioHeredado: heredados.size ? [...heredados].map(([para, de]) => ({ para, de })) : null,
       cargo: p.cargo || "ASISTENTE ADMINISTRATIVO", condicion: p.condicion || null,
       programa: p.programa || "", horario: etiquetaHorarioAdmin(horario?.lista || []) || null, celdas,
     });
