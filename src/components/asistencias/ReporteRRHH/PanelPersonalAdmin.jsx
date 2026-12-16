@@ -1,6 +1,7 @@
 // Personal administrativo de la coordinación y su horario por trimestre.
 //
-// Reglas acordadas: dos bloques fijos (MATUTINO 07:30–13:00 y VESPERTINO 13:00–17:30) por día;
+// Reglas acordadas: dos bloques fijos (MATUTINO 07:30–13:00 y VESPERTINO 13:00–17:30) por día,
+// mostrados en formato de 12 horas (los datos se guardan en 24 h);
 // choque con una clase = SOLO ADVERTENCIA; mismos permisos que docentes
 // (puedeEditarDocentes → personal · puedeEditarHorarios → horario). Cada toque en la cuadrícula
 // se guarda al instante: no hay botón «guardar» que se pueda olvidar al inicio del trimestre.
@@ -9,11 +10,16 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { DEFAULT_PROGRAMAS } from "../../../constants";
 import { mensajeAmigable } from "../../../utils/errorMessages";
 import { claveCedula } from "../../../utils/rrhh/cedula";
-import { BLOQUES_ADMIN, DIAS_ADMIN, detectarChoques, textoChoque } from "../../../utils/rrhh/admin";
+import { BLOQUES_ADMIN, DIAS_ADMIN, detectarChoques, textoChoque, rango12 } from "../../../utils/rrhh/admin";
 import { fechaHoyVE } from "../../../utils/time";
 import * as api from "./api";
 
 const msg = (e) => (e?.esRRHH ? e.message : mensajeAmigable(e));
+// Horario de cada bloque tal como se muestra (12 horas).
+const HORA_BLOQUE = {
+  MATUTINO: rango12(BLOQUES_ADMIN.MATUTINO.inicio, BLOQUES_ADMIN.MATUTINO.fin),
+  VESPERTINO: rango12(BLOQUES_ADMIN.VESPERTINO.inicio, BLOQUES_ADMIN.VESPERTINO.fin),
+};
 const VACIO = { id: null, cedula: "", nombre: "", cargo: "ASISTENTE ADMINISTRATIVO", condicion: "", programa: "", activo: true };
 const DIA_CORTO = { LUNES: "L", MARTES: "M", "MIÉRCOLES": "X", JUEVES: "J", VIERNES: "V" };
 const cap = (d) => d.charAt(0) + d.slice(1).toLowerCase();
@@ -86,7 +92,7 @@ export default function PanelPersonalAdmin({ sede, permisos = {}, showToast, onC
   };
 
   const alternarActivo = (p) => envolver(async () => {
-    await api.guardarPersonalAdmin({ ...p, sede, activo: !p.activo });
+    await api.setActivoPersonalAdmin({ id: p.id, activo: !p.activo });   // solo el estado: no revalida la cédula
     await cargarBase(); onCambio?.();
   }, p.activo ? "Persona desactivada." : "Persona activada.");
 
@@ -121,7 +127,7 @@ export default function PanelPersonalAdmin({ sede, permisos = {}, showToast, onC
             <label className="rr-campo rr-campo--grow"><span>Apellidos y nombres</span>
               <input className="s-input" required maxLength={120} value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} /></label>
             <label className="rr-campo"><span>Cédula</span>
-              <input className="s-input" required inputMode="numeric" maxLength={15} value={form.cedula} onChange={e => setForm({ ...form, cedula: e.target.value })} placeholder="12345678" /></label>
+              <input className="s-input" required inputMode="numeric" maxLength={15} value={form.cedula} onChange={e => setForm({ ...form, cedula: e.target.value })} placeholder="12345678 (solo números)" /></label>
             <label className="rr-campo rr-campo--grow"><span>Cargo</span>
               <input className="s-input" required maxLength={80} value={form.cargo} onChange={e => setForm({ ...form, cargo: e.target.value })} /></label>
             <label className="rr-campo"><span>Condición</span>
@@ -162,13 +168,13 @@ export default function PanelPersonalAdmin({ sede, permisos = {}, showToast, onC
                 <option value="">Seleccione…</option>{lapsosOrigen.map(t => <option key={t.lapso} value={t.lapso}>{t.lapso}</option>)}</select></label>
             <button type="button" className="ra-btn ra-btn-rango" disabled={!copiarDe || ocupado} onClick={copiar}><i className="ti ti-copy" aria-hidden="true" /> Copiar al trimestre {lapso}</button></>}
         </div>
-        <p className="rr-nota"><b>M</b> = Matutino {BLOQUES_ADMIN.MATUTINO.inicio}–{BLOQUES_ADMIN.MATUTINO.fin} · <b>V</b> = Vespertino {BLOQUES_ADMIN.VESPERTINO.inicio}–{BLOQUES_ADMIN.VESPERTINO.fin}.
+        <p className="rr-nota"><b>M</b> = Matutino {HORA_BLOQUE.MATUTINO} · <b>V</b> = Vespertino {HORA_BLOQUE.VESPERTINO}.
           {puedeHorario ? " Cada toque se guarda al instante." : " Solo lectura: necesita el permiso «Editar horarios»."}</p>
 
         {choques.length > 0 && (
           <div className="rr-aviso" role="status">
             <h3><i className="ti ti-alert-triangle" aria-hidden="true" /> {choques.length} choque{choques.length === 1 ? "" : "s"} con clases (advertencia, no impide guardar)</h3>
-            <ul>{choques.map((c, i) => <li key={i}>{textoChoque(c)}</li>)}</ul>
+            <ul>{choques.map((c, i) => <li key={i}>{textoChoque(c, "12h")}</li>)}</ul>
           </div>)}
 
         {activos.length === 0 ? <p className="rr-vacio">Registre personal activo para definir su horario.</p> : (
@@ -182,6 +188,7 @@ export default function PanelPersonalAdmin({ sede, permisos = {}, showToast, onC
                     {["MATUTINO", "VESPERTINO"].map(b => {
                       const on = activoEn(p.id, d, b);
                       return <button key={b} type="button" className={`rr-bq ${on ? "rr-bq--on" : ""}`} aria-pressed={on} disabled={!puedeHorario || ocupado}
+                        title={`${cap(b)}: ${HORA_BLOQUE[b]}`}
                         aria-label={`${p.nombre}, ${cap(d)}, ${b.toLowerCase()}`} onClick={() => alternarBloque(p, d, b)}>{b[0]}</button>;
                     })}</span></td>))}
               </tr>))}</tbody></table></div>)}

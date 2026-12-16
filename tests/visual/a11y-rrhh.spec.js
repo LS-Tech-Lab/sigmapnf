@@ -59,12 +59,16 @@ function respuestaReporte(estado) {
   };
 }
 
-async function abrirRRHH(page, tema, estado = 'LISTO') {
+// `extra.permisos` se suma a los del perfil; `extra.rutas`, a las rutas simuladas.
+async function abrirRRHH(page, tema, estado = 'LISTO', extra = {}) {
   await page.clock.setFixedTime(HOY);
   await page.addInitScript((t) => { try { localStorage.setItem('sigma-tema', t); } catch { /* sin almacenamiento */ } }, tema);
   await loginComoFake(page, {
-    perfil: PERFIL_RRHH,
+    perfil: extra.permisos
+      ? { ...PERFIL_RRHH, rol_info: { ...PERFIL_RRHH.rol_info, permisos: { ...PERFIL_RRHH.rol_info.permisos, ...extra.permisos } } }
+      : PERFIL_RRHH,
     rutasExtra: {
+      ...(extra.rutas || {}),
       '/rpc/rrhh_obtener_reporte': respuestaReporte(estado),
       '/sedes': [{ id: 'sede-qa', nombre: 'Sede QA', activa: true, orden: 1 }],
       '/feriados_rrhh': [{ id: 1, fecha: '2026-11-18', codigo: '09', nombre: 'Feriado QA', sede_id: null }],
@@ -111,6 +115,30 @@ for (const tema of ['claro', 'oscuro']) {
       await page.getByRole('tab', { name: /feriados y novedades/i }).click();
       await expect(page.getByText(/feriado qa/i)).toBeVisible();
       await sinViolacionesGraves(page, 'feriados y novedades');
+    });
+
+    test('personal administrativo (horarios en 12 horas, choque, persona inactiva)', async ({ page }) => {
+      await abrirRRHH(page, tema, 'LISTO', {
+        permisos: { puedeEditarDocentes: true, puedeEditarHorarios: true },
+        rutas: {
+          '/personal_admin': [
+            { id: 1, cedula: '10000001', nombre: 'PÉREZ ANA', cargo: 'ASISTENTE ADMINISTRATIVO', condicion: 'ORDINARIO', programa: '', activo: true },
+            { id: 2, cedula: '10000009', nombre: 'GÓMEZ BETO', cargo: 'COORDINADOR ADMINISTRATIVO', condicion: null, programa: '', activo: false },
+          ],
+          '/horarios_admin': [
+            { personal_id: 1, dia: 'LUNES', bloque: 'MATUTINO', hora_inicio: '07:30:00', hora_fin: '13:00:00' },
+            { personal_id: 1, dia: 'MARTES', bloque: 'VESPERTINO', hora_inicio: '13:00:00', hora_fin: '17:30:00' },
+          ],
+          '/rpc/rrhh_cruce_admin_docente': { ok: true, cruce: { admin: [], clases: [
+            { cedula: '10000001', nombre: 'PÉREZ ANA', lapso: '2-2026', dia: 'LUNES', hora: '09:45 - 12:00 AM', programa: 'PNF Informática' },
+          ] } },
+        },
+      });
+      await page.getByRole('tab', { name: /personal administrativo/i }).click();
+      await expect(page.getByText(/Matutino 7:30/)).toBeVisible();          // leyenda en 12 horas
+      await expect(page.getByText(/1 choque con clases/)).toBeVisible();
+      await expect(page.getByText('Inactivo')).toBeVisible();
+      await sinViolacionesGraves(page, 'personal administrativo');
     });
 
     test('reporte autorizado (bloqueado, con huella)', async ({ page }) => {

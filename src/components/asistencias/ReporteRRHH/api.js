@@ -7,6 +7,8 @@ import { rangoDelMes } from "../../../utils/rrhh/calendario";
 import { PARAMETROS_POR_DEFECTO } from "../../../utils/rrhh/resolverCodigos";
 import { matrizDesdeDatosBase, construirPayload, lapsoDelMes, hidratarReporte } from "../../../utils/rrhh/payload";
 import { BLOQUES_ADMIN, TIPO_DOCENTE } from "../../../utils/rrhh/admin";
+import { claveCedula } from "../../../utils/rrhh/cedula";
+import { normalizarCedula, cedulaTieneFormatoValido, MSG_CEDULA_INVALIDA } from "../../../utils/cedula";
 
 /** Error con mensaje ya redactado para la persona usuaria (viene de las RPC). */
 export class ErrorRRHH extends Error {
@@ -71,13 +73,18 @@ export async function borrarFeriado(id) {
 
 export async function listarNovedades({ sede, anio, mes }) {
   const { desde, hasta } = rangoDelMes(anio, mes);
-  const { data, error } = await supabase.from("novedades_rrhh").select("id, cedula, fecha_desde, fecha_hasta, codigo, nota")
+  const { data, error } = await supabase.from("novedades_rrhh").select("id, cedula, fecha_desde, fecha_hasta, codigo, nota, ambito")
     .eq("sede_id", sede).lte("fecha_desde", hasta).gte("fecha_hasta", desde).order("fecha_desde");
   if (error) throw error;
   return data || [];
 }
-export async function crearNovedad({ sede, cedula, desde, hasta, codigo, nota }) {
-  const { error } = await supabase.from("novedades_rrhh").insert({ sede_id: sede, cedula, fecha_desde: desde, fecha_hasta: hasta, codigo, nota: nota?.trim() || null });
+/** A qué reporte aplica una novedad (columna `ambito` de la 0109). TODOS = reposo, vacaciones… */
+export const AMBITOS_NOVEDAD = Object.freeze({ TODOS: "Todos los reportes", DOCENTE: "Solo docentes", ADMINISTRATIVO: "Solo administrativos" });
+export const AMBITO_CORTO = Object.freeze({ TODOS: "Todos", DOCENTE: "Docentes", ADMINISTRATIVO: "Administrativos" });
+
+export async function crearNovedad({ sede, cedula, desde, hasta, codigo, nota, ambito = "TODOS" }) {
+  if (!AMBITOS_NOVEDAD[ambito]) throw new ErrorRRHH("Ámbito de la novedad no válido.", "AMBITO_INVALIDO");
+  const { error } = await supabase.from("novedades_rrhh").insert({ sede_id: sede, cedula, fecha_desde: desde, fecha_hasta: hasta, codigo, nota: nota?.trim() || null, ambito });
   if (error) throw error;
 }
 export async function borrarNovedad(id) {
@@ -88,6 +95,23 @@ export async function listarDocentesConCedula(sede) {
   const { data, error } = await supabase.from("docentes").select("cedula, nombre_display, nombre_raw").eq("sede_id", sede).not("cedula", "is", null).order("nombre_raw");
   if (error) throw error;
   return (data || []).map(d => ({ cedula: d.cedula, nombre: d.nombre_display || d.nombre_raw }));
+}
+
+/**
+ * A quién se le puede registrar una novedad: docentes con cédula + personal administrativo.
+ * Quien tiene doble rol (misma cédula) sale UNA vez, con ambos roles. Las personas administrativas
+ * desactivadas se devuelven con `activo: false` (para poder nombrar novedades antiguas, no para elegirlas).
+ */
+export async function listarPersonasParaNovedades(sede) {
+  const [docentes, admin] = await Promise.all([listarDocentesConCedula(sede), listarPersonalAdmin(sede)]);
+  const porClave = new Map();
+  for (const d of docentes) porClave.set(claveCedula(d.cedula), { cedula: d.cedula, nombre: d.nombre, roles: ["DOCENTE"], activo: true });
+  for (const p of admin) {
+    const k = claveCedula(p.cedula), e = porClave.get(k);
+    if (e) e.roles.push("ADMINISTRATIVO");
+    else porClave.set(k, { cedula: p.cedula, nombre: p.nombre, roles: ["ADMINISTRATIVO"], activo: !!p.activo });
+  }
+  return [...porClave.values()].sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), "es"));
 }
 
 // ── Personal administrativo y sus horarios (tablas con RLS; mismos permisos que docentes) ──
@@ -107,10 +131,17 @@ export async function listarPersonalAdmin(sede) {
   return data || [];
 }
 
-/** Crea (sin id) o actualiza (con id) una persona. La cédula se guarda solo con dígitos/letra de extranjero. */
+/**
+ * Crea (sin id) o actualiza (con id) una persona. La cédula se guarda en el formato canónico del
+ * sistema —solo dígitos, igual que `docentes` y que el escaneo QR— y se exige de 6 a 9 dígitos.
+ * Antes se conservaba la letra de extranjero ("E12345678"), que jamás cruza con lo que envía el QR
+ * (siempre solo dígitos): esa persona quedaba con todo el mes en inasistencia injustificada.
+ */
 export async function guardarPersonalAdmin({ id, sede, cedula, nombre, cargo, condicion, programa, activo = true }) {
+  const cedulaNorm = normalizarCedula(cedula);
+  if (!cedulaTieneFormatoValido(cedulaNorm)) throw new ErrorRRHH(MSG_CEDULA_INVALIDA, "CEDULA_INVALIDA");
   const fila = {
-    cedula: String(cedula || "").toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/^V(?=\d)/, ""),
+    cedula: cedulaNorm,
     nombre: String(nombre || "").trim(), cargo: String(cargo || "").trim() || "ASISTENTE ADMINISTRATIVO",
     condicion: condicion || null, programa: programa || "", activo,
   };
@@ -118,6 +149,12 @@ export async function guardarPersonalAdmin({ id, sede, cedula, nombre, cargo, co
     ? await supabase.from("personal_admin").update(fila).eq("id", id)
     : await supabase.from("personal_admin").insert({ ...fila, sede_id: sede });
   if (r.error) errorUnico(r.error, "Ya hay una persona con esa cédula en esta sede.");
+}
+
+/** Activa o desactiva a una persona SIN tocar sus demás datos (no revalida la cédula). */
+export async function setActivoPersonalAdmin({ id, activo }) {
+  const { error } = await supabase.from("personal_admin").update({ activo: !!activo }).eq("id", id);
+  if (error) throw error;
 }
 
 export async function listarHorariosAdmin(personalIds, lapso) {

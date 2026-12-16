@@ -83,9 +83,16 @@ el selector **Docentes / Administrativos** elige cuál se genera; el Excel de ca
 
 **Quién y cuándo.** El personal se registra en la pestaña **Personal administrativo** (cédula, cargo, condición,
 programa o dependencia) y su horario se define **una vez por trimestre** con una cuadrícula: por persona y día,
-bloque **Matutino 07:30–13:00** y/o **Vespertino 13:00–17:30**. Cada toque se guarda al instante y hay «copiar del
+bloque **Matutino 07:30–13:00** y/o **Vespertino 13:00–17:30** (en pantalla se muestran en 12 horas: *7:30 a. m.–1:00 p. m.*
+y *1:00 p. m.–5:30 p. m.*; los datos siguen en 24 h). Cada toque se guarda al instante y hay «copiar del
 trimestre anterior». Los permisos son los de docentes: `puedeEditarDocentes` (personal) y `puedeEditarHorarios`
 (horarios); ver el reporte usa `puedeVerReporteRRHH`.
+
+**Cédula del personal administrativo (migración 0111).** Se guarda en el formato canónico del sistema, **solo dígitos de
+6 a 9** (`V-12.345.678` y `E-12345678` quedan `12345678`), igual que en `docentes` y que el escaneo QR, que siempre envía
+solo dígitos. Una cédula con letra jamás cruzaba con el escaneo y dejaba a la persona con el mes completo en `05`.
+Un trigger lo refuerza en la base (también para SQL directo). Activar o desactivar a una persona no vuelve a validar
+su cédula.
 
 **Reglas del archivo administrativo** (mismo resolvedor de códigos que docentes):
 
@@ -107,6 +114,10 @@ admite una ENTRADA y una SALIDA por persona, día y sede, así que quien combina
 al terminar su jornada**, sin marcas al mediodía. Una SALIDA marcada a mediodía cuenta como salida anticipada en el
 archivo de docentes (queda a revisión). Las **novedades** tienen un *ámbito* (`TODOS`, `DOCENTE`, `ADMINISTRATIVO`):
 un reposo médico aplica a ambos; «faltó a clases pero cumplió su horario administrativo» aplica solo a docentes.
+En «Feriados y novedades» el selector **Persona** lista docentes y personal administrativo activo (quien tiene doble rol
+sale una vez) y el campo **Aplica a** elige el ámbito (por defecto, todos los reportes). Para ver al personal
+administrativo basta cualquiera de estos permisos: `puedeEditarDocentes`, `puedeEditarHorarios`, `puedeVerReporteRRHH` o
+`puedeGestionarNovedadesRRHH`.
 
 **Choques** (bloque administrativo vs. clase de la misma persona): **solo advertencia**, nunca bloquean. Se avisan al
 definir el horario (en vivo, con los minutos de solape) y en los dos reportes. Tocarse en el borde (clase a las 13:00
@@ -134,7 +145,7 @@ a mitad de trimestre; por eso también se revisa al generar el reporte.
 | Reglas automáticas | `src/utils/rrhh/resolverCodigos.js` |
 | Estadísticas (referencias corregidas) | `src/utils/rrhh/estadisticas.js` |
 | Libro Excel (4 hojas; **todo el personal en una sola hoja RESUMEN**) | `src/utils/rrhh/libroRRHH.js`, `construirLibro.js` |
-| Migraciones (tablas, RLS, RPC, feriados 2026–2027 · correcciones de auditoría · personal administrativo) | `docs/supabase/migrations/0105_*.sql` a `0109_*.sql` (0107: un mes sin datos no queda LISTO ni lo genera el cron; 0108: sugerencia de cédula; 0109: personal administrativo) |
+| Migraciones (tablas, RLS, RPC, feriados 2026–2027 · correcciones de auditoría · personal administrativo) | `docs/supabase/migrations/0105_*.sql` a `0111_*.sql` (0107: un mes sin datos no queda LISTO ni lo genera el cron; 0108: sugerencia de cédula; 0109: personal administrativo; 0110: cédula de docentes y asistencias en solo dígitos; 0111: lo mismo para personal administrativo, lectura para quien gestiona novedades y `search_path` fijo) |
 | UI | `src/components/asistencias/ReporteRRHH/` — pestaña «Reporte RRHH» |
 | Cron | `api/rrhh-cron.js` + `vercel.json` (`0 10 1 * *` = 06:00 hora de Venezuela) |
 

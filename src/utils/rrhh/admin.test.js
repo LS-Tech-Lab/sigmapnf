@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { diasLaborablesDelMes } from "./calendario.js";
 import { construirMatriz, resumenRevision } from "./resolverCodigos.js";
 import {
-  BLOQUES_ADMIN, horaAMin, etiquetaHorarioAdmin, construirMatrizAdmin, detectarChoques, textoChoque, etiquetaTipo,
+  BLOQUES_ADMIN, horaAMin, hora12, rango12, etiquetaHorarioAdmin, construirMatrizAdmin, detectarChoques, textoChoque, etiquetaTipo,
 } from "./admin.js";
 import { matrizDesdeDatosBase, construirPayload } from "./payload.js";
 
@@ -178,5 +178,35 @@ describe("matrizDesdeDatosBase con tipo ADMINISTRATIVO", () => {
       asistencias: [{ cedula_docente: "18341588", nombre_docente: "LUIS", fecha: "2026-11-02", tipo: "ENTRADA", hora_registro: "2026-11-02T08:00:00-04:00" }],
       feriados: [], novedades: [], cedulas_conocidas: ["111", "18341588"], cruce: { admin: [], clases: [] } };
     expect(matrizDesdeDatosBase({ datos: d, anio: 2026, mes: 11 }).advertencias.scansHuerfanos).toEqual([]);
+  });
+});
+
+describe("formato de 12 horas (solo presentación)", () => {
+  const plano = (t) => t.replace(/\u00A0/g, " ");
+  it("hora12 convierte HH:MM y minutos", () => {
+    expect(plano(hora12("07:30"))).toBe("7:30 a. m.");
+    expect(plano(hora12("13:00"))).toBe("1:00 p. m.");
+    expect(plano(hora12("17:30:00"))).toBe("5:30 p. m.");
+    expect(plano(hora12(1050))).toBe("5:30 p. m.");
+  });
+  it("mediodía y medianoche", () => {
+    expect(plano(hora12("12:00"))).toBe("12:00 p. m.");
+    expect(plano(hora12("00:15"))).toBe("12:15 a. m.");
+  });
+  it("un valor ilegible da texto vacío, no «NaN»", () => {
+    expect(hora12("xx")).toBe("");
+    expect(hora12(null)).toBe("");
+  });
+  it("usa espacios duros: «a. m.» no se parte entre líneas", () => {
+    expect(hora12("07:30")).toContain("\u00A0");
+  });
+  it("rango12 de los bloques acordados", () => {
+    expect(plano(rango12(BLOQUES_ADMIN.MATUTINO.inicio, BLOQUES_ADMIN.MATUTINO.fin))).toBe("7:30 a. m.–1:00 p. m.");
+    expect(plano(rango12(BLOQUES_ADMIN.VESPERTINO.inicio, BLOQUES_ADMIN.VESPERTINO.fin))).toBe("1:00 p. m.–5:30 p. m.");
+  });
+  it("textoChoque: 24 h por defecto (reporte exportado) y 12 h si se pide", () => {
+    const c = { nombre: "ANA", dia: "LUNES", bloque: "MATUTINO", admin: "07:30–13:00", clase: "09:45–12:00", solapeMin: 135, programa: "PNF X" };
+    expect(textoChoque(c)).toContain("Lunes matutino 07:30–13:00 choca con una clase 09:45–12:00");
+    expect(plano(textoChoque(c, "12h"))).toContain("Lunes matutino 7:30 a. m.–1:00 p. m. choca con una clase 9:45 a. m.–12:00 p. m. (PNF X) — 135 min");
   });
 });

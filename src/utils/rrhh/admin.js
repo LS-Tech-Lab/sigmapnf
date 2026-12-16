@@ -34,6 +34,22 @@ export function horaAMin(h) {
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 }
 
+/**
+ * Hora para MOSTRAR en pantalla, en formato de 12 horas: "07:30" (o 450 minutos) → "7:30 a. m.",
+ * "13:00" → "1:00 p. m.". Usa espacios duros para que "7:30 a. m." no se parta entre líneas.
+ * Los datos (base, reporte, cálculos) siguen en 24 horas: esto es solo presentación.
+ */
+export function hora12(h) {
+  const min = typeof h === "number" ? h : horaAMin(h);
+  if (min === null || !Number.isFinite(min)) return "";
+  const hh = Math.floor(min / 60) % 24, mm = min % 60;
+  const h12 = hh % 12 === 0 ? 12 : hh % 12;
+  return `${h12}:${String(mm).padStart(2, "0")}\u00A0${hh < 12 ? "a.\u00A0m." : "p.\u00A0m."}`;
+}
+
+/** "07:30", "13:00" → "7:30 a. m.–1:00 p. m." */
+export const rango12 = (inicio, fin) => `${hora12(inicio)}–${hora12(fin)}`;
+
 /** Texto de la columna HORARIO del formato: MATUTINO / VESPERTINO / MATUTINO Y VESPERTINO. */
 export function etiquetaHorarioAdmin(bloques) {
   const set = new Set(bloques.map(b => b.bloque));
@@ -139,6 +155,11 @@ export function detectarChoques(cruce) {
   return out.sort((x, y) => x.nombre.localeCompare(y.nombre, "es") || ORDEN_DIA[x.dia] - ORDEN_DIA[y.dia] || x.clase.localeCompare(y.clase));
 }
 
-/** Texto corto de un choque para avisos. */
-export const textoChoque = (c) =>
-  `${c.nombre}: ${c.dia.charAt(0) + c.dia.slice(1).toLowerCase()} ${c.bloque.toLowerCase()} ${c.admin} choca con una clase ${c.clase}${c.programa ? ` (${c.programa})` : ""} — ${c.solapeMin} min`;
+/**
+ * Texto corto de un choque para avisos. `formato` "12h" lo escribe con horas de 12 horas
+ * (pantalla de horarios); por defecto 24 h, como el resto del reporte exportado.
+ */
+export const textoChoque = (c, formato = "24h") => {
+  const f = formato === "12h" ? (r) => String(r).split("–").map(hora12).join("–") : (r) => r;
+  return `${c.nombre}: ${c.dia.charAt(0) + c.dia.slice(1).toLowerCase()} ${c.bloque.toLowerCase()} ${f(c.admin)} choca con una clase ${f(c.clase)}${c.programa ? ` (${c.programa})` : ""} — ${c.solapeMin} min`;
+};
