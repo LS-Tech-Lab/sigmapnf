@@ -141,6 +141,28 @@ definir el horario (en vivo, con los minutos de solape) y en los dos reportes. T
 tras un matutino que termina a las 13:00) no es choque. Un choque puede aparecer más tarde si una clase se reprograma
 a mitad de trimestre; por eso también se revisa al generar el reporte.
 
+## Lista de verificación para activar el QR
+
+El escaneo QR está en modo prueba, a la espera de aprobación. Hasta que se active no hay registros, y eso es
+lo esperado: los reportes salen en blanco (el sistema no infiere asistencia sin datos) y el cron no genera
+meses sin registros. Antes de abrirlo a todos:
+
+1. **Cédulas.** Todo docente con clase debe tener su cédula en la ficha (Docentes → ficha → Cédula; el aviso del
+   reporte propone la que ya usó al escanear). Quien escanee sin ficha aparece como «cédula desconocida».
+   Quitar del horario lo que no es una persona (p. ej. «Coordinación de deporte y/o cultura»).
+2. **Personal administrativo.** Registrado con su cédula y con horario definido (pestaña «Personal administrativo»).
+   El escaneo lo reconoce por su nombre registrado (0113), aunque no sea docente. Quien está inactivo no se reconoce.
+3. **Aviso a quien tiene doble rol.** Solo se admite **una entrada y una salida por persona y día**: deben marcar al
+   empezar y al terminar la jornada, **sin marcar al mediodía** (una salida a las 13:00 se ve como salida
+   anticipada en el archivo de docentes).
+4. **Feriados.** Contrastar `feriados_rrhh` con el calendario oficial de la universidad; los propios (códigos 12, 13,
+   15, 16, 17, 18) se cargan en «Feriados y novedades».
+5. **Despliegue.** `CRON_SECRET` definido en Vercel (sin él el cron no corre) y migraciones 0105 a 0113 aplicadas.
+6. **Datos de prueba.** Los registros y sesiones QR de prueba no afectan a los meses nuevos, pero ensucian los
+   antiguos; borrarlos antes de abrir es opcional.
+7. **Piloto.** Una semana con unas 5 personas (incluida una con doble rol) y comparar el archivo generado con el que
+   se llenaría a mano, antes de abrirlo a todo el personal.
+
 ## Verificación manual
 
 - El Excel trae **fórmulas vivas** (`COUNTIF`) en la leyenda y en `ESTADISTICAS`: se corrige
@@ -162,7 +184,7 @@ a mitad de trimestre; por eso también se revisa al generar el reporte.
 | Reglas automáticas | `src/utils/rrhh/resolverCodigos.js` |
 | Estadísticas (referencias corregidas) | `src/utils/rrhh/estadisticas.js` |
 | Libro Excel (4 hojas; **todo el personal en una sola hoja RESUMEN**) | `src/utils/rrhh/libroRRHH.js`, `construirLibro.js` |
-| Migraciones (tablas, RLS, RPC, feriados 2026–2027 · correcciones de auditoría · personal administrativo) | `docs/supabase/migrations/0105_*.sql` a `0112_*.sql` (0107: un mes sin datos no queda LISTO ni lo genera el cron; 0108: sugerencia de cédula; 0109: personal administrativo; 0110: cédula de docentes y asistencias en solo dígitos; 0111: lo mismo para personal administrativo, lectura para quien gestiona novedades y `search_path` fijo; 0112: el horario administrativo rige entre trimestres) |
+| Migraciones (tablas, RLS, RPC, feriados 2026–2027 · correcciones de auditoría · personal administrativo) | `docs/supabase/migrations/0105_*.sql` a `0113_*.sql` (0107: un mes sin datos no queda LISTO ni lo genera el cron; 0108: sugerencia de cédula; 0109: personal administrativo; 0110: cédula de docentes y asistencias en solo dígitos; 0111: lo mismo para personal administrativo, lectura para quien gestiona novedades y `search_path` fijo; 0112: el horario administrativo rige entre trimestres; 0113: el escaneo QR reconoce al personal administrativo y el aviso «sin vincular» ya no lo trata como docente sin ficha) |
 | UI | `src/components/asistencias/ReporteRRHH/` — pestaña «Reporte RRHH» |
 | Cron | `api/rrhh-cron.js` + `vercel.json` (`0 10 1 * *` = 06:00 hora de Venezuela) |
 
@@ -177,7 +199,7 @@ programas» ni el de otro programa (verificado contra `usuario_puede_ver_program
 
 ## Puesta en marcha
 
-1. Aplicar en orden las migraciones `0105` a `0109` de `docs/supabase/migrations/` (0106 a 0109 son compatibles hacia atrás: el cliente anterior sigue funcionando).
+1. Aplicar en orden las migraciones `0105` a `0113` de `docs/supabase/migrations/` (0106 a 0113 son compatibles hacia atrás: el cliente anterior sigue funcionando).
 2. En Vercel → Environment Variables (Production): definir `CRON_SECRET` (`openssl rand -hex 32`).
    Sin él, `/api/rrhh-cron` se niega a correr. Vercel Cron lo envía solo como `Bearer`.
 3. Desplegar. Para repetir un mes a mano:
