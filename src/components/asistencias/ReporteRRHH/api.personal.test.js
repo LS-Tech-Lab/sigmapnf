@@ -96,3 +96,22 @@ describe("listarPersonasParaNovedades", () => {
     expect(r[0].roles).toEqual(["DOCENTE", "ADMINISTRATIVO"]);
   });
 });
+
+describe("listarAlertasDispositivo", () => {
+  it("llama a la RPC con el rango completo del mes y devuelve las filas", async () => {
+    supabase.rpc = vi.fn().mockResolvedValue({ data: [{ id: "x" }], error: null });
+    const { listarAlertasDispositivo } = await import("./api");
+    const r = await listarAlertasDispositivo({ sede: "cabimas", anio: 2026, mes: 2 });
+    expect(supabase.rpc).toHaveBeenCalledWith("rrhh_alertas_dispositivo", { p_sede: "cabimas", p_desde: "2026-02-01", p_hasta: "2026-02-28" });
+    expect(r).toEqual([{ id: "x" }]);
+  });
+
+  it("sin datos devuelve lista vacía y ante un error de la base lo propaga", async () => {
+    const { listarAlertasDispositivo } = await import("./api");
+    supabase.rpc = vi.fn().mockResolvedValue({ data: null, error: null });
+    expect(await listarAlertasDispositivo({ sede: "cabimas", anio: 2026, mes: 11 })).toEqual([]);
+    const err = { message: "No tienes permiso" };
+    supabase.rpc = vi.fn().mockResolvedValue({ data: null, error: err });
+    await expect(listarAlertasDispositivo({ sede: "cabimas", anio: 2026, mes: 11 })).rejects.toBe(err);
+  });
+});

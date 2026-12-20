@@ -95,3 +95,6 @@ button.rr-cel { cursor: pointer; }
 .rr-bq:disabled { cursor: default; opacity: .6; }
 .rr-bq--on { background: var(--brand-50); color: var(--brand-text-strong); border: 2px solid var(--brand-600); }
 .rr-aviso ul ul { margin-top: 4px; }
+
+/* Avisos de dispositivo del escaneo QR (0116): el compartido es el más relevante, el resto es informativo. */
+.rr-chip--alerta { background: var(--color-warning-bg); color: var(--color-warning-text); border-color: var(--color-warning-border); }

@@ -141,6 +141,23 @@ definir el horario (en vivo, con los minutos de solape) y en los dos reportes. T
 tras un matutino que termina a las 13:00) no es choque. Un choque puede aparecer más tarde si una clase se reprograma
 a mitad de trimestre; por eso también se revisa al generar el reporte.
 
+## Avisos de dispositivo del escaneo QR (migración 0116)
+
+Una cédula no es un secreto, así que el QR no puede impedir que alguien marque por otra persona. Lo que sí hace es
+**detectarlo**: cada registro guarda un aviso (`asistencias_diarias.alerta_dispositivo`) y la pestaña
+**Excepciones** los lista bajo la tabla de excepciones, también cuando el reporte del mes aún no se ha generado.
+
+| Aviso | Cuándo sale | Qué hacer |
+|---|---|---|
+| Dispositivo compartido | Ese teléfono ya se usó antes con **otra** cédula | El más relevante: confirmar con las personas implicadas |
+| Dispositivo nuevo | La cédula ya había marcado desde otros teléfonos y este es distinto | Suele ser un cambio de teléfono; sale una sola vez por dispositivo |
+| Sin huella | El registro llegó sin huella de dispositivo | Revisar si la pantalla de escaneo o la cola sin conexión la omite |
+
+Son **informativos**: no cambian ningún código del reporte ni impiden autorizarlo. Dentro de una misma sesión QR ya
+se rechaza que un mismo teléfono registre a dos cédulas distintas (`DEVICE_DUPLICADO`). La lectura exige
+`puedeVerReporteRRHH`, acceso a la sede y visibilidad del programa (RPC `rrhh_alertas_dispositivo`). Las sesiones QR
+vencidas se cierran solas cada 15 minutos (tarea `cerrar-qr-vencidos`).
+
 ## Lista de verificación para activar el QR
 
 El escaneo QR está en modo prueba, a la espera de aprobación. Hasta que se active no hay registros, y eso es
@@ -157,7 +174,7 @@ meses sin registros. Antes de abrirlo a todos:
    anticipada en el archivo de docentes).
 4. **Feriados.** Contrastar `feriados_rrhh` con el calendario oficial de la universidad; los propios (códigos 12, 13,
    15, 16, 17, 18) se cargan en «Feriados y novedades».
-5. **Despliegue.** `CRON_SECRET` definido en Vercel (sin él el cron no corre) y migraciones 0105 a 0113 aplicadas.
+5. **Despliegue.** `CRON_SECRET` definido en Vercel (sin él el cron no corre) y migraciones 0105 a 0116 aplicadas.
 6. **Datos de prueba.** Los registros y sesiones QR de prueba no afectan a los meses nuevos, pero ensucian los
    antiguos; borrarlos antes de abrir es opcional.
 7. **Piloto.** Una semana con unas 5 personas (incluida una con doble rol) y comparar el archivo generado con el que

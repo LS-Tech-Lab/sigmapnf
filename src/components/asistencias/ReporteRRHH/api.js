@@ -44,6 +44,18 @@ export async function generarReporte({ sede, programa = "", anio, mes, tipo = TI
   return obtenerReporte({ sede, programa, anio, mes, tipo });
 }
 
+/**
+ * Avisos de dispositivo de los registros QR del mes (migración 0116): HUELLA_COMPARTIDA,
+ * DISPOSITIVO_NUEVO y SIN_HUELLA. Son informativos: no cambian ningún código del reporte.
+ * La RPC valida permiso, sede y programa; si falla, el mensaje llega tal cual desde la base.
+ */
+export async function listarAlertasDispositivo({ sede, anio, mes }) {
+  const { desde, hasta } = rangoDelMes(anio, mes);
+  const { data, error } = await supabase.rpc("rrhh_alertas_dispositivo", { p_sede: sede, p_desde: desde, p_hasta: hasta });
+  if (error) throw error;
+  return data || [];
+}
+
 export async function revisarCelda({ reporteId, cedula, fecha, codigo, nota = null }) {
   const { data, error } = await supabase.rpc("rrhh_revisar_celda", { p_reporte: reporteId, p_cedula: cedula, p_fecha: fecha, p_codigo: codigo, p_nota: nota });
   return desenvolver(data, error);

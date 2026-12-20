@@ -21,6 +21,7 @@ import { etiquetaEstado } from "../../../utils/rrhh/construirLibro";
 import * as api from "./api";
 import PanelNovedades from "./PanelNovedades";
 import PanelPersonalAdmin from "./PanelPersonalAdmin";
+import AvisosDispositivo from "./AvisosDispositivo";
 import { TIPO_DOCENTE, TIPO_ADMIN, etiquetaTipo, textoChoque } from "../../../utils/rrhh/admin";
 import "./index.css";
 
@@ -253,12 +254,15 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
       ) : cargando ? (
         <p className="rr-vacio" aria-busy="true">Cargando…</p>
       ) : !data ? (
+        <>
         <div className="rr-vacio">
           <p>Todavía no se ha generado el reporte de <b>{etiquetaTipo(tipo).toLowerCase()}</b> de <b>{NOMBRES_MES[mes - 1]} {anio}</b>.</p>
           <button type="button" className="ra-btn ra-btn-csv" onClick={generar} disabled={ocupado || !sedeActiva}>
             <i className="ti ti-wand" aria-hidden="true" /> {ocupado ? "Generando…" : "Generar reporte"}
           </button>
         </div>
+        {vista === "bandeja" && <AvisosDispositivo sede={sedeActiva} anio={anio} mes={mes} />}
+        </>
       ) : (
         <>
           <div className="ra-stats-grid" aria-label="Resumen">
@@ -319,6 +323,8 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
               )}
             </section>
           )}
+
+          {vista === "bandeja" && <AvisosDispositivo sede={sedeActiva} anio={anio} mes={mes} />}
 
           {vista === "formato" && (
             <section className="s-card" aria-label="Vista del formato">
