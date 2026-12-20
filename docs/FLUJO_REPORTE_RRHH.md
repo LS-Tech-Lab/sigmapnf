@@ -153,6 +153,13 @@ Una cédula no es un secreto, así que el QR no puede impedir que alguien marque
 | Dispositivo nuevo | La cédula ya había marcado desde otros teléfonos y este es distinto | Suele ser un cambio de teléfono; sale una sola vez por dispositivo |
 | Sin huella | El registro llegó sin huella de dispositivo | Revisar si la pantalla de escaneo o la cola sin conexión la omite |
 
+**Cómo se identifica un dispositivo.** La huella mezcla datos genéricos del navegador (modelo, pantalla, idioma…) con un
+identificador aleatorio que se crea una sola vez en cada navegador (`pnf_device_id` en `localStorage`). Sin ese
+identificador, dos teléfonos del mismo modelo darían la misma huella y habría bloqueos y avisos falsos. Consecuencia
+buscada: borrar los datos del navegador, usar modo privado u otro navegador cuenta como «dispositivo nuevo». Si el
+navegador no deja guardarlo, se usa solo la parte genérica (más propensa a coincidencias). Las huellas anteriores a este
+cambio no coinciden con las nuevas: cada persona con registros previos saldrá una vez como «dispositivo nuevo».
+
 Son **informativos**: no cambian ningún código del reporte ni impiden autorizarlo. Dentro de una misma sesión QR ya
 se rechaza que un mismo teléfono registre a dos cédulas distintas (`DEVICE_DUPLICADO`). La lectura exige
 `puedeVerReporteRRHH`, acceso a la sede y visibilidad del programa (RPC `rrhh_alertas_dispositivo`). Las sesiones QR
