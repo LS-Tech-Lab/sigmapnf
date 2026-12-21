@@ -10,6 +10,8 @@
 // datos_antes/datos_despues de audit_logs) — el JSON es el respaldo fiel,
 // el CSV es para abrir rápido en una hoja de cálculo.
 
+import { celdaCSV } from "./csvSeguro";
+
 function descargarBlob(contenido, tipoMime, nombreArchivo) {
   // Defensivo: la descarga es un efecto secundario del respaldo, no debe
   // poder tumbar el flujo de borrado que la invoca (ver
@@ -39,9 +41,8 @@ function aCSV(filas) {
   const lineas = filas.map(fila =>
     headers.map(h => {
       const v = fila[h];
-      const texto = v === null || v === undefined ? "" :
-        (typeof v === "object" ? JSON.stringify(v) : String(v));
-      return `"${texto.replace(/"/g, '""')}"`;
+      // Los objetos se serializan a JSON (empiezan por { o [, nunca como fórmula); el resto pasa por celdaCSV.
+      return celdaCSV(typeof v === "object" && v !== null ? JSON.stringify(v) : v);
     }).join(",")
   );
   return [headers.join(","), ...lineas].join("\n");

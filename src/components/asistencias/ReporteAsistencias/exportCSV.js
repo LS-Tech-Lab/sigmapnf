@@ -3,6 +3,7 @@
 
 import { supabase } from "../../../lib/supabase";
 import { rangoFechas } from "./helpers";
+import { celdaCSV } from "../../../utils/csvSeguro";
 
 // ── Exportar CSV con nombre_display cruzado (MEJORA #8) ─────────────────────
 export async function exportarCSV(docentesAgrupados, fecha, turno, sedeActiva = null) {
@@ -54,7 +55,7 @@ export async function exportarCSV(docentesAgrupados, fecha, turno, sedeActiva = 
   });
 
   const csvContent = [headers, ...lines]
-    .map(row => row.map(c => `"${String(c).replace(/"/g, '""')}"`).join(","))
+    .map(row => row.map(celdaCSV).join(","))
     .join("\n");
 
   const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
@@ -75,7 +76,7 @@ export async function exportarCSVRango(docentes, inicio, fin, turno) {
     const pct = diasHabiles > 0 ? Math.round((d.diasAsistidos / diasHabiles) * 100) : 0;
     return [d.cedula, d.nombre, d.diasAsistidos, diasHabiles, `${pct}%`, `~${d.horasEstimadas}h`, d.programas.join(" / ") || "—"];
   });
-  const csv = [headers, ...lines].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const csv = [headers, ...lines].map(r => r.map(celdaCSV).join(",")).join("\n");
   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
   const url  = URL.createObjectURL(blob);
   const a    = Object.assign(document.createElement("a"), { href: url, download: `reporte_rango_${turno.toLowerCase()}_${inicio}_${fin}.csv` });

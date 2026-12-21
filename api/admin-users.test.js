@@ -13,6 +13,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const ORIGINAL_ENV = { ...process.env };
+// UUID de la cuenta destino en los tests (el endpoint solo acepta UUID canónicos como user_id).
+const T = "11111111-1111-4111-8111-111111111111";
 
 function makeReq({ method = "POST", headers = {}, body = {} } = {}) {
   return {
@@ -227,36 +229,36 @@ describe("api/admin-users", () => {
 
     it("SEC-15: un actor NO-admin no puede resetear la contraseña de una cuenta admin", async () => {
       const fetchMock = makeFetchRouter([
-        ["/user_profiles?id=eq.target-1&select=rol", () => ({ ok: true, json: async () => [{ rol: "admin" }] })],
+        ["/user_profiles?id=eq.11111111-1111-4111-8111-111111111111&select=rol", () => ({ ok: true, json: async () => [{ rol: "admin" }] })],
       ]);
       vi.stubGlobal("fetch", fetchMock);
       const res = makeRes();
-      await handler(makeReq({ body: { action: "reset_password", user_id: "target-1", password: "Abcdefgh12" } }), res);
+      await handler(makeReq({ body: { action: "reset_password", user_id: "11111111-1111-4111-8111-111111111111", password: "Abcdefgh12" } }), res);
       expect(res.statusCode).toBe(403);
     });
 
     it("valida la contraseña nueva con las mismas reglas (SEC-5)", async () => {
       const fetchMock = makeFetchRouter([
-        ["/user_profiles?id=eq.target-1&select=rol", () => ({ ok: true, json: async () => [{ rol: "coordinador" }] })],
+        ["/user_profiles?id=eq.11111111-1111-4111-8111-111111111111&select=rol", () => ({ ok: true, json: async () => [{ rol: "coordinador" }] })],
       ]);
       vi.stubGlobal("fetch", fetchMock);
       const res = makeRes();
-      await handler(makeReq({ body: { action: "reset_password", user_id: "target-1", password: "corta" } }), res);
+      await handler(makeReq({ body: { action: "reset_password", user_id: "11111111-1111-4111-8111-111111111111", password: "corta" } }), res);
       expect(res.statusCode).toBe(400);
     });
 
     it("camino feliz: llama al PUT de Auth Admin con la contraseña nueva", async () => {
       const fetchMock = makeFetchRouter([
-        ["/user_profiles?id=eq.target-1&select=rol", () => ({ ok: true, json: async () => [{ rol: "coordinador" }] })],
-        ["/auth/v1/admin/users/target-1", () => ({ ok: true, json: async () => ({}) })],
+        ["/user_profiles?id=eq.11111111-1111-4111-8111-111111111111&select=rol", () => ({ ok: true, json: async () => [{ rol: "coordinador" }] })],
+        ["/auth/v1/admin/users/11111111-1111-4111-8111-111111111111", () => ({ ok: true, json: async () => ({}) })],
       ]);
       vi.stubGlobal("fetch", fetchMock);
       const res = makeRes();
-      await handler(makeReq({ body: { action: "reset_password", user_id: "target-1", password: "Abcdefgh12" } }), res);
+      await handler(makeReq({ body: { action: "reset_password", user_id: "11111111-1111-4111-8111-111111111111", password: "Abcdefgh12" } }), res);
 
       expect(res.statusCode).toBe(200);
       const llamada = fetchMock.mock.calls.find(
-        ([url, opts]) => String(url).includes("/auth/v1/admin/users/target-1") && opts?.method === "PUT"
+        ([url, opts]) => String(url).includes("/auth/v1/admin/users/11111111-1111-4111-8111-111111111111") && opts?.method === "PUT"
       );
       expect(llamada).toBeTruthy();
     });
@@ -280,30 +282,30 @@ describe("api/admin-users", () => {
 
     it("SEC-15: un actor NO-admin no puede eliminar una cuenta admin", async () => {
       const fetchMock = makeFetchRouter([
-        ["/user_profiles?id=eq.target-1&select=rol", () => ({ ok: true, json: async () => [{ rol: "admin" }] })],
+        ["/user_profiles?id=eq.11111111-1111-4111-8111-111111111111&select=rol", () => ({ ok: true, json: async () => [{ rol: "admin" }] })],
       ]);
       vi.stubGlobal("fetch", fetchMock);
       const res = makeRes();
-      await handler(makeReq({ body: { action: "delete", user_id: "target-1" } }), res);
+      await handler(makeReq({ body: { action: "delete", user_id: "11111111-1111-4111-8111-111111111111" } }), res);
       expect(res.statusCode).toBe(403);
     });
 
     it("camino feliz: borra el perfil y luego la cuenta de Auth", async () => {
       const fetchMock = makeFetchRouter([
-        ["/user_profiles?id=eq.target-1&select=rol", () => ({ ok: true, json: async () => [{ rol: "coordinador" }] })],
-        ["/rest/v1/user_profiles?id=eq.target-1", () => ({ ok: true, json: async () => ({}) })],
-        ["/auth/v1/admin/users/target-1", () => ({ ok: true, json: async () => ({}) })],
+        ["/user_profiles?id=eq.11111111-1111-4111-8111-111111111111&select=rol", () => ({ ok: true, json: async () => [{ rol: "coordinador" }] })],
+        ["/rest/v1/user_profiles?id=eq.11111111-1111-4111-8111-111111111111", () => ({ ok: true, json: async () => ({}) })],
+        ["/auth/v1/admin/users/11111111-1111-4111-8111-111111111111", () => ({ ok: true, json: async () => ({}) })],
       ]);
       vi.stubGlobal("fetch", fetchMock);
       const res = makeRes();
-      await handler(makeReq({ body: { action: "delete", user_id: "target-1" } }), res);
+      await handler(makeReq({ body: { action: "delete", user_id: "11111111-1111-4111-8111-111111111111" } }), res);
 
       expect(res.statusCode).toBe(200);
       const borroPerfil = fetchMock.mock.calls.some(
-        ([url, opts]) => String(url).includes("/rest/v1/user_profiles?id=eq.target-1") && opts?.method === "DELETE"
+        ([url, opts]) => String(url).includes("/rest/v1/user_profiles?id=eq.11111111-1111-4111-8111-111111111111") && opts?.method === "DELETE"
       );
       const borroAuth = fetchMock.mock.calls.some(
-        ([url, opts]) => String(url).includes("/auth/v1/admin/users/target-1") && opts?.method === "DELETE"
+        ([url, opts]) => String(url).includes("/auth/v1/admin/users/11111111-1111-4111-8111-111111111111") && opts?.method === "DELETE"
       );
       expect(borroPerfil).toBe(true);
       expect(borroAuth).toBe(true);
@@ -311,13 +313,13 @@ describe("api/admin-users", () => {
 
     it("tolera 404 al borrar de Auth (perfil huérfano ya sin cuenta de Auth) sin devolver error", async () => {
       const fetchMock = makeFetchRouter([
-        ["/user_profiles?id=eq.target-1&select=rol", () => ({ ok: true, json: async () => [{ rol: "coordinador" }] })],
-        ["/rest/v1/user_profiles?id=eq.target-1", () => ({ ok: true, json: async () => ({}) })],
-        ["/auth/v1/admin/users/target-1", () => ({ ok: false, status: 404, json: async () => ({}) })],
+        ["/user_profiles?id=eq.11111111-1111-4111-8111-111111111111&select=rol", () => ({ ok: true, json: async () => [{ rol: "coordinador" }] })],
+        ["/rest/v1/user_profiles?id=eq.11111111-1111-4111-8111-111111111111", () => ({ ok: true, json: async () => ({}) })],
+        ["/auth/v1/admin/users/11111111-1111-4111-8111-111111111111", () => ({ ok: false, status: 404, json: async () => ({}) })],
       ]);
       vi.stubGlobal("fetch", fetchMock);
       const res = makeRes();
-      await handler(makeReq({ body: { action: "delete", user_id: "target-1" } }), res);
+      await handler(makeReq({ body: { action: "delete", user_id: "11111111-1111-4111-8111-111111111111" } }), res);
       expect(res.statusCode).toBe(200);
     });
   });
@@ -330,17 +332,118 @@ describe("api/admin-users", () => {
       expect(res.statusCode).toBe(400);
     });
 
-    it("borra directo de Auth sin consultar user_profiles (por diseño, es huérfano)", async () => {
+    it("borra de Auth solo si la cuenta de verdad no tiene perfil", async () => {
       const fetchMock = makeFetchRouter([
-        ["/auth/v1/admin/users/target-1", () => ({ ok: true, json: async () => ({}) })],
+        [`/user_profiles?id=eq.${T}&select=rol`, () => ({ ok: true, json: async () => [] })],
+        [`/auth/v1/admin/users/${T}`, () => ({ ok: true, json: async () => ({}) })],
       ]);
       vi.stubGlobal("fetch", fetchMock);
       const res = makeRes();
-      await handler(makeReq({ body: { action: "delete_orphan", user_id: "target-1" } }), res);
+      await handler(makeReq({ body: { action: "delete_orphan", user_id: T } }), res);
 
       expect(res.statusCode).toBe(200);
-      const consultoPerfil = fetchMock.mock.calls.some(([url]) => String(url).includes("user_profiles?id=eq.target-1"));
-      expect(consultoPerfil).toBe(false);
+      const consultoPerfil = fetchMock.mock.calls.some(([url]) => String(url).includes(`user_profiles?id=eq.${T}`));
+      expect(consultoPerfil).toBe(true);
+      expect(fetchMock.mock.calls.some(([url, o]) => String(url).includes(`/auth/v1/admin/users/${T}`) && o?.method === "DELETE")).toBe(true);
+    });
+
+    it("SEC-15: NO borra una cuenta que tiene perfil (p. ej. un admin) aunque quien llama no sea admin", async () => {
+      const fetchMock = makeFetchRouter([
+        [`/user_profiles?id=eq.${T}&select=rol`, () => ({ ok: true, json: async () => [{ rol: "admin" }] })],
+        [`/auth/v1/admin/users/${T}`, () => ({ ok: true, json: async () => ({}) })],
+      ]);
+      vi.stubGlobal("fetch", fetchMock);
+      const res = makeRes();
+      await handler(makeReq({ body: { action: "delete_orphan", user_id: T } }), res);
+      expect(res.statusCode).toBe(409);
+      expect(fetchMock.mock.calls.some(([, o]) => o?.method === "DELETE")).toBe(false);
+    });
+
+    it("fail-closed: si no puede comprobar el perfil, no borra nada", async () => {
+      const fetchMock = makeFetchRouter([
+        [`/user_profiles?id=eq.${T}&select=rol`, () => ({ ok: false, status: 500, json: async () => ({ message: "boom" }) })],
+        [`/auth/v1/admin/users/${T}`, () => ({ ok: true, json: async () => ({}) })],
+      ]);
+      vi.stubGlobal("fetch", fetchMock);
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const res = makeRes();
+      await handler(makeReq({ body: { action: "delete_orphan", user_id: T } }), res);
+      expect(res.statusCode).toBe(500);
+      expect(fetchMock.mock.calls.some(([, o]) => o?.method === "DELETE")).toBe(false);
+    });
+
+    it("rechaza un user_id que no es un UUID", async () => {
+      const fetchMock = makeFetchRouter();
+      vi.stubGlobal("fetch", fetchMock);
+      const res = makeRes();
+      await handler(makeReq({ body: { action: "delete_orphan", user_id: "no-es-uuid" } }), res);
+      expect(res.statusCode).toBe(400);
+      expect(fetchMock.mock.calls.some(([, o]) => o?.method === "DELETE")).toBe(false);
+    });
+  });
+
+  describe("endurecimiento (auditoría de seguridad, dic 2026)", () => {
+    const INYECTADO = `${T}?x=1`;      // la API de Auth ignora el "?x=1"; la consulta de rol fallaba y la guardia se saltaba
+
+    it.each([["reset_password", { password: "Abcdefgh12" }], ["delete", {}]])(
+      "%s: un user_id con texto extra (inyección en la URL) se rechaza sin tocar ninguna cuenta", async (action, extra) => {
+        const fetchMock = makeFetchRouter([
+          [`/auth/v1/admin/users/${T}`, () => ({ ok: true, json: async () => ({}) })],
+        ]);
+        vi.stubGlobal("fetch", fetchMock);
+        const res = makeRes();
+        await handler(makeReq({ body: { action, user_id: INYECTADO, ...extra } }), res);
+        expect(res.statusCode).toBe(400);
+        expect(fetchMock.mock.calls.some(([url, o]) => /\/auth\/v1\/admin\/users\//.test(String(url)) && ["PUT", "DELETE"].includes(o?.method))).toBe(false);
+      });
+
+    it.each(["reset_password", "delete"])("%s: si la consulta de rol de la cuenta destino falla, responde 500 y no actúa (fail-closed)", async (action) => {
+      const fetchMock = makeFetchRouter([
+        [`/user_profiles?id=eq.${T}&select=rol`, () => ({ ok: false, status: 400, json: async () => ({ code: "22P02", message: "invalid input syntax" }) })],
+        [`/auth/v1/admin/users/${T}`, () => ({ ok: true, json: async () => ({}) })],
+      ]);
+      vi.stubGlobal("fetch", fetchMock);
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const res = makeRes();
+      await handler(makeReq({ body: { action, user_id: T, password: "Abcdefgh12" } }), res);
+      expect(res.statusCode).toBe(500);
+      expect(fetchMock.mock.calls.some(([, o]) => ["PUT", "DELETE"].includes(o?.method))).toBe(false);
+    });
+
+    it("una respuesta de error de la RPC de permisos ya no se lee como «sí tiene permiso»", async () => {
+      const fetchMock = makeFetchRouter([
+        ["/rpc/admin_caller_puede_gestionar_usuarios", () => ({ ok: false, status: 500, json: async () => ({ message: "statement timeout" }) })],
+      ]);
+      vi.stubGlobal("fetch", fetchMock);
+      const res = makeRes();
+      await handler(makeReq({ body: { action: "delete_orphan", user_id: T } }), res);
+      expect(res.statusCode).toBe(500);
+      expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/rpc/registrar_admin_action_rate_limit"))).toBe(false);
+    });
+
+    it("solo `true` concede el permiso (un objeto o un texto no)", async () => {
+      for (const valor of [{ any: 1 }, "true", 1]) {
+        vi.stubGlobal("fetch", makeFetchRouter([
+          ["/rpc/admin_caller_puede_gestionar_usuarios", () => ({ ok: true, json: async () => valor })],
+        ]));
+        const res = makeRes();
+        await handler(makeReq({ body: { action: "create" } }), res);
+        expect(res.statusCode).toBe(403);
+      }
+    });
+
+    it("sin cuerpo JSON responde 400 (acción desconocida), no rompe", async () => {
+      vi.stubGlobal("fetch", makeFetchRouter());
+      const res = makeRes();
+      await handler(makeReq({ body: undefined }), res);
+      expect(res.statusCode).toBe(400);
+    });
+
+    it("create: rechaza campos que no son texto", async () => {
+      vi.stubGlobal("fetch", makeFetchRouter());
+      const res = makeRes();
+      await handler(makeReq({ body: { action: "create", email: { a: 1 }, password: "Abcdefgh12", nombre: "Ana", rol: "coordinador" } }), res);
+      expect(res.statusCode).toBe(400);
     });
   });
 

@@ -36,6 +36,25 @@ async function supabaseAdminFetch(path, options = {}) {
   });
 }
 
+// ── Validación del user_id que llega en el cuerpo ─────────────────
+// Se interpola en rutas y filtros de PostgREST/Auth Admin. Sin validar, un valor como
+// "<uuid>?x=1" hacía fallar la consulta de rol (respuesta de error, no un array), la
+// guardia SEC-15 lo tomaba como "no es admin" y, a la vez, la API de Auth ignoraba el
+// "?x=1" y actuaba sobre la cuenta real. Solo se aceptan UUID canónicos.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const esUuid = (v) => typeof v === "string" && UUID_RE.test(v);
+
+// Rol del perfil de `userId`; null si no tiene perfil. Si la consulta falla o la respuesta no
+// es la esperada LANZA (el handler responde 500): una guardia que no pudo comprobar nada
+// no debe dejar pasar la acción.
+async function rolDePerfil(userId) {
+  const r = await supabaseAdminFetch(`/rest/v1/user_profiles?id=eq.${userId}&select=rol`);
+  if (!r.ok) throw new Error("No se pudo consultar el perfil de la cuenta destino.");
+  const arr = await r.json();
+  if (!Array.isArray(arr)) throw new Error("Respuesta inesperada al consultar el perfil de la cuenta destino.");
+  return arr[0]?.rol ?? null;
+}
+
 export default async function handler(req, res) {
   try {
     return await handleRequest(req, res);
@@ -94,8 +113,12 @@ async function handleRequest(req, res) {
     "/rest/v1/rpc/admin_caller_puede_gestionar_usuarios",
     { method: "POST", body: { p_user_id: userData.id } }
   );
+  if (!permRes.ok) {
+    // Fail-closed: un error de la RPC devolvía un objeto JSON (truthy) y se leía como "sí tiene permiso".
+    return res.status(500).json({ error: "No se pudo verificar tus permisos." });
+  }
   const puedeGestionar = await permRes.json();
-  if (!puedeGestionar) {
+  if (puedeGestionar !== true) {
     return res.status(403).json({ error: "No tienes permiso para gestionar usuarios." });
   }
 
@@ -138,11 +161,14 @@ async function handleRequest(req, res) {
     const callerProfileRes = await supabaseAdminFetch(
       `/rest/v1/user_profiles?id=eq.${userData.id}&select=rol`
     );
+    if (!callerProfileRes.ok) {
+      return res.status(500).json({ error: "No se pudo verificar tu rol." });
+    }
     const callerProfileArr = await callerProfileRes.json();
-    callerEsAdmin = callerProfileArr?.[0]?.rol === "admin";
+    callerEsAdmin = Array.isArray(callerProfileArr) && callerProfileArr[0]?.rol === "admin";
   }
 
-  const body = req.body;
+  const body = req.body && typeof req.body === "object" ? req.body : {};
   const { action } = body;
 
   // ── action: create ───────────────────────────────────────────────
@@ -161,6 +187,9 @@ async function handleRequest(req, res) {
 
     if (!email || !password || !nombre || !rol) {
       return res.status(400).json({ error: "Faltan campos obligatorios." });
+    }
+    if ([email, password, nombre, rol].some(v => typeof v !== "string") || (sede_id != null && typeof sede_id !== "string")) {
+      return res.status(400).json({ error: "Datos con formato no válido." });
     }
     if (rol === "admin" && !callerEsAdmin) {
       return res.status(403).json({ error: "Solo una cuenta con rol admin puede asignar el rol admin." });
@@ -240,14 +269,11 @@ async function handleRequest(req, res) {
     if (!user_id || !password) {
       return res.status(400).json({ error: "Faltan campos obligatorios." });
     }
-    if (!callerEsAdmin) {
-      const targetProfileRes = await supabaseAdminFetch(
-        `/rest/v1/user_profiles?id=eq.${user_id}&select=rol`
-      );
-      const targetProfileArr = await targetProfileRes.json();
-      if (targetProfileArr?.[0]?.rol === "admin") {
-        return res.status(403).json({ error: "Solo una cuenta con rol admin puede resetear la contraseña de otra cuenta admin." });
-      }
+    if (!esUuid(user_id) || typeof password !== "string") {
+      return res.status(400).json({ error: "Datos con formato no válido." });
+    }
+    if (!callerEsAdmin && (await rolDePerfil(user_id)) === "admin") {
+      return res.status(403).json({ error: "Solo una cuenta con rol admin puede resetear la contraseña de otra cuenta admin." });
     }
     const errorPwdReset = validarPassword(password);
     if (errorPwdReset) {
@@ -279,14 +305,12 @@ async function handleRequest(req, res) {
       return res.status(400).json({ error: "No puedes eliminar tu propia cuenta." });
     }
 
-    if (!callerEsAdmin) {
-      const targetProfileRes = await supabaseAdminFetch(
-        `/rest/v1/user_profiles?id=eq.${user_id}&select=rol`
-      );
-      const targetProfileArr = await targetProfileRes.json();
-      if (targetProfileArr?.[0]?.rol === "admin") {
-        return res.status(403).json({ error: "Solo una cuenta con rol admin puede eliminar otra cuenta admin." });
-      }
+    if (!esUuid(user_id)) {
+      return res.status(400).json({ error: "Datos con formato no válido." });
+    }
+
+    if (!callerEsAdmin && (await rolDePerfil(user_id)) === "admin") {
+      return res.status(403).json({ error: "Solo una cuenta con rol admin puede eliminar otra cuenta admin." });
     }
 
     // Borrar perfil primero
@@ -320,6 +344,15 @@ async function handleRequest(req, res) {
 
     if (user_id === userData.id) {
       return res.status(400).json({ error: "No puedes eliminar tu propia cuenta." });
+    }
+    if (!esUuid(user_id)) {
+      return res.status(400).json({ error: "Datos con formato no válido." });
+    }
+
+    // Debe ser de verdad un huérfano. Sin esta comprobación esta acción borraba CUALQUIER cuenta
+    // (también las de admin) saltándose la jerarquía SEC-15 de `delete`.
+    if ((await rolDePerfil(user_id)) !== null) {
+      return res.status(409).json({ error: "Esa cuenta tiene perfil: elimínala con «Eliminar usuario»." });
     }
 
     const delAuthRes = await supabaseAdminFetch(`/auth/v1/admin/users/${user_id}`, {
