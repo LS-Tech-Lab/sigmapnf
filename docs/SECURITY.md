@@ -149,6 +149,16 @@ modelo esperado de Supabase). Esta es la causa raíz estructural de `SEC-1`
 `user_profiles`): sin este paso, una tabla nueva queda con escritura
 completa para `anon` desde el segundo cero.
 
+> **Actualización dic 2026 (migración `0117`).** Esa decisión se revisó: ninguna
+> política RLS ni vista usa `anon`, así que se le **revocó todo** sobre las
+> tablas de `public` y los privilegios por defecto de `postgres` ya no se lo
+> otorgan a las tablas nuevas. A `authenticated` se le quitaron `TRUNCATE`,
+> `REFERENCES` y `TRIGGER` (la app no los usa y `TRUNCATE` no pasa por la RLS);
+> para `authenticated`, la RLS sigue siendo el control real. Lo mismo para
+> funciones: las nuevas ya no son ejecutables por `anon` ni por `PUBLIC`.
+> Si una función debe poder llamarse sin sesión (como las del escaneo QR),
+> hay que escribir `GRANT EXECUTE ON FUNCTION ... TO anon;` de forma explícita.
+
 Antes de mergear cualquier migración con `CREATE TABLE public.*`:
 
 1. `ALTER TABLE public.<tabla> ENABLE ROW LEVEL SECURITY;` — en la misma
@@ -157,7 +167,10 @@ Antes de mergear cualquier migración con `CREATE TABLE public.*`:
    `INSERT`, `UPDATE`, `DELETE`) — una tabla con RLS activo pero 0
    políticas es válida y es el patrón más restrictivo (ver
    `scan_rate_limit`), pero debe ser una decisión explícita, no un olvido.
-3. Confirmar contra la BD real, no solo contra el archivo de migración:
+3. Si la tabla guarda copias o datos personales temporales (`bak_*`), no
+   dejarla con acceso para `anon`/`authenticated`, y borrarla cuando deje
+   de hacer falta.
+4. Confirmar contra la BD real, no solo contra el archivo de migración:
    ```sql
    SELECT relrowsecurity FROM pg_class WHERE relname = '<tabla>';
    SELECT policyname, roles, cmd FROM pg_policies WHERE tablename = '<tabla>';
@@ -203,6 +216,7 @@ Configuradas en `vercel.json`, aplican a toda ruta (`/(.*)`):
 | Cabecera | Valor | Por qué |
 |---|---|---|
 | `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self'; ...` — **sin `unsafe-inline`** | Cierre de `SEC-3`/`UX-5` (migración sistemática de estilos inline a CSS externo, ~30 componentes) |
+| (dentro del CSP, dic 2026) | `object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` | `default-src` no cubre estas directivas; sin ellas quedaban abiertos los plugins, el cambio de `<base>` y el envío de formularios a otro sitio |
 | `X-Frame-Options` | `DENY` | Anti-clickjacking |
 | `X-Content-Type-Options` | `nosniff` | — |
 | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` | HSTS |
@@ -402,6 +416,33 @@ Las acciones registradas automáticamente son:
 > seguridad que seguía abierto tras la auditoría de sesiones (protección
 > de fuerza bruta server-side en el login) se cerró como `SEC-7` — ver
 > `AUDITORIA_INDICE.md`.
+
+## Auditoría de seguridad de diciembre de 2026
+
+Auditoría completa (base de datos, funciones serverless, frontend e historial de Git) con correcciones
+aplicadas en las migraciones `0114` a `0117` y en el código.
+
+| Área | Qué se corrigió |
+|---|---|
+| `user_profiles` | Un usuario podía cambiarse su propia `sede_id`/`programa` y ver otra sede; el trigger ahora los protege (`0114`) |
+| Funciones `SECURITY DEFINER` | `get_audit_logs` respeta la RLS; se cerraron `limpiar_sesiones_expiradas`, `horario_docente_hoy`, `registrar_csp_report_rate_limit` y las dos auxiliares de administración; `registrar_admin_action_rate_limit` usa siempre al usuario de la sesión; `asegurar_particion_lapso` exige permiso (`0114`, `0117`) |
+| Escaneo QR | Límite de intentos que no se evita omitiendo la huella, tope por sesión, cédula normalizada, nombre acotado y sin caracteres de control, sin nombres sugeridos desde asistencias previas, avisos de dispositivo (`0114`, `0116`, `0117`) |
+| Huella de dispositivo | Se mezcla un identificador aleatorio por navegador (`pnf_device_id`); sin él, teléfonos del mismo modelo coincidían |
+| Reporte RRHH | Corregir celdas exige `puedeAutorizarReporteRRHH` (`0115`) |
+| Administración de usuarios | `admin_reset_user_password` protege a las cuentas admin; `admin_upsert_user_profile` y `admin_set_user_programas` aplican el alcance por sede (`0117`) |
+| `api/admin-users.js` | `user_id` debe ser UUID (había inyección en la URL), las guardias fallan cerradas, el permiso exige `=== true` y `delete_orphan` solo borra cuentas sin perfil |
+| CSV | Las celdas que empiezan por `= + - @` se neutralizan (`src/utils/csvSeguro.js`): el nombre lo escribe quien escanea el QR público |
+| Privilegios | `anon` sin acceso a tablas; `authenticated` sin `TRUNCATE`/`REFERENCES`/`TRIGGER`; valores por defecto revisados (`0117`) |
+
+**Riesgos aceptados o pendientes** (decisión consciente, no olvido):
+
+- El QR acepta cédulas sin vincular; el aviso de dispositivo es detección, no bloqueo.
+- El bloqueo de login por correo puede provocarlo un tercero (el bloqueo se comprueba en el cliente).
+- La sesión de Supabase vive en `localStorage` (lo mitiga el CSP sin scripts inline).
+- `connect-src` permite `https://*.supabase.co`; fijarlo al host del proyecto es una mejora pendiente.
+- Protección contra contraseñas filtradas de Supabase Auth: requiere el plan Pro.
+- Quien tiene `puedeGestionarUsuarios` puede crear cuentas con cualquier rol salvo `admin`; conviene darlo solo a roles de confianza.
+- Las tablas `bak_*` conservan datos personales; ya no son accesibles por la API, pero hay que borrarlas cuando no hagan falta.
 
 ---
 
