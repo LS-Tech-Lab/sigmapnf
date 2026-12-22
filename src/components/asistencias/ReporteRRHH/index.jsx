@@ -12,6 +12,8 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { DEFAULT_PROGRAMAS } from "../../../constants";
 import { useSedeContext } from "../../../context/SedeContext";
 import { mensajeAmigable } from "../../../utils/errorMessages";
+import { hayAvisos, lineasAvisos } from "../../../utils/rrhh/avisos";
+import ConfirmModal from "../../ConfirmModal";
 import { NOMBRES_MES, mesAnterior } from "../../../utils/rrhh/calendario";
 import { CODIGOS, normalizarCodigo } from "../../../utils/rrhh/codigos";
 import { resumenRevision, mesSinDatos } from "../../../utils/rrhh/resolverCodigos";
@@ -37,7 +39,6 @@ function claseCelda(c, seleccionada) {
 }
 
 const fd = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
-const hayAvisos = (a) => !!(a?.diasSinRegistros?.length || a?.sinCedula?.length || a?.scansHuerfanos?.length || a?.sinHorario?.length || a?.choquesHorario?.length || a?.horarioHeredado?.length);
 
 /** Huecos en los datos de entrada: no son excepciones de una celda, pero invalidan conclusiones. */
 function AvisosDatos({ avisos, sinDatos }) {
@@ -138,6 +139,7 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
   const [data, setData] = useState(null);        // { reporte, filas, dias } | null
   const [cargando, setCargando] = useState(false);
   const [ocupado, setOcupado] = useState(false);
+  const [confirmarAutorizar, setConfirmarAutorizar] = useState(false);
   const [error, setError] = useState(null);
   const [sel, setSel] = useState(null);          // { cedula, fecha }
   const [soloPend, setSoloPend] = useState(true);
@@ -281,15 +283,7 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
             <button type="button" className="ra-btn ra-btn-csv" onClick={descargar} disabled={ocupado}>
               <i className="ti ti-download" aria-hidden="true" /> Descargar Excel</button>
             {permisos.puedeAutorizarReporteRRHH && data.reporte.estado === "LISTO" && (
-              <button type="button" className="ra-btn ra-btn-pdf" disabled={ocupado} onClick={() => {
-                const av = data.reporte.advertencias;
-                const aviso = hayAvisos(av)
-                  ? `\n\nATENCIÓN — este reporte tiene avisos sobre los datos:\n• ${av.diasSinRegistros?.length || 0} días sin registros QR (en blanco)\n• ${av.sinCedula?.length || 0} docentes sin cédula\n• ${av.scansHuerfanos?.length || 0} cédulas desconocidas en registros\n• ${av.sinHorario?.length || 0} administrativos sin horario definido\n• ${av.horarioHeredado?.length || 0} administrativos con el horario de un trimestre anterior\n• ${av.choquesHorario?.length || 0} choques horario administrativo/clases (solo advertencia)\n\nAl continuar confirma que los revisó.`
-                  : "";
-                if (window.confirm(`Al autorizar, el reporte queda BLOQUEADO y ya no podrá modificarse.${aviso}\n\n¿Autorizar?`)) {
-                  cambiarEstado("AUTORIZADO", hayAvisos(av) ? { reconoce_advertencias: true } : {});
-                }
-              }}><i className="ti ti-signature" aria-hidden="true" /> Autorizar</button>)}
+              <button type="button" className="ra-btn ra-btn-pdf" disabled={ocupado} onClick={() => setConfirmarAutorizar(true)}><i className="ti ti-signature" aria-hidden="true" /> Autorizar</button>)}
             {permisos.puedeAutorizarReporteRRHH && data.reporte.estado === "AUTORIZADO" && (
               <button type="button" className="ra-btn ra-btn-rango" disabled={ocupado} onClick={() => cambiarEstado("ENVIADO")}>
                 <i className="ti ti-send" aria-hidden="true" /> Marcar como enviado</button>)}
@@ -349,6 +343,29 @@ export default function ReporteRRHH({ permisos = {}, showToast }) {
               bloqueado={bloqueado} guardando={ocupado} onGuardar={guardarCelda} onCerrar={() => setSel(null)} />
           )}
         </>
+      )}
+
+      {data && (
+        <ConfirmModal
+          open={confirmarAutorizar}
+          danger
+          title="¿Autorizar este reporte?"
+          message="Al autorizar, el reporte queda BLOQUEADO: ya no podrá modificarse ni regenerarse."
+          confirmLabel="Autorizar y bloquear"
+          onCancel={() => setConfirmarAutorizar(false)}
+          onConfirm={() => {
+            setConfirmarAutorizar(false);
+            cambiarEstado("AUTORIZADO", hayAvisos(data.reporte.advertencias) ? { reconoce_advertencias: true } : {});
+          }}
+        >
+          {hayAvisos(data.reporte.advertencias) && (
+            <>
+              <p><b>Este reporte tiene avisos sobre los datos:</b></p>
+              <ul>{lineasAvisos(data.reporte.advertencias).map(l => <li key={l}>{l}</li>)}</ul>
+              <p>Al continuar confirmas que los revisaste.</p>
+            </>
+          )}
+        </ConfirmModal>
       )}
     </div>
   );

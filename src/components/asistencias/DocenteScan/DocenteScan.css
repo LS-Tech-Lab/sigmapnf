@@ -233,9 +233,10 @@ button.scan-install-banner:hover { background: var(--brand-100); }
 
 /* Botón "Cambiar tipo de registro" / "Registrar otra marca" (link azul, con icono) */
 .scan-link-btn {
-  margin-top: 18px; background: none; border: none; color: var(--brand-text);
-  font-size: var(--font-size-13); font-weight: 600; cursor: pointer;
+  margin-top: 10px; background: none; border: none; color: var(--brand-text);
+  font-size: var(--font-size-14); font-weight: 600; cursor: pointer;
   display: flex; align-items: center; gap: 4px;
+  min-height: 44px; padding: 10px 14px; /* objetivo táctil cómodo (UX audit H1) */
 }
 .scan-link-btn__icon { font-size: var(--font-size-13); }
 
@@ -279,21 +280,28 @@ button.scan-install-banner:hover { background: var(--brand-100); }
 .scan-btn-confirm:disabled { background: var(--color-border-tertiary); color: var(--color-text-tertiary); cursor: not-allowed; }
 .scan-btn-confirm__icon { font-size: var(--font-size-18); }
 
+/* Acciones secundarias: antes 12–13 px sin relleno (~16 px de alto). «No soy yo» es la salida cuando el teléfono
+   guardó los datos de otra persona, así que debe ser fácil de tocar (UX audit H1). */
 .scan-corregir-btn {
-  background: none; border: none; color: var(--color-text-tertiary); font-size: var(--font-size-13); cursor: pointer;
-  text-decoration: underline; margin-bottom: 6px;
+  background: none; border: none; color: var(--color-text-tertiary); font-size: var(--font-size-14); cursor: pointer;
+  text-decoration: underline; margin-bottom: 2px;
   display: flex; align-items: center; gap: 4px;
+  min-height: 44px; padding: 10px 14px;
 }
 .scan-cambiar-datos-btn {
-  background: none; border: none; color: var(--color-text-tertiary); font-size: var(--font-size-13); cursor: pointer;
-  text-decoration: underline; margin-bottom: 6px;
+  background: none; border: none; color: var(--color-text-secondary); font-size: var(--font-size-14); cursor: pointer;
+  text-decoration: underline; margin-bottom: 2px;
+  min-height: 44px; padding: 10px 14px;
 }
 .scan-tipo-link-sm {
-  background: none; border: none; color: var(--color-text-tertiary); font-size: var(--font-size-12); cursor: pointer;
+  background: none; border: none; color: var(--color-text-tertiary); font-size: var(--font-size-14); cursor: pointer;
   display: flex; align-items: center; gap: 4px;
+  min-height: 44px; padding: 10px 14px;
 }
-.scan-tipo-link-sm--mt14 { margin-top: 14px; }
-.scan-tipo-link-sm__icon { font-size: var(--font-size-12); }
+.scan-tipo-link-sm--mt14 { margin-top: 6px; }
+.scan-tipo-link-sm__icon { font-size: var(--font-size-14); }
+/* El título de resultado recibe el foco por programa (lectores de pantalla); no necesita anillo visible. */
+.scan-result-title:focus { outline: none; }
 
 /* ── index.jsx — formulario (primera vez) ────────────────────────────────── */
 .scan-form-full { width: 100%; }

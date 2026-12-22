@@ -11,6 +11,7 @@ import "./ConfirmModal.css";
  *   open       {boolean}  — si se muestra o no
  *   title      {string}   — título del diálogo
  *   message    {string}   — cuerpo descriptivo
+ *   children   {node}     — contenido adicional (p. ej. una lista de avisos) bajo el mensaje
  *   confirmLabel {string} — texto del botón de acción (default "Confirmar")
  *   danger     {boolean}  — si true, el botón de acción es rojo
  *   onConfirm  {fn}       — callback al aceptar
@@ -22,6 +23,7 @@ export default function ConfirmModal({
   message,
   confirmLabel = "Confirmar",
   danger = false,
+  children,
   onConfirm,
   onCancel,
 }) {
@@ -58,6 +60,8 @@ export default function ConfirmModal({
           </p>
         )}
 
+        {children && <div className="cm-body">{children}</div>}
+
         {/* Botones */}
         <div className="cm-actions">
           <button
@@ -88,6 +92,7 @@ ConfirmModal.propTypes = {
   message: PropTypes.string,
   confirmLabel: PropTypes.string,
   danger: PropTypes.bool,
+  children: PropTypes.node,
   onConfirm: PropTypes.func.isRequired,
   onCancel: PropTypes.func.isRequired,
 };

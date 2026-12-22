@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { DAYS, ALL_TRAYECTOS, trayectoClass } from '../constants';
 import { getHoraDisplayDeRegistro, getHoraMin } from '../utils/time';
 import { parseClase } from '../utils/parsing';
+import { propsBoton } from '../utils/teclado';
 import './SeccionesView.css';
 
 export default function SeccionesView({ data, getDocName, getMateriaName }) {
@@ -57,7 +58,7 @@ export default function SeccionesView({ data, getDocName, getMateriaName }) {
           {filteredSecciones.map(s => {
             const tray = getTrayectoIndicador(s);
             return (
-              <div key={s} onClick={() => setSelSheet(s)}
+              <div key={s} {...propsBoton(() => setSelSheet(s), { "aria-current": selSheet === s ? "true" : undefined })}
                 className={`sv-seccion-item${selSheet === s ? " sv-seccion-item--active" : ""}`}
               >
                 <span className={`sv-seccion-dot ${trayectoClass(tray)}`} />

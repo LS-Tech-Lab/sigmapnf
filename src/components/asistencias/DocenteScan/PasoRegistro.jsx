@@ -10,10 +10,22 @@
  * patrón ya usado en ARCH-11/13/18.
  */
 
+import { useEffect, useRef } from "react";
 import Shell from "./Shell";
 import HorarioHoyCard from "./HorarioHoyCard";
 import { avisoStale, normalizarCedula } from "./cedula";
 import { IconScan, RESULTADO_UI, CODIGOS_REQUIEREN_REESCANEO } from "./icons";
+
+/**
+ * Título de la pantalla de resultado. Al montarse recibe el foco: sin esto un lector de pantalla no se
+ * entera de si la marca se registró o falló (el contenido cambia sin que nada lo anuncie). Es el
+ * momento más importante del flujo (UX audit H2, «pico y final»).
+ */
+function TituloResultado({ className, children }) {
+  const ref = useRef(null);
+  useEffect(() => { ref.current?.focus(); }, []);
+  return <h2 ref={ref} tabIndex={-1} className={className}>{children}</h2>;
+}
 
 export default function PasoRegistro({
   paso,
@@ -39,9 +51,9 @@ export default function PasoRegistro({
       return (
         <Shell ancho={420}>
           <IconScan />
-          <h2 className="scan-result-title scan-color-brand-dark">
+          <TituloResultado className="scan-result-title scan-color-brand-dark">
             Escanea el código QR para registrar tu {tipo === "SALIDA" ? "salida" : "entrada"}
-          </h2>
+          </TituloResultado>
           <p className="scan-result-desc">
             Por seguridad, el código QR cambia constantemente. Abre la cámara de tu teléfono y apunta al código QR que está ahora en la pantalla del aula para completar tu registro.
           </p>
@@ -71,7 +83,7 @@ export default function PasoRegistro({
     return (
       <Shell ancho={420}>
         <Icon />
-        <h2 className={`scan-result-title ${colorClass}`}>{titulo}</h2>
+        <TituloResultado className={`scan-result-title ${colorClass}`}>{titulo}</TituloResultado>
         <p className="scan-result-desc">{resultado.mensaje}</p>
         {hint && <p className="scan-result-hint">{hint}</p>}
 

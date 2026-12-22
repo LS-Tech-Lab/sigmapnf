@@ -4,6 +4,7 @@ import { getHoraDisplayDeRegistro, getHoraMin } from '../utils/time';
 import { getTurnoDeRegistro } from '../utils/turno';
 import { parseClase } from '../utils/parsing';
 import Avatar from './Avatar';
+import { propsBoton } from '../utils/teclado';
 import './MateriasView.css';
 
 export default function MateriasView({ byMateria, initialSel, onConsumeNav, getMateriaName, onSaveMateriaName, getDocName, modoConsulta, lapso }) {
@@ -66,7 +67,7 @@ export default function MateriasView({ byMateria, initialSel, onConsumeNav, getM
               </button>
             </div>
           ) : filteredSorted.map(m => (
-            <div key={m} onClick={() => { setSel(m); setEditingName(false); }}
+            <div key={m} {...propsBoton(() => { setSel(m); setEditingName(false); }, { "aria-current": sel === m ? "true" : undefined })}
               className={`mv-list-item${sel === m ? ' mv-list-item--active' : ''}`}
             >
               <span>{getMateriaName(m)}</span>

@@ -4,6 +4,7 @@ import { getHoraDisplayDeRegistro, getHoraMin } from '../utils/time';
 import { parseClase } from '../utils/parsing';
 import Avatar from './Avatar';
 import StatCard from './StatCard';
+import { propsBoton } from '../utils/teclado';
 import './DocentesView.css';
 
 export default function DocentesView({ byDocente, conflicts, initialSel, onConsumeNav, getDocName, onSaveDocenteName, getDocCedula, onSaveDocenteCedula, getDocPerfil, onSaveDocentePerfil, modoConsulta, lapso }) {
@@ -114,7 +115,7 @@ export default function DocentesView({ byDocente, conflicts, initialSel, onConsu
               </button>
             </div>
           ) : filteredSorted.map(d => (
-            <div key={d} onClick={() => { setSel(d); setEditingName(false); }}
+            <div key={d} {...propsBoton(() => { setSel(d); setEditingName(false); }, { "aria-current": sel === d ? "true" : undefined })}
               className={`dv-list-item${sel === d ? ' dv-list-item--active' : ''}`}
             >
               <span className="dv-list-item-name">{hasConflict(d) && <i className="ti ti-alert-triangle dv-list-item-conflict-icon" title="Conflictos" aria-hidden="true" />}{getDocName(d)}</span>

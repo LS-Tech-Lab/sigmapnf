@@ -1,5 +1,6 @@
 import React from "react";
 import { formatLapso } from "../../utils/lapso";
+import { propsBoton } from "../../utils/teclado";
 import { fmt, duracion, StatusBadge } from "./historialUtils";
 
 // Fix ARCH-13 (auditoría 9 de julio): extraído de HistorialView.jsx sin
@@ -44,7 +45,7 @@ export default function HistorialLista({
               <div key={t.lapso} className={`hist-card ${esCurrent ? "hist-card--current" : ""}`}>
 
                 {/* Cabecera */}
-                <div onClick={() => isOpen ? setExpandido(null) : cargarDetalle(t.lapso)}
+                <div {...propsBoton(() => isOpen ? setExpandido(null) : cargarDetalle(t.lapso), { "aria-expanded": !!isOpen })}
                   className="hist-card__header">
                   <div className="hist-card__body">
                     <div className="hist-card__title">{formatLapso(t.lapso)}</div>

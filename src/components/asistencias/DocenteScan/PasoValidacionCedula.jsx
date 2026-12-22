@@ -113,12 +113,12 @@ export default function PasoValidacionCedula({
           value={cedula}
           onChange={onCedulaChange}
           required
-          placeholder="V-12345678"
-          inputMode="text"
+          placeholder="12345678"
+          inputMode="numeric"
           autoComplete="off"
           autoFocus
           error={errorCedula}
-          hint={buscandoDocente ? "Buscando en el sistema…" : "Solo números después del guion. Ej: V-12345678 o E-87654321"}
+          hint={buscandoDocente ? "Buscando en el sistema…" : "Solo números, sin puntos ni letras. Ej: 12345678"}
         />
         <Campo
           label="Nombre completo"

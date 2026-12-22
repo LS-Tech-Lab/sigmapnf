@@ -60,3 +60,8 @@
 
 .cm-btn--danger  { background: var(--color-danger); color: #fff; }
 .cm-btn--primary { background: var(--brand-500);    color: #fff; }
+
+/* Contenido adicional del diálogo (p. ej. avisos antes de autorizar un reporte). */
+.cm-body { font-size: var(--font-size-14); color: var(--color-text-secondary); line-height: 1.5; margin: 0 0 18px; }
+.cm-body p { margin: 0 0 8px; }
+.cm-body ul { margin: 0 0 8px; padding-left: 20px; }
