@@ -72,21 +72,39 @@ function warn(msg) {
   console.warn(`⚠️  ${msg}`);
 }
 
-// ── 1) Lectura pública que SÍ debe funcionar ────────────────────────────
-// docentes/materias: necesario para el autocompletado sin sesión en
-// DocenteScan. horarios: lectura pública intencional (0035/0045).
-async function checkSelectPermitido(table, columns = "id") {
-  const { error } = await supabase.from(table).select(columns).limit(1);
+// ── 1) Funciones que la pantalla pública SÍ usa sin sesión ──────────────
+// Desde 0063/0117 `anon` NO lee ninguna tabla (ni docentes, ni materias, ni horarios): el escaneo QR
+// solo entra por RPC. Estas llamadas deben funcionar; si la base las cierra por error, el escaneo
+// deja de funcionar para todos los docentes.
+async function checkRpcPublica(nombre, args, valida) {
+  const { data, error } = await supabase.rpc(nombre, args);
   if (error) {
-    fail(`SELECT en "${table}" debería funcionar para anon, pero falló: ${error.message}`);
+    fail(`RPC pública "${nombre}" falló para anon (el escaneo QR depende de ella): ${error.message}`);
+  } else if (valida && !valida(data)) {
+    fail(`RPC pública "${nombre}" respondió algo inesperado: ${JSON.stringify(data)}`);
   } else {
-    ok(`SELECT en "${table}" funciona para anon (esperado).`);
+    ok(`RPC pública "${nombre}" funciona para anon (esperado).`);
+  }
+}
+
+// Funciones que anon NO debe poder ejecutar. Basta con que la llamada falle (permiso denegado, 42501, o
+// que PostgREST ni siquiera la exponga, PGRST202); lo grave es que se ejecute. Todas son de solo lectura
+// o inofensivas si se ejecutaran, así que el test no corre riesgo aunque la protección estuviera rota.
+async function checkRpcCerrada(nombre, args) {
+  const { error } = await supabase.rpc(nombre, args);
+  if (!error) {
+    fail(`🔴 La RPC "${nombre}" se ejecutó con la clave anon — debería estar cerrada (migraciones 0114/0117).`);
+  } else if (error.code === "42501" || error.code === "PGRST202" || /permission denied|could not find the function/i.test(error.message || "")) {
+    ok(`RPC "${nombre}" rechazada para anon (esperado): ${error.message}`);
+  } else {
+    fail(`RPC "${nombre}" falló para anon por un motivo distinto al esperado (¿cambió su firma?): ${error.code || ""} ${error.message}`);
   }
 }
 
 // ── 2) Lectura que NO debe exponer datos a anon ─────────────────────────
-// Nunca se espera error (RLS filtra filas, no lanza excepción), así que
-// la señal real es: ¿volvieron filas? Si sí, es una fuga confirmada.
+// Lo normal hoy es un error de permisos (anon no tiene privilegios de tabla, 0117); si en algún momento
+// se le concediera acceso, RLS filtraría filas sin lanzar error, y entonces la señal real es: ¿volvieron
+// filas? Si sí, es una fuga confirmada.
 async function checkSelectRestringido(table, columns = "id") {
   const { data, error } = await supabase.from(table).select(columns).limit(1);
   if (error) {
@@ -131,10 +149,11 @@ async function checkInsertRechazado(table, payload) {
 async function main() {
   console.log(`\n🔒 Smoke test de RLS contra ${SUPABASE_URL} (clave anon)\n`);
 
-  // Lecturas que deben funcionar (comportamiento público intencional)
-  await checkSelectPermitido("docentes", "id");
-  await checkSelectPermitido("materias", "id");
-  await checkSelectPermitido("horarios", "id");
+  // Lo único que la pantalla pública necesita sin sesión: RPC (nunca tablas)
+  await checkRpcPublica("buscar_docente_scan", { p_token: "00000000-0000-4000-8000-000000000000", p_cedula: "0" },
+    (d) => d && d.encontrado === false);
+  await checkRpcPublica("validar_token_qr", { p_token: "00000000-0000-4000-8000-000000000000" }, (d) => d === false);
+  await checkRpcPublica("verificar_bloqueo_login", { p_email: "smoke-test@invalid.example" });
 
   // Escrituras que deben rechazarse — foco de SEC-1 (docentes/materias)
   await checkInsertRechazado("docentes", {
@@ -147,6 +166,12 @@ async function main() {
   });
 
   // Lecturas que NO deben exponer datos a anon
+  await checkSelectRestringido("docentes", "id");
+  await checkSelectRestringido("materias", "id");
+  await checkSelectRestringido("horarios", "id");
+  await checkSelectRestringido("personal_admin", "id");
+  await checkSelectRestringido("reportes_rrhh", "id");
+  await checkSelectRestringido("novedades_rrhh", "id");
   await checkSelectRestringido("user_profiles", "id");
   await checkSelectRestringido("qr_sessions", "id");
   await checkSelectRestringido("asistencias_diarias", "id");
@@ -154,6 +179,13 @@ async function main() {
   await checkSelectRestringido("session_logs", "id");
   await checkSelectRestringido("login_attempts", "id");
   await checkSelectRestringido("scan_rate_limit", "id");
+
+  // Funciones internas / de administración cerradas a anon (0114, 0117)
+  await checkRpcCerrada("tiene_permiso", { p_user_id: "00000000-0000-4000-8000-000000000000", p_permiso: "puedeVerLogs" });
+  await checkRpcCerrada("limpiar_sesiones_expiradas", {});
+  await checkRpcCerrada("horario_docente_hoy", { p_cedula: "0", p_dia: "LUNES", p_sede_id: "x" });
+  await checkRpcCerrada("get_audit_logs", { p_limit: 1, p_offset: 0 });
+  await checkRpcCerrada("rrhh_alertas_dispositivo", { p_sede: "x", p_desde: "2026-01-01", p_hasta: "2026-01-02" });
 
   console.log("");
   if (warnings.length > 0) {

@@ -270,17 +270,16 @@ describe("DocenteScan — flujo de docente recurrente con datos guardados", () =
         guardadoEn: Date.now(),
       })
     );
-    // La validación inicial consulta qr_sessions para confirmar que el
-    // token del QR corresponde al día de hoy antes de mostrar los datos guardados.
-    supabase.from.mockImplementation((tabla) => {
-      if (tabla === "qr_sessions") {
-        return makeTableMock({ data: { id: "sesion-1" }, error: null });
-      }
-      return makeTableMock({ data: null, error: null });
-    });
-    supabase.rpc.mockResolvedValue({
-      data: { ok: true, tipo: "ENTRADA", mensaje: "Entrada registrada correctamente." },
-      error: null,
+    // La validación inicial llama a la RPC pública validar_token_qr (0118) para confirmar que el
+    // token del QR sigue vigente hoy antes de mostrar los datos guardados. (Antes consultaba la
+    // tabla qr_sessions, que anon no puede leer, con una columna inexistente: este mock aceptaba
+    // cualquier columna y por eso el error nunca se detectó.)
+    supabase.rpc.mockImplementation((fn) => {
+      if (fn === "validar_token_qr") return Promise.resolve({ data: true, error: null });
+      return Promise.resolve({
+        data: { ok: true, tipo: "ENTRADA", mensaje: "Entrada registrada correctamente." },
+        error: null,
+      });
     });
 
     irA("qr-token-vigente");
@@ -295,12 +294,13 @@ describe("DocenteScan — flujo de docente recurrente con datos guardados", () =
 
     fireEvent.click(screen.getByRole("button", { name: /^confirmar mi entrada$/i }));
 
-    // A diferencia del test anterior, acá sí es seguro afirmar un conteo
-    // exacto de 1: este flujo salta directo a "confirmación" (datos ya
-    // guardados en el dispositivo) y nunca pasa por "formulario", así
-    // que el autocompletado por cédula (buscar_docente_scan) ni se
-    // dispara — el único RPC de este test es registrar_asistencia.
-    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledTimes(1));
+    // Este flujo salta directo a "confirmación" (datos ya guardados en el
+    // dispositivo) y nunca pasa por "formulario", así que el autocompletado
+    // por cédula (buscar_docente_scan) ni se dispara: solo hay dos RPC,
+    // la validación del token y registrar_asistencia.
+    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledTimes(2));
+    expect(supabase.rpc).toHaveBeenCalledWith("validar_token_qr", { p_token: "qr-token-vigente" });
+    expect(supabase.from).not.toHaveBeenCalledWith("qr_sessions");
     expect(supabase.rpc).toHaveBeenCalledWith(
       "registrar_asistencia",
       expect.objectContaining({ p_cedula_docente: "87654321", p_nombre_docente: "Prof. Luis Rojas" })

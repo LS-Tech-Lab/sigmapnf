@@ -58,6 +58,15 @@ sequenceDiagram
 2. Ve sus datos guardados (`localStorage`) y solo confirma Entrada/Salida.
 3. Un solo tap → `registrar_asistencia` → resultado.
 
+**Cómo se valida el token (`UX-76`, migración `0118`).** La pantalla llama a la RPC pública
+`validar_token_qr(p_token)`, que devuelve únicamente `true` si la sesión existe, está activa, no ha vencido
+y es de hoy. No lee ninguna tabla: `anon` no tiene acceso a `qr_sessions`. Si responde `false` o falla, se
+muestra el formulario (nunca los datos guardados); si no hay red o tarda más de 3 s, se usan los datos
+guardados para no dejar al docente esperando. *Histórico:* hasta dic 2026 esta validación consultaba la tabla
+con una columna inexistente (`activo` en vez de `activa`) y con permisos que `anon` no tenía, así que fallaba
+siempre y, con conexión, la pantalla de «confirmar con un toque» no aparecía nunca (solo sin conexión). El
+test del flujo no lo detectó porque su mock aceptaba cualquier columna.
+
 ### 2.2 Docente primerizo (o cambió de dispositivo)
 
 1. Escanea → formulario de cédula + nombre.

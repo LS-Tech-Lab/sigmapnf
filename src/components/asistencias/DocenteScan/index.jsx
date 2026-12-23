@@ -88,22 +88,20 @@ export default function DocenteScan() {
           return;
         }
 
-        // Verificar que el token QR sigue activo hoy (con timeout de 3 s)
-        const consulta = supabase
-          .from("qr_sessions")
-          .select("id, fecha")
-          .eq("token", token)
-          .eq("activo", true)
-          .eq("fecha", fechaHoyVE())
-          .maybeSingle();
+        // Verificar que el token QR sigue vigente hoy (con timeout de 3 s).
+        // Se usa la RPC pública validar_token_qr (migración 0118): `anon` no puede leer la tabla
+        // qr_sessions. La consulta directa que había aquí además filtraba por una columna que no
+        // existe (`activo`; se llama `activa`), así que fallaba siempre y, con conexión, la pantalla
+        // de «confirmar con un toque» nunca aparecía.
+        const consulta = supabase.rpc("validar_token_qr", { p_token: token });
 
         const timeout = new Promise((_, rej) =>
           setTimeout(() => rej(new Error("timeout")), 3000)
         );
 
-        const { data: sesionActiva, error } = await Promise.race([consulta, timeout]);
+        const { data: vigente, error } = await Promise.race([consulta, timeout]);
 
-        if (error || !sesionActiva) {
+        if (error || vigente !== true) {
           irAFormulario();
           return;
         }

@@ -69,6 +69,12 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SERVICE_ROLE_KEY) {
 }
 
 const LOAD_TEST_CANARY_PREFIX = "__LOAD_TEST_CANARY__";
+// La base normaliza la cédula a SOLO DÍGITOS (trigger de asistencias_diarias, migración 0108): una cédula
+// como "__LOAD_TEST_CANARY__-THR-7" se guarda como "7". Por eso las cédulas canario son numéricas y
+// únicas (9900xxxx / 9800xxxx), y la limpieza no busca por cédula sino por la sesión QR de prueba y por
+// el nombre canario. (Antes buscaba por la cédula con texto y dejaba 40 filas basura por ejecución.)
+const cedulaThroughput = (i) => `9900${String(i).padStart(4, "0")}`;
+const cedulaRateLimit = (i) => `9800${String(i).padStart(4, "0")}`;
 const SEDE_PRUEBA = "cabimas"; // sede real usada como fixture; nunca se le escribe nada fuera de filas canario
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -166,7 +172,7 @@ async function main() {
 
     // ── Oleada 1: throughput — N docentes distintos, mismo token ─────────
     const llamadasThroughput = Array.from({ length: CONCURRENCY }, (_, i) => {
-      const cedula = `${LOAD_TEST_CANARY_PREFIX}-THR-${i}`;
+      const cedula = cedulaThroughput(i);
       const device = `${LOAD_TEST_CANARY_PREFIX}-DEVICE-THR-${i}`;
       canaryIds.cedulas.push(cedula);
       canaryIds.deviceFingerprints.push(device);
@@ -191,7 +197,7 @@ async function main() {
     const deviceCompartido = `${LOAD_TEST_CANARY_PREFIX}-DEVICE-SHARED`;
     canaryIds.deviceFingerprints.push(deviceCompartido);
     const llamadasRateLimit = Array.from({ length: RATE_LIMIT_WAVE_SIZE }, (_, i) => {
-      const cedula = `${LOAD_TEST_CANARY_PREFIX}-RL-${i}`;
+      const cedula = cedulaRateLimit(i);
       canaryIds.cedulas.push(cedula);
       return llamarRegistrarAsistencia({
         token,
@@ -220,13 +226,17 @@ async function main() {
   } finally {
     // ── Limpieza (siempre corre, con clave de servicio) ──────────────────
     console.log("\n🧹 Limpiando datos canario...");
-    if (canaryIds.cedulas.length > 0) {
-      const { error: errAsist } = await admin
-        .from("asistencias_diarias")
-        .delete()
-        .in("cedula_docente", canaryIds.cedulas);
-      if (errAsist) console.error(`   ⚠️  No se pudieron borrar todas las asistencias canario: ${errAsist.message}`);
+    // Primero por sesión QR (antes de borrarla: el FK pasa qr_session_id a NULL) y luego por el nombre
+    // canario como red de seguridad; la cédula ya no sirve de criterio (se normaliza a dígitos).
+    if (sessionId) {
+      const { error: errPorSesion } = await admin.from("asistencias_diarias").delete().eq("qr_session_id", sessionId);
+      if (errPorSesion) console.error(`   ⚠️  No se pudieron borrar las asistencias canario por sesión: ${errPorSesion.message}`);
     }
+    const { error: errAsist } = await admin
+      .from("asistencias_diarias")
+      .delete()
+      .like("nombre_docente", `${LOAD_TEST_CANARY_PREFIX}%`);
+    if (errAsist) console.error(`   ⚠️  No se pudieron borrar todas las asistencias canario: ${errAsist.message}`);
     if (canaryIds.deviceFingerprints.length > 0) {
       const { error: errRL } = await admin
         .from("scan_rate_limit")
@@ -238,7 +248,19 @@ async function main() {
       const { error: errSes } = await admin.from("qr_sessions").delete().eq("id", sessionId);
       if (errSes) console.error(`   ⚠️  No se pudo borrar la sesión QR canario (id=${sessionId}): ${errSes.message}`);
     }
-    console.log("✅ Limpieza completada.\n");
+    // La limpieza que falla en silencio es la que dejó 40 filas basura en producción: ahora se verifica
+    // y, si queda algo, el job se pone en rojo.
+    const { count: restantes, error: errConteo } = await admin
+      .from("asistencias_diarias")
+      .select("id", { count: "exact", head: true })
+      .like("nombre_docente", `${LOAD_TEST_CANARY_PREFIX}%`);
+    if (errConteo) {
+      fallas.push(`No se pudo verificar la limpieza del load test: ${errConteo.message}`);
+    } else if (restantes > 0) {
+      fallas.push(`Limpieza incompleta: quedaron ${restantes} fila(s) canario en asistencias_diarias (aparecerían como cédulas desconocidas en el reporte RRHH). Borrar: DELETE FROM asistencias_diarias WHERE nombre_docente LIKE '${LOAD_TEST_CANARY_PREFIX}%';`);
+    } else {
+      console.log("✅ Limpieza completada y verificada (0 filas canario restantes).\n");
+    }
   }
 
   if (fallas.length > 0) {

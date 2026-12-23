@@ -28,7 +28,7 @@ automática señaló cuatro problemas que **no existían** y se descartaron (ver
 
 | Principio | Evidencia |
 |---|---|
-| Reconocer vs. recordar · defecto | El escaneo recuerda nombre y cédula; se confirma con un toque (`PasoRegistro.jsx`) |
+| Reconocer vs. recordar · defecto | El escaneo recuerda nombre y cédula; se confirma con un toque (`PasoRegistro.jsx`). **Corrección:** esto solo ocurría sin conexión; con conexión la validación del token fallaba siempre y se mostraba el formulario (`UX-76`, resuelto con la migración `0118`) |
 | Pico y final | Pantalla de éxito con tarjeta de confirmación y horario del día |
 | Estética y usabilidad | Controles principales del escaneo con 18–22 px de relleno y letra ≥17 px (el iPhone no amplía la pantalla) |
 | Accesibilidad | Foco visible global (`index.css`, `input:focus-visible` gana en especificidad a los `outline: none` de clase); `Campo.jsx` enlaza etiqueta, error y ayuda; login con etiquetas y `autoComplete`; 13 diálogos con rol y 23 regiones `aria-live` |
@@ -44,6 +44,7 @@ automática señaló cuatro problemas que **no existían** y se descartaron (ver
 | `UX-69` (H3) | Alto | Bajo | «Autorizar» (irreversible: bloquea el reporte) usaba `window.confirm` con un texto largo, aunque `ConfirmModal` ya existe. | Pico y final, similitud, consentimiento | ✅ |
 | `UX-70` (H4) | Medio | Bajo | La cédula se pedía como «V-12345678» con teclado de texto, pero el sistema descarta letras y guion y valida solo 6–9 dígitos; el propio mensaje de error ya decía «ingresa solo los números». | Tesler, Parkinson | ✅ |
 | `UX-71` (H6) | Medio | Bajo | Las listas de Docentes, Materias, Secciones e Historial eran `<div onClick>` sin rol ni teclado: no se podían seleccionar sin ratón. | Accesibilidad, similitud | ✅ |
+| `UX-76` (hallazgo posterior) | Alto | Bajo | La validación del token QR consultaba `qr_sessions` con una columna inexistente (`activo`) y sin permiso de lectura para `anon`: con conexión nunca se mostraba la pantalla de confirmar con un toque. Se descubrió al verificar la CI, no en la lectura de código de esta auditoría. | Pareto, defecto, reconocer vs. recordar | ✅ |
 | `UX-72` (H5) | Medio | Medio | Cada marca exige elegir Entrada o Salida sin sugerencia; elegir Salida sin entrada produce un error evitable. Propuesta: recordar en `localStorage` la última marca del día y destacar la probable. | Pareto, defecto, Tesler | 🟡 Abierto |
 | `UX-73` (H7+H8) | Bajo | Bajo | Filtros de auditoría e historial solo con placeholder (sin etiqueta persistente) y un botón solo-icono sin nombre accesible en `HorariosSidebar.jsx`. | Reconocer vs. recordar | 🟡 Abierto |
 | `UX-74` (H9) | Bajo | Medio | El reporte RRHH tiene una columna fija de 200 px y ningún `@media`: usable por desplazamiento, incómodo en celular. | Región común, móvil | 🟡 Abierto |
