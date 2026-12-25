@@ -9,7 +9,7 @@ import { fechaHoyVE } from "../../../utils/time";
 import { encolarAsistencia } from "../../../utils/offlineQueue";
 
 import {
-  LS_KEY, normalizarCedula, cedulaTieneFormatoValido,
+  LS_KEY, normalizarCedula, cedulaTieneFormatoValido, sugerirTipo,
   leerBorrador, guardarBorrador, borrarBorrador,
 } from "./cedula";
 import { calcularDeviceFingerprint } from "./deviceFingerprint";
@@ -220,10 +220,11 @@ export default function DocenteScan() {
     setNombre("");
   };
 
-  const guardarDatos = (c, n) => {
+  const guardarDatos = (c, n, tipoMarca) => {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify({
         cedula: c, nombre: n, fecha: fechaHoyVE(), guardadoEn: Date.now(),
+        ultimoTipo: tipoMarca, // UX-72: base de la sugerencia Entrada/Salida
       }));
     } catch {}
   };
@@ -245,11 +246,11 @@ export default function DocenteScan() {
       // OFF-7: sin red, encolar en IndexedDB y mostrar confirmación optimista
       if (!navigator.onLine) {
         await encolarAsistencia(payload);
-        guardarDatos(cedulaNorm, nombreFinal.trim() || cedulaNorm);
+        guardarDatos(cedulaNorm, nombreFinal.trim() || cedulaNorm, tipoFinal);
         borrarBorrador();
         setDatosGuardados({
           cedula: cedulaNorm, nombre: nombreFinal.trim() || cedulaNorm,
-          fecha: fechaHoyVE(), guardadoEn: Date.now(),
+          fecha: fechaHoyVE(), guardadoEn: Date.now(), ultimoTipo: tipoFinal,
         });
         setResultado({
           ok: true,
@@ -265,11 +266,11 @@ export default function DocenteScan() {
 
       if (rpcErr) throw rpcErr;
       if (data?.ok) {
-        guardarDatos(cedulaNorm, nombreFinal.trim() || cedulaNorm);
+        guardarDatos(cedulaNorm, nombreFinal.trim() || cedulaNorm, tipoFinal);
         borrarBorrador();
         setDatosGuardados({
           cedula: cedulaNorm, nombre: nombreFinal.trim() || cedulaNorm,
-          fecha: fechaHoyVE(), guardadoEn: Date.now(),
+          fecha: fechaHoyVE(), guardadoEn: Date.now(), ultimoTipo: tipoFinal,
         });
       }
       setResultado(data);
@@ -330,7 +331,7 @@ export default function DocenteScan() {
   }
 
   // ── Elegir tipo (Entrada/Salida) ─────────────────────────────────────────
-  if (!tipo) return <SelectorTipo onElegir={setTipo} />;
+  if (!tipo) return <SelectorTipo onElegir={setTipo} sugerido={sugerirTipo(datosGuardados)} />;
 
   // ── Confirmación (datos guardados) o Resultado ───────────────────────────
   if ((paso === "confirmar" && datosGuardados) || (paso === "resultado" && resultado)) {

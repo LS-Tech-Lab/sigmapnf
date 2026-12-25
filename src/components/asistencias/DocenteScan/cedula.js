@@ -68,6 +68,13 @@ export function avisoStale(datos) {
   return null;
 }
 
+// UX-72: qué marca es la probable ahora. Si hoy ya se registró una ENTRADA desde este dispositivo, lo
+// habitual es marcar la SALIDA; en cualquier otro caso (primera marca del día, o la última fue una salida)
+// la entrada. Es solo una sugerencia visual: el docente siempre puede elegir la otra.
+export function sugerirTipo(datos) {
+  return datos?.ultimoTipo === "ENTRADA" && datos?.fecha === fechaHoyVE() ? "SALIDA" : "ENTRADA";
+}
+
 // ── Normalizar y validar cédula ──────────────────────────────────────────────
 // Movidas a src/utils/cedula.js (única fuente de verdad, compartida con el
 // perfil del docente y el registro manual). Se reexportan aquí para no

@@ -23,6 +23,7 @@ export default function HistorialLista({
   return (
     <>
       <input value={busqueda} onChange={e => setBusqueda(e.target.value)}
+        aria-label="Buscar trimestre"
         placeholder="Buscar trimestre… (ej: 2026, 1-2025)"
         className="hist-search" />
 

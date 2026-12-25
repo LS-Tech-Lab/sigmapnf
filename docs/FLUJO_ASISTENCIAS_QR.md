@@ -58,6 +58,11 @@ sequenceDiagram
 2. Ve sus datos guardados (`localStorage`) y solo confirma Entrada/Salida.
 3. Un solo tap → `registrar_asistencia` → resultado.
 
+**Entrada o salida sugerida (`UX-72`).** Tras un registro exitoso se guarda en el teléfono la fecha y el tipo
+(`ultimoTipo`, junto a los datos del docente). Al volver a elegir, si hoy ya hubo una entrada, «Marcar Salida»
+es el botón principal y va primero; si no, la entrada. Es solo una sugerencia visual: ambas opciones siguen
+disponibles y el servidor sigue exigiendo una entrada previa para registrar una salida.
+
 **Cómo se valida el token (`UX-76`, migración `0118`).** La pantalla llama a la RPC pública
 `validar_token_qr(p_token)`, que devuelve únicamente `true` si la sesión existe, está activa, no ha vencido
 y es de hoy. No lee ninguna tabla: `anon` no tiene acceso a `qr_sessions`. Si responde `false` o falla, se

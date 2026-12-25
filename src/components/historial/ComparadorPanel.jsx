@@ -52,8 +52,8 @@ export default function ComparadorPanel({ trimestres, detalles }) {
         {[{ val: selA, set: setSelA, label: "Trimestre A", ladoClase: "a" },
           { val: selB, set: setSelB, label: "Trimestre B", ladoClase: "b" }].map(({ val, set, label, ladoClase }) => (
           <div key={label}>
-            <label className={`hist-label hist-label--${ladoClase}`}>{label}</label>
-            <select value={val} onChange={e => set(e.target.value)}
+            <label htmlFor={`hist-comp-${ladoClase}`} className={`hist-label hist-label--${ladoClase}`}>{label}</label>
+            <select id={`hist-comp-${ladoClase}`} value={val} onChange={e => set(e.target.value)}
               className={`hist-comp-select hist-comp-select--${ladoClase}`}>
               <option value="">— seleccionar —</option>
               {cerrados.map(t => (

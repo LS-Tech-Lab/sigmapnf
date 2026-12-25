@@ -81,6 +81,7 @@ export default function TabSesiones({ permisos, showToast }) {
       {/* Filtros */}
       <div className="lv-filtros-row">
         <input
+          aria-label="Filtrar por correo"
           value={filtroEmail} onChange={e => { setFiltroEmail(e.target.value); setPage(0); }}
           placeholder="Filtrar por correo…"
           className="s-input lv-input--email200"

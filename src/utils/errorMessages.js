@@ -105,3 +105,21 @@ export function mensajeAmigable(error) {
   logger.warn("mensajeAmigable: patrón de error no traducido:", msg);
   return MENSAJE_GENERICO;
 }
+
+/**
+ * Mensaje para mostrar en un formulario cuyo envío puede fallar por tres vías distintas (UX-75):
+ *  - error de Postgres/PostgREST (trae `code`): se traduce con `mensajeAmigable`;
+ *  - red caída («Failed to fetch», «Load failed»…): un mensaje claro en español con qué hacer;
+ *  - error propio de nuestras funciones serverless (`new Error(json.error)`): ya viene redactado para
+ *    el usuario, y `mensajeAmigable` lo aplanaría a un genérico, así que se muestra tal cual.
+ * `respaldo` solo se usa si el error no trae ningún texto.
+ */
+export function mensajeErrorFormulario(error, respaldo = "No se pudo completar la operación.") {
+  if (!error) return respaldo;
+  if (error.code) return mensajeAmigable(error) || respaldo;
+  const msg = error.message || "";
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(msg)) {
+    return "No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.";
+  }
+  return msg || respaldo;
+}

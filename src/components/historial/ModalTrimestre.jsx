@@ -62,23 +62,23 @@ export default function ModalTrimestre({ modo, lapsoSugerido, trimestre, onConfi
 
           {esCrear && (
             <div>
-              <label className="hist-label">Código del trimestre *</label>
-              <input value={lapso} onChange={e => setLapso(e.target.value)}
+              <label htmlFor="mt-codigo" className="hist-label">Código del trimestre *</label>
+              <input id="mt-codigo" aria-describedby="mt-codigo-ayuda" value={lapso} onChange={e => setLapso(e.target.value)}
                 placeholder="ej: 3-2026"
                 className="hist-field__input" />
-              <span className="hist-field__hint">Formato: [número]-[año] → 1-2027, 2-2027, 3-2027…</span>
+              <span id="mt-codigo-ayuda" className="hist-field__hint">Formato: [número]-[año] → 1-2027, 2-2027, 3-2027…</span>
             </div>
           )}
 
           <div>
-            <label className="hist-label">{esCrear ? "Fecha de inicio *" : "Fecha de inicio *"}</label>
-            <input type="date" value={fechaInicio} onChange={e => setFechaInicio(e.target.value)}
+            <label htmlFor="mt-inicio" className="hist-label">Fecha de inicio *</label>
+            <input id="mt-inicio" type="date" value={fechaInicio} onChange={e => setFechaInicio(e.target.value)}
               className="hist-field__input" />
           </div>
 
           <div>
-            <label className="hist-label">{esCrear ? "Fecha estimada de culminación" : "Fecha de culminación *"}</label>
-            <input type="date" value={fechaFin} onChange={e => setFechaFin(e.target.value)}
+            <label htmlFor="mt-fin" className="hist-label">{esCrear ? "Fecha estimada de culminación" : "Fecha de culminación *"}</label>
+            <input id="mt-fin" type="date" value={fechaFin} onChange={e => setFechaFin(e.target.value)}
               className="hist-field__input" />
             {fechaInicio && fechaFin && (
               <span className="hist-field__hint hist-field__hint--accent">
@@ -88,8 +88,8 @@ export default function ModalTrimestre({ modo, lapsoSugerido, trimestre, onConfi
           </div>
 
           <div>
-            <label className="hist-label">Observaciones {esCrear ? "" : "(opcional)"}</label>
-            <textarea value={observacion} onChange={e => setObservacion(e.target.value)}
+            <label htmlFor="mt-obs" className="hist-label">Observaciones {esCrear ? "" : "(opcional)"}</label>
+            <textarea id="mt-obs" value={observacion} onChange={e => setObservacion(e.target.value)}
               placeholder={esCrear
                 ? "Notas sobre este período, sede, modalidad, etc."
                 : esEditar

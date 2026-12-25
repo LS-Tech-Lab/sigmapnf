@@ -143,18 +143,19 @@ export default function TabAuditoria({ permisos, showToast }) {
       {/* Filtros — fila 1: texto */}
       <div className="lv-filtros-row lv-filtros-row--tight">
         <input
+          aria-label="Filtrar por usuario"
           value={filtroEmail} onChange={e => { setFiltroEmail(e.target.value); setPage(0); }}
           placeholder="Filtrar por usuario…"
           className="s-input lv-input--email160"
         />
-        <select value={filtroAccion} onChange={e => { setFiltroAccion(e.target.value); setPage(0); }}
+        <select aria-label="Filtrar por acción" value={filtroAccion} onChange={e => { setFiltroAccion(e.target.value); setPage(0); }}
           className="s-select lv-select--180">
           <option value="">Todas las acciones</option>
           {accionesUnicas.map(a => (
             <option key={a} value={a}>{a.replace(/_/g, " ")}</option>
           ))}
         </select>
-        <select value={filtroEntidad} onChange={e => { setFiltroEntidad(e.target.value); setPage(0); }}
+        <select aria-label="Filtrar por entidad" value={filtroEntidad} onChange={e => { setFiltroEntidad(e.target.value); setPage(0); }}
           className="s-select lv-select--160">
           {ENTIDADES_OPCIONES.map(o => (
             <option key={o.value} value={o.value}>{o.label}</option>
@@ -165,20 +166,21 @@ export default function TabAuditoria({ permisos, showToast }) {
       {/* Filtros — fila 2: lapso + fechas + acciones */}
       <div className="lv-filtros-row lv-filtros-row--center">
         <input
+          aria-label="Filtrar por trimestre"
           value={filtroLapso} onChange={e => { setFiltroLapso(e.target.value); setPage(0); }}
           placeholder="Trimestre (ej: 2-2025)"
           className="s-input lv-input--w140"
         />
         <div className="lv-fecha-field">
           <span className="lv-fecha-label">Desde</span>
-          <input type="date" value={fechaDesde}
+          <input type="date" aria-label="Fecha desde" value={fechaDesde}
             onChange={e => { setFechaDesde(e.target.value); setPage(0); }}
             className="s-input lv-input--w140"
           />
         </div>
         <div className="lv-fecha-field">
           <span className="lv-fecha-label">Hasta</span>
-          <input type="date" value={fechaHasta}
+          <input type="date" aria-label="Fecha hasta" value={fechaHasta}
             onChange={e => { setFechaHasta(e.target.value); setPage(0); }}
             className="s-input lv-input--w140"
           />

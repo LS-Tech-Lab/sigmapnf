@@ -45,10 +45,10 @@ automática señaló cuatro problemas que **no existían** y se descartaron (ver
 | `UX-70` (H4) | Medio | Bajo | La cédula se pedía como «V-12345678» con teclado de texto, pero el sistema descarta letras y guion y valida solo 6–9 dígitos; el propio mensaje de error ya decía «ingresa solo los números». | Tesler, Parkinson | ✅ |
 | `UX-71` (H6) | Medio | Bajo | Las listas de Docentes, Materias, Secciones e Historial eran `<div onClick>` sin rol ni teclado: no se podían seleccionar sin ratón. | Accesibilidad, similitud | ✅ |
 | `UX-76` (hallazgo posterior) | Alto | Bajo | La validación del token QR consultaba `qr_sessions` con una columna inexistente (`activo`) y sin permiso de lectura para `anon`: con conexión nunca se mostraba la pantalla de confirmar con un toque. Se descubrió al verificar la CI, no en la lectura de código de esta auditoría. | Pareto, defecto, reconocer vs. recordar | ✅ |
-| `UX-72` (H5) | Medio | Medio | Cada marca exige elegir Entrada o Salida sin sugerencia; elegir Salida sin entrada produce un error evitable. Propuesta: recordar en `localStorage` la última marca del día y destacar la probable. | Pareto, defecto, Tesler | 🟡 Abierto |
-| `UX-73` (H7+H8) | Bajo | Bajo | Filtros de auditoría e historial solo con placeholder (sin etiqueta persistente) y un botón solo-icono sin nombre accesible en `HorariosSidebar.jsx`. | Reconocer vs. recordar | 🟡 Abierto |
-| `UX-74` (H9) | Bajo | Medio | El reporte RRHH tiene una columna fija de 200 px y ningún `@media`: usable por desplazamiento, incómodo en celular. | Región común, móvil | 🟡 Abierto |
-| `UX-75` (H10) | Bajo | Bajo | Algunos errores son genéricos («Error al guardar.») pese a existir `mensajeAmigable`, y `PlanillaImprimibleBase` usa `alert()` cuando se bloquea la ventana emergente. | Pico y final | 🟡 Abierto |
+| `UX-72` (H5) | Medio | Medio | Cada marca exige elegir Entrada o Salida sin sugerencia; elegir Salida sin entrada produce un error evitable. Propuesta: recordar en `localStorage` la última marca del día y destacar la probable. | Pareto, defecto, Tesler | ✅ |
+| `UX-73` (H7+H8) | Bajo | Bajo | Filtros de auditoría e historial solo con placeholder (sin etiqueta persistente) y un botón solo-icono sin nombre accesible en `HorariosSidebar.jsx`. | Reconocer vs. recordar | ✅ |
+| `UX-74` (H9) | Bajo | Medio | El reporte RRHH tiene una columna fija de 200 px y ningún `@media`: usable por desplazamiento, incómodo en celular. | Región común, móvil | ✅ |
+| `UX-75` (H10) | Bajo | Bajo | Algunos errores son genéricos («Error al guardar.») pese a existir `mensajeAmigable`, y `PlanillaImprimibleBase` usa `alert()` cuando se bloquea la ventana emergente. | Pico y final | ✅ |
 
 ### Qué se cambió
 
@@ -57,6 +57,11 @@ automática señaló cuatro problemas que **no existían** y se descartaron (ver
 - **`UX-69`** — `ConfirmModal` acepta `children` (compatible hacia atrás). El reporte abre el modal con título «¿Autorizar este reporte?», la lista de avisos (`utils/rrhh/avisos.js`) y el botón destructivo «Autorizar y bloquear». Cancelar tiene el foco inicial. Los avisos ya no se enumeran en cero.
 - **`UX-70`** — `inputMode="numeric"`, placeholder `12345678` y ayuda «Solo números, sin puntos ni letras». Lo pegado con prefijo («V-12345678») sigue funcionando: se normaliza a dígitos.
 - **`UX-71`** — `utils/teclado.js` (`propsBoton`): rol de botón, foco por Tab, Enter y Espacio, sin interceptar teclas de controles anidados. `aria-current` en las listas de selección y `aria-expanded` en la cabecera del historial.
+
+- **`UX-72`** — `sugerirTipo` (`cedula.js`): si hoy ya se registró una entrada desde este teléfono, «Marcar Salida» pasa a ser el botón principal y va primero, con la explicación; en cualquier otro caso, la entrada. El tipo se guarda junto a los datos del dispositivo (`ultimoTipo`) y solo tras un registro exitoso. Las dos opciones siguen siempre disponibles.
+- **`UX-73`** — nombre accesible en todos los controles señalados (filtros de auditoría y sesiones, búsqueda del historial, comparador, modal de trimestre, botón de volver al trimestre activo) y una guarda que analiza el JSX con el parser de eslint.
+- **`UX-74`** — `@media (max-width: 640px)` en `ReporteRRHH/index.css`: columna de nombres de 200 a 112 px con salto de línea, celdas de 32 px, botones del editor de 44 px, editor con área segura inferior.
+- **`UX-75`** — `mensajeErrorFormulario` y aviso de impresión en pantalla. **Corrección a esta auditoría:** el hallazgo H10 estaba sobrestimado; casi todos los textos «genéricos» son respaldos de `mensajeAmigable` que ya nombran la acción. Lo real eran dos puntos: `ModalUsuario` mostraba `e.message` crudo (en inglés si la red caía) y el `alert()` bloqueante al imprimir.
 
 ## Descartados (falsos positivos verificados)
 
@@ -72,6 +77,7 @@ automática señaló cuatro problemas que **no existían** y se descartaron (ver
 - [x] Autorizar un reporte requiere el modal; `window.confirm` ya no se usa (`index.autorizar.test.jsx`).
 - [x] La cédula usa teclado numérico y acepta pegar con prefijo.
 - [x] Docentes, materias, secciones e historial se operan con Tab, Enter y Espacio.
+- [ ] Ver el reporte RRHH en un teléfono real (`UX-74` está verificado por contrato sobre el CSS, no por captura)
 - [ ] Prueba manual con lector de pantalla (VoiceOver/TalkBack) en un teléfono real: el resultado se lee solo.
 - [ ] Prueba con 3–5 docentes escaneando en su propio teléfono.
 - [ ] Una revisión mensual de RRHH con una persona real.

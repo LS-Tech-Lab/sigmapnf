@@ -80,6 +80,7 @@ function resolverColumnas(plantilla) {
 export default function PlanillaImprimibleBase({ data, getDocName, getMateriaName, catalogoDocentes = [], lapso, reporteConfig, plantilla = null }) {
   const lapsoActual = lapso || getCurrentLapso();
   const [turno, setTurno] = useState(TURNOS_PLANILLA[0]?.id || "DIURNO"), [selectedDay, setSelectedDay] = useState(DAYS[0]);
+  const [avisoImpresion, setAvisoImpresion] = useState(""); // UX-75: reemplaza al alert() bloqueante
   const turnoConf = TURNOS_CONFIG.find(t => t.id === turno);
   const turnoLabel = turnoConf?.label || turno;
 
@@ -165,9 +166,9 @@ export default function PlanillaImprimibleBase({ data, getDocName, getMateriaNam
       columnas: columnasActivas.length,
     });
 
-    if (!abrirVentanaImpresion(html, { autoPrint: true })) {
-      alert("El navegador bloqueó la ventana emergente.");
-    }
+    setAvisoImpresion(abrirVentanaImpresion(html, { autoPrint: true })
+      ? ""
+      : "El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para este sitio (ícono en la barra de direcciones) y vuelve a pulsar «Imprimir / PDF».");
   };
 
   return (
@@ -199,6 +200,7 @@ export default function PlanillaImprimibleBase({ data, getDocName, getMateriaNam
             <i className="ti ti-printer pib-print-btn-icon" aria-hidden="true" />
             Imprimir / PDF
           </button>
+          {avisoImpresion && <p role="alert" className="pib-aviso">{avisoImpresion}</p>}
         </div>
       </div>
       <div className="s-card">

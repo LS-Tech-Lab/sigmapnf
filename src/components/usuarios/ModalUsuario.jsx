@@ -42,7 +42,7 @@ import useFocusTrap from "../../hooks/useFocusTrap";
 // Fix UX-59 (auditoría 16 ago, cierre del alcance dejado pendiente por
 // UX-55): profileError/programasError vienen de admin_upsert_user_profile()
 // / admin_set_user_programas() (RPC), sin pasar por mensajeAmigable().
-import { mensajeAmigable } from "../../utils/errorMessages";
+import { mensajeAmigable, mensajeErrorFormulario } from "../../utils/errorMessages";
 import "./ModalUsuario.css";
 
 export default function ModalUsuario({ usuario, esActorAdmin = false, roles, programas, sedes, sedeProgramaActivo, onSave, onClose, showToast, logAudit }) {
@@ -239,7 +239,7 @@ export default function ModalUsuario({ usuario, esActorAdmin = false, roles, pro
       }
       onSave();
     } catch (e) {
-      setError(e.message || "Error al guardar.");
+      setError(mensajeErrorFormulario(e, "Error al guardar."));
     }
     setSaving(false);
   };

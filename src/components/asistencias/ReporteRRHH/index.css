@@ -98,3 +98,20 @@ button.rr-cel { cursor: pointer; }
 
 /* Avisos de dispositivo del escaneo QR (0116): el compartido es el más relevante, el resto es informativo. */
 .rr-chip--alerta { background: var(--color-warning-bg); color: var(--color-warning-text); border-color: var(--color-warning-border); }
+
+/* UX-74 · Teléfono (≤ 640 px). El reporte RRHH se diseñó para escritorio: la columna fija de nombres medía
+   200 px y dejaba ~150 px para los días en un teléfono de 360 px. Aquí la columna baja a ~112 px (los
+   nombres hacen salto de línea en vez de cortarse), las celdas crecen a un tamaño tocable, las barras
+   pasan a varias líneas y el editor de celda y sus botones ocupan todo el ancho. */
+@media (max-width: 640px) {
+  .rr-sticky, .rr-hnombre { min-width: 112px; max-width: 112px; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+  .rr-dia { min-width: 36px; }
+  .rr-cel { min-width: 32px; height: 32px; }
+  .rr-bandeja { padding: 12px; }
+  .rr-bandeja-head { flex-wrap: wrap; gap: 8px; }
+  .rr-tab { flex: 1 1 auto; justify-content: center; padding: 10px 8px; }
+  .rr-editor { bottom: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); border-radius: 10px 10px 0 0; }
+  .rr-editor-campos { flex-direction: column; align-items: stretch; }
+  .rr-editor-acciones { width: 100%; }
+  .rr-editor-acciones > * { flex: 1; min-height: 44px; }
+}

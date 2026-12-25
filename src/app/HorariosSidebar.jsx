@@ -119,6 +119,8 @@ export default function HorariosSidebar({
                   <button
                     onClick={handleVolverActivo}
                     className="hl-lapso-reset-btn"
+                    aria-label="Volver al trimestre activo"
+                    title="Volver al trimestre activo"
                   >
                     <i className="ti ti-arrow-back-up hl-icon-sm" aria-hidden="true" />
                   </button>

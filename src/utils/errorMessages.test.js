@@ -11,7 +11,7 @@
 // =====================================================================
 
 import { describe, it, expect } from "vitest";
-import { mensajeAmigable } from "./errorMessages";
+import { mensajeAmigable, mensajeErrorFormulario } from "./errorMessages";
 
 describe("mensajeAmigable", () => {
   it("traduce el mensaje del trigger autocompletar_sede_id (0063)", () => {
@@ -88,5 +88,31 @@ describe("mensajeAmigable", () => {
     // prioridad, es siempre texto propio del proyecto.
     const error = { message: "No tienes acceso a ese programa.", code: "P0001" };
     expect(mensajeAmigable(error)).toBe("No tienes acceso a ese programa.");
+  });
+});
+
+describe("mensajeErrorFormulario (UX-75)", () => {
+  it("error de la base (con code): lo traduce con mensajeAmigable", () => {
+    expect(mensajeErrorFormulario({ message: 'duplicate key value violates unique constraint "x"', code: "23505" }))
+      .toMatch(/Ya existe un registro/);
+    expect(mensajeErrorFormulario({ message: "No tienes permiso para gestionar usuarios de esa sede.", code: "P0001" }))
+      .toBe("No tienes permiso para gestionar usuarios de esa sede.");
+  });
+
+  it("error propio de la API serverless: se muestra tal cual (ya viene redactado para el usuario)", () => {
+    const m = "Solo una cuenta con rol admin puede resetear la contraseña de otra cuenta admin.";
+    expect(mensajeErrorFormulario(new Error(m))).toBe(m);
+    expect(mensajeAmigable(new Error(m))).not.toBe(m);          // la razón de existir del helper
+  });
+
+  it.each(["Failed to fetch", "Load failed", "NetworkError when attempting to fetch resource.", "Network request failed"])(
+    "red caída (%s): mensaje claro con qué hacer", (msg) => {
+      expect(mensajeErrorFormulario(new TypeError(msg))).toBe("No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.");
+    });
+
+  it("sin texto o sin error usa el respaldo", () => {
+    expect(mensajeErrorFormulario(null, "Error al guardar.")).toBe("Error al guardar.");
+    expect(mensajeErrorFormulario(new Error(""), "Error al guardar.")).toBe("Error al guardar.");
+    expect(mensajeErrorFormulario(undefined)).toBe("No se pudo completar la operación.");
   });
 });
